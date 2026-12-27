@@ -59,8 +59,13 @@ export function createHub(dialog, { getRecipe, onOpen, say, stamp, write, load =
     const id = ++fuss; net.className = 'hub-net'; net.textContent = 'Reading Base'; try { const n = await (await chain()).network(), f = feeLevel(n?.gwei), b = Number(n?.block); if (id !== fuss || !dialog.open) return; if (!f) throw 0; net.replaceChildren(el('b', { textContent: `Network fee ${f.word}` }), ` ${f.text}`); net.classList.add('is-' + f.word); net.title = Number.isFinite(b) && b > 0 ? 'Block ' + b.toLocaleString('en-US') : ''; }
     catch { if (id === fuss) { net.textContent = navigator.onLine === false ? 'Offline' : 'Fee unknown'; } }
   }
+  /* your own address: a tap copies all of it, which is what you need to send ETH here */
+  function mine(a) {
+    const b = el('button', { type: 'button', className: 'hub-mine', title: a, onclick: async () => { let ok = true; try { await navigator.clipboard.writeText(a); } catch { ok = false; } const old = b.querySelector('.hub-copy'); old.textContent = ok ? 'Copied' : a; setTimeout(() => { old.textContent = 'Copy'; }, ok ? 1600 : 12000); } }, person(a), el('span', { className: 'hub-copy', textContent: 'Copy' }));
+    b.setAttribute('aria-label', 'Copy your address ' + a); return b;
+  }
   function paintWallet() {
-    purse.replaceChildren(...(me ? [icon('wallet'), person(me), ...(api?.hosted ? [el('button', { type: 'button', textContent: 'Export key', onclick: () => api.saveKey().catch(() => say('That could not open', 'Check your connection and try again.')) })] : []), el('button', { type: 'button', textContent: 'Disconnect', onclick: () => { api?.disconnectLocal?.(); wallet(null); tabs.querySelector('[aria-selected=true]')?.focus(); } })] : [icon('wallet'), el('span', { textContent: 'No wallet connected' }), el('button', { type: 'button', textContent: 'Connect', onclick: connect })]));
+    purse.replaceChildren(...(me ? [icon('wallet'), mine(me), ...(api?.hosted ? [el('button', { type: 'button', textContent: 'Export key', onclick: () => api.saveKey().catch(() => say('That could not open', 'Check your connection and try again.')) })] : []), el('button', { type: 'button', textContent: 'Disconnect', onclick: () => { api?.disconnectLocal?.(); wallet(null); tabs.querySelector('[aria-selected=true]')?.focus(); } })] : [icon('wallet'), el('span', { textContent: 'No wallet connected' }), el('button', { type: 'button', textContent: 'Connect', onclick: connect })]));
   }
   async function connect() { try { await chain(); await api.connect(); wallet(api.address); } catch { say('The wallet step could not start', 'Check your connection and try again.'); } }
   /* every write: run it, and read the tab again when something was sent */
