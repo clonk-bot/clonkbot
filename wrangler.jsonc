@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers serves the finished files in site/ at clonkbot.one.
+  "name": "clonkbot",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./site", "not_found_handling": "none" },
+  "routes": [
+    { "pattern": "clonkbot.one", "custom_domain": true },
+    { "pattern": "www.clonkbot.one", "custom_domain": true }
+  ]
+}
