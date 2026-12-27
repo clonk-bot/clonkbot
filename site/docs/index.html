@@ -551,6 +551,7 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <tr><td>Salt</td><td><code>keccak256("clonkbot:1")</code></td></tr>
 </tbody></table></div>
 <h2 id="contract-check">See for yourself</h2>
+<p>The published source is <a href="https://repo.sourcify.dev/8453/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af" target="_blank" rel="noopener">verified on Sourcify</a>. It compiled the code itself and got the same contract that is on Base.</p>
 <p>This asks Base whether there is code at the address. <code>0x</code> means that the contract is not there yet.</p>
 <div class="dx-code" data-lang="js"><div><span>is-it-there.js</span></div><pre><code>const reply = await fetch('https://mainnet.base.org', {
   method: 'POST',

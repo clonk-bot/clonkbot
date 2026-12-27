@@ -407,6 +407,7 @@ If you add a Content Security Policy, allow `connect-src 'self' https://mainnet.
 | --- | --- |
 | Address | [`0x156b278A776fb809Aac7ECa0A4bc17E2364D99af`](https://basescan.org/address/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af) |
 | On Base since | 27 December 2026 |
+| Source | [verified on Sourcify](https://repo.sourcify.dev/8453/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af): the published code matches the contract |
 | Token | ERC-721 with the enumerable extension, name `clonkbot`, symbol `CLONK` |
 | Compiler | solc 0.8.28, settings in `contracts/build.mjs` |
 | Library | OpenZeppelin Contracts 5.4.0 |
