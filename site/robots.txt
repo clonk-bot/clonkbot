@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://clonkbot.one/sitemap.xml

@@ -1,0 +1,376 @@
+/* Every part of a robot, built the way a small workshop would build it: a dark frame inside, pressed panels with gaps
+   between them, bolts that hold them, bearings at the joints and hoses across. Each function fills a Part (robot-kit.js).
+   q is the level of detail: 0 close up, 1 the robot you drive, 2 far away. */
+import * as THREE from 'three';
+import { Part, round, lathe, cyl, ball, ring, panel, block, box, cube, facet, sheet, pipe, care } from './robot-kit.js';
+
+const HP = Math.PI / 2, TAU = Math.PI * 2, kept = new Map();
+let q = 0;
+const at = (a, b, c) => (q === 0 ? a : q === 1 ? b : c), memo = (k, f) => { k = q + k; if (!kept.has(k)) kept.set(k, f()); return kept.get(k); };
+/* shapes that are used again and again */
+const Cy = (a, b, h, n = 28, f = 0.008) => memo(`c${a},${b},${h},${n},${f}`, () => cyl(a, b, h, at(n, Math.max(7, Math.round(n * 0.48)), Math.max(6, Math.round(n * 0.43))), f, at(n > 18 ? 2 : 1, 1, 1)));
+const Bl = (w, h, d, r = 0.03, f = 0.01, big = false) => memo(`b${w},${h},${d},${r},${f}`, () => (big ? block(w, h, d, r, f, { cs: at(4, 3, 1), seg: 1 }) : q === 2 && Math.max(w, h, d) < 0.17 ? cube(w, h, d) : q === 2 || (q === 1 && Math.max(w, h, d) < 0.16) ? box(w, h, d, Math.min(0.03, r), 0.08) : Math.max(w, h, d) < 0.08 ? block(w, h, d, r, f, { cs: 2, seg: 1 }) : block(w, h, d, r, f, { cs: at(4, 2, 1), seg: at(2, 1, 1) })));
+const Bx = (w, h, d, b = 0.006) => memo(`x${w},${h},${d},${b}`, () => (q === 2 ? cube(w, h, d) : box(w, h, d, b)));
+const Ri = (R, r, n = 40, m = 10) => memo(`r${R},${r},${n}`, () => ring(R, r, at(n, Math.round(n * 0.55), 14), at(m, 5, 3)));
+const Ba = (r, n = 24) => memo(`s${r},${n}`, () => ball(r, at(n, Math.round(n * 0.6), 12)));
+const Pi = (key, pts, r, seg = 18, m = 8, thick) => memo('p' + key, () => pipe(pts, r, at(seg, Math.min(seg, 12), 5), at(m, 5, 3), thick));
+const La = (key, prof, n = 40, f = 0.01, o) => memo('l' + key, () => lathe(round(prof, f, at(2, 1, 1), q < 2), at(n, Math.max(8, Math.round(n * 0.46)), Math.max(8, Math.round(n * 0.42))), o));
+
+/* a bolt head on its washer, pointing out along a direction */
+function bolt(p, x, y, z, dx, dy, dz, r = 0.017, kind = 'metal') {
+  if (q === 2 || (q === 1 && r < 0.0122)) return; const h = r * 0.95;
+  if (q === 0) p.aim(kind, memo('wash' + r, () => lathe([[r * 1.5, 0], [r * 1.44, r * 0.26], [r * 0.9, r * 0.3]], 10)), x, y, z, dx, dy, dz);
+  p.aim(kind, memo('hex' + r, () => facet(lathe([[r, 0], [r, h], [r * 0.8, h * 1.18], [0, h * 1.18]].slice(0), 6), 0.35)), x, y, z, dx, dy, dz, (x * 91 + y * 57 + z * 33) % TAU);
+}
+const bolts = (p, list, d, r, kind) => list.forEach(([x, y, z]) => bolt(p, x, y, z, ...d, r, kind));
+const round8 = (p, n, R, y, r, kind, up = 1) => { for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * TAU; bolt(p, Math.sin(a) * R, y, Math.cos(a) * R, 0, up, 0, r, kind); } };
+/* a louvred opening that faces +z (turn it with ry) */
+function vent(p, x, y, z, w, h, n, ry = 0, frame = 'dark', rx = 0) {
+  const c = Math.cos(ry), s = Math.sin(ry), put = (k, g, dx, dy, dz, tilt = 0) => p.add(k, g, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, rx + tilt, ry, 0);
+  put('dark', Bx(w, h, 0.012), 0, 0, 0.002); if (q === 2) return;
+  put(frame, memo(`vf${w},${h}`, () => panel(w + 0.034, h + 0.034, 0.018, round([[0, 0], [0, 0.017], [0.017, 0.017], [0.017, 0.002]], 0.004, 1), { cs: at(3, 1, 1), back: false, front: false })), 0, 0, 0);
+  for (let i = 0; i < n; i++) put(frame, Bx(w, (h / n) * 0.86, 0.006, 0.002), 0, ((i + 0.5) / n - 0.5) * h, 0.012, -0.62);
+}
+/* a rubber gaiter: folds between two radii, standing on y = 0 */
+const gaiter = (a, b, h, n, k = '') => memo(`g${a},${b},${h},${n}${k}`, () => { const m = at(n * 2, n * 2, 2), P = []; for (let i = 0; i <= m; i++) { const u = i / m; P.push([a + (b - a) * u + (i % 2 ? at(0.014, 0.012, 0) : 0), h * u]); } return lathe(P, at(24, 14, 8)); });
+/* a hose with a ribbed skin and a clamp at both ends */
+function hose(p, key, pts, r = 0.02, seg = 34, kind = 'rubber') {
+  if (q === 2) return; p.add(kind, Pi('h' + key, pts, r, at(seg, Math.round(seg * 0.3)), at(7, 5), q === 0 ? (u) => 1 + (Math.round(u * seg) % 2 ? 0.1 : -0.06) : null));
+  if (q === 0) for (const [a, b] of [[pts[0], pts[1]], [pts.at(-1), pts.at(-2)]]) p.aim('alu', memo('cl' + r, () => cyl(r * 1.35, r * 1.35, r * 1.5, 14, 0.003, 1)), ...a, b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+}
+const cable = (p, key, pts, r = 0.011, kind = 'rubber') => { if (q < 2) p.add(kind, Pi('w' + key, pts, r, 18, 6)); };
+/* a joint seen end on, along +y: outer race, seal, cap and a ring of bolts. h = half its length */
+function bearing(p, x, y, z, dx, dy, dz, R, h, body = 'accent', n = 6) {
+  p.aim(body, La(`bj${R},${h}`, [[0, -h], [R * 0.9, -h], [R, -h + R * 0.12], [R, h - R * 0.12], [R * 0.9, h], [0, h]], 32, R * 0.09), x, y, z, dx, dy, dz); if (q === 2) return;
+  const l = Math.hypot(dx, dy, dz), ux = dx / l, uy = dy / l, uz = dz / l;
+  for (const s of [-1, 1]) {
+    p.aim('dark', memo(`bs${R}`, () => lathe([[R * 0.76, -0.002], [R * 0.76, 0.004], [R * 0.6, 0.004]], at(28, 10))), x + ux * h * s, y + uy * h * s, z + uz * h * s, ux * s, uy * s, uz * s);
+    if (q === 0 || s * (dx + dz) > 0 || dz) p.aim('alu', memo(`bc${R}`, () => lathe(round([[R * 0.62, 0], [R * 0.62, R * 0.12], [R * 0.4, R * 0.16], [R * 0.24, R * 0.16], [R * 0.24, R * 0.08], [0, R * 0.08]], q ? 0 : R * 0.03, 1), at(24, 10))), x + ux * h * s, y + uy * h * s, z + uz * h * s, ux * s, uy * s, uz * s);
+    if (q === 0) { const g = memo(`bb${R}${n}`, () => { const t = new Part(''); for (let i = 0; i < n; i++) { const a = (i / n) * TAU; bolt(t, Math.sin(a) * R * 0.51, R * 0.13, Math.cos(a) * R * 0.51, 0, 1, 0, R * 0.075); } return t.list; }); for (const it of g) stack(p, it, x + ux * h * s, y + uy * h * s, z + uz * h * s, ux * s, uy * s, uz * s); }
+  }
+}
+/* puts one finished item of a small group somewhere else */
+const _a = new THREE.Matrix4(), _b = new THREE.Matrix4(), _q = new THREE.Quaternion(), _u = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3(), _o = new THREE.Vector3(1, 1, 1);
+function stack(p, it, x, y, z, dx, dy, dz) { _q.setFromUnitVectors(_u, _d.set(dx, dy, dz)); _a.compose(_d.set(x, y, z), _q, _o).multiply(_b.fromArray(it.m)); p.list.push({ k: it.k, g: it.g, m: _a.toArray() }); }
+/* a rod and cylinder between two points of one part */
+function ram(p, a, b, r, fill = 0.55, body = 'dark') {
+  const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d), m = (t) => a.map((v, i) => v + d[i] * t); p.aim(body, Cy(r, r, +(l * fill).toFixed(3), 16, 0.004), ...m(fill / 2), ...d); p.aim('alu', Cy(r * 0.45, r * 0.45, +l.toFixed(3), 10, 0.002), ...m(0.5), ...d);
+  if (q === 0) { p.aim('brass', Cy(r * 1.12, r * 1.12, r * 0.7, 16, 0.003), ...m(fill), ...d); p.aim('metal', Cy(r * 1.08, r * 1.08, r * 0.5, 16, 0.003), ...m(0.04), ...d); }
+}
+
+/* ---------- heads: they stand on y = 0, the face looks along +z ---------- */
+/* a face behind glass: a deep bezel, its rubber seal and the screws that hold it */
+function bezel(h, w, ht, r, z, y, deep = 0.05, kind = 'dark', inner = [0.86, 0.6], screws = true) {
+  const iw = (w - inner[0]) / 2 - 0.004;
+  h.add(kind, memo(`bz${w},${ht},${z}`, () => panel(w, ht, r, round([[0, -deep], [0, 0.028], [0.022, 0.034], [iw - 0.004, 0.026], [iw, -deep + 0.03]], 0.008, at(2, 1, 1)), { cs: at(6, 3, 1), back: false, front: false })), 0, y, z);
+  if (q === 0) h.add('rubber', memo(`bs${w},${ht}`, () => panel(inner[0] + 0.012, inner[1] + 0.012, r * 0.8, round([[-0.004, -deep + 0.02], [-0.004, -deep + 0.045], [0.014, -deep + 0.045], [0.014, -deep + 0.02]], 0.006, 1), { cs: 5, back: false, front: false })), 0, y, z);
+  if (screws) for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(h, sx * (w / 2 - iw * 0.55 - 0.012), y + sy * (ht / 2 - iw * 0.55 - 0.012), z + 0.03, 0, 0, 1, 0.0115);
+}
+function antenna(h, x, y, z, k = 1) {
+  const a = h.node('antenna', x, y - 0.03, z); a.add('metal', La('an0', [[0, 0], [0.1, 0], [0.1, 0.03], [0.07, 0.045], [0.07, 0.07], [0, 0.07]], 20, 0.006)); if (q < 2) a.add('rubber', gaiter(0.045, 0.028, 0.055, 3), 0, 0.066, 0);
+  a.add('alu', Cy(0.013, 0.018, 0.34 * k, 10, 0.002), 0, 0.18 * k + 0.03, 0); if (q === 0) { a.add('dark', memo('spr' + k, () => { const P = []; for (let i = 0; i <= 60; i++) { const t = (i / 60) * TAU * 5; P.push([Math.cos(t) * 0.022, 0.12 + (i / 60) * 0.09 * k, Math.sin(t) * 0.022]); } return pipe(P, 0.005, 60, 4); })); }
+  const b = 0.36 * k + 0.08; a.add('alu', La('an1' + k, [[0, -0.075], [0.05, -0.075], [0.074, -0.04], [0.074, -0.018], [0, -0.018]], 22, 0.006), 0, b, 0); a.add('glow', memo('anl', () => lathe(Array.from({ length: at(7, 5, 3) }, (_, i) => { const t = (i / at(6, 4, 2)) * HP; return [Math.cos(t) * 0.066 + 1e-7, Math.sin(t) * 0.078 - 0.018]; }).map((p, i, l) => (i === l.length - 1 ? [0, p[1]] : p)), at(22, 14, 8))), 0, b, 0);
+  if (q === 0) for (let i = 0; i < 4; i++) a.add('metal', memo('cage', () => pipe([[0.074, -0.02, 0], [0.078, 0.03, 0], [0.05, 0.072, 0], [0, 0.084, 0]], 0.0045, 10, 5)), 0, b, 0, 0, i * HP);
+}
+const HEADS = {
+  tube(h) {
+    /* an old set: a front shell, a stepped back shell and a dark gap where they meet */
+    h.add('dark', Bl(1.1, 0.82, 0.8, 0.14, 0.02), 0, 0.48, -0.01);
+    h.add('accent', memo('tvf', () => panel(1.18, 0.9, 0.17, round([[0.07, -0.02], [0, -0.02], [0, 0.36, 0.05], [0.055, 0.405, 0.03], [0.1, 0.405], [0.1, 0.3]], 0.012, at(3, 1, 1)), { cs: at(7, 3, 2), back: false, front: false })), 0, 0.48, 0);
+    h.add('accent', memo('tvb', () => panel(1.18, 0.9, 0.17, round([[0.2, -0.43], [0.09, -0.43, 0.05], [0.05, -0.27, 0.03], [0, -0.25, 0.02], [0, -0.034], [0.06, -0.034]], 0.012, at(3, 1, 1)), { cs: at(7, 3, 2), front: false })), 0, 0.48, 0);
+    h.add('brass', memo('tvr', () => panel(1.04, 0.77, 0.13, round([[0, 0.36], [0, 0.428], [0.02, 0.428], [0.02, 0.37]], 0.006, at(2, 1, 1)), { cs: at(6, 3, 2), back: false, front: false })), 0, 0.48, 0);
+    bezel(h, 1.0, 0.73, 0.11, 0.42, 0.48, 0.05);
+    for (const s of [-1, 1]) {
+      const x = s * 0.585; h.aim('brass', La('tk0', [[0, 0], [0.21, 0], [0.21, 0.03], [0.17, 0.05], [0, 0.05]], 36, 0.008), x, 0.48, 0, s, 0, 0); if (q === 0) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; bolt(h, x + s * 0.044, 0.48 + Math.sin(a) * 0.188, Math.cos(a) * 0.188, s, 0, 0, 0.0095); }
+      h.aim('paint', La('tk1', [[0, 0.04], [0.15, 0.04], [0.142, 0.14], [0.1, 0.15], [0.1, 0.135], [0, 0.135]], at(60, 30, 24), 0.008, { wobble: q === 0 ? (r, y, a) => (y > 0.05 && y < 0.138 && r > 0.13 ? r * (1 + 0.035 * Math.sign(Math.sin(a * 15))) : r) : null }), x, 0.48, 0, s, 0, 0); h.aim('metal', Cy(0.055, 0.06, 0.05, 20), x + s * 0.15, 0.48, 0, s, 0, 0);
+    }
+    vent(h, 0, 0.45, -0.434, 0.6, 0.3, 7, Math.PI, 'accent'); if (q < 2) for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(h, sx * 0.4, 0.45 + sy * 0.24, -0.43, 0, 0, -1, 0.013);
+    cable(h, 'tv', [[0.3, 0.16, -0.4], [0.36, 0.06, -0.48], [0.2, -0.04, -0.4], [0.06, -0.04, -0.2]], 0.014);
+    if (q < 2) for (const s of [-1, 1]) bolt(h, s * 0.4, 0.93, 0.2, 0, 1, 0, 0.012);
+    antenna(h, 0.24, 0.93, -0.05);
+  },
+  dome(h) {
+    const S = [1, 0.88, 0.95], arc = (a0, a1, r, n, inner) => { const p = [[Math.cos(a0) * inner, Math.sin(a0) * inner]]; for (let i = 0; i <= n; i++) { const t = a0 + ((a1 - a0) * i) / n; p.push([Math.max(0, Math.cos(t) * r), Math.sin(t) * r, 0]); } return p; };
+    h.add('dark', Ba(0.585, 30), 0, 0.5, 0, 0, 0, 0, S);
+    h.add('paint', memo('dm1', () => { const p = arc(0.045, HP - 1e-6, 0.6, at(16, 9, 5), 0.57); p[p.length - 1] = [0, 0.6]; return lathe(p, at(56, 32, 16)); }), 0, 0.5, 0, 0, 0, 0, S);
+    h.add('paint', memo('dm2', () => { const p = arc(-0.62, -0.02, 0.6, at(9, 6, 3), 0.55); p.push([Math.cos(0.02) * 0.57, -0.012]); return lathe(p, at(56, 32, 16)); }), 0, 0.5, 0, 0, 0, 0, S);
+    h.add('brass', La('dmc', [[0.34, 0], [0.45, 0], [0.47, 0.03], [0.47, 0.075], [0.44, 0.11], [0.36, 0.11]], 48, 0.01), 0, 0.035, 0); if (q === 0) for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; bolt(h, Math.sin(a) * 0.472, 0.09, Math.cos(a) * 0.472, Math.sin(a), 0, Math.cos(a), 0.012); }
+    if (q < 2) for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU; if (Math.cos(a) > 0.5) continue; bolt(h, Math.sin(a) * 0.592, 0.585, Math.cos(a) * 0.562, Math.sin(a), 0.1, Math.cos(a), 0.0095); }
+    h.add('accent', memo('dmf', () => panel(0.96, 0.68, 0.14, round([[0, -0.2], [0, 0.11, 0.03], [0.05, 0.135, 0.012], [0.08, 0.135], [0.08, 0.05]], 0.012, at(3, 1, 1)), { cs: at(7, 3, 2), back: false, front: false })), 0, 0.5, 0.42);
+    if (!q) h.add('dark', cube(0.77, 0.49, 0.05), 0, 0.5, 0.515); /* what shows before the glass is in */
+    bezel(h, 0.82, 0.54, 0.09, 0.555, 0.5, 0.05, 'dark', [0.78, 0.5], false); if (q < 2) for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(h, sx * 0.392, 0.5 + sy * 0.252, 0.55, 0, 0, 1, 0.0125);
+    for (const s of [-1, 1]) { h.aim('accent', La('dme', [[0, -0.1], [0.2, -0.1], [0.2, 0.03], [0.17, 0.07], [0.12, 0.07], [0.12, 0.045], [0, 0.045]], 36, 0.012), s * 0.6, 0.48, 0, s, 0, 0); if (q < 2) { h.aim('dark', memo('dmg', () => lathe([[0.115, 0], [0.06, 0.02], [0, 0.02]], at(24, 12))), s * 0.645, 0.48, 0, s, 0, 0); h.aim('metal', Ri(0.075, 0.008, 24, 6), s * 0.668, 0.48, 0, s, 0, 0); } if (q === 0) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; bolt(h, s * 0.668, 0.48 + Math.sin(a) * 0.146, Math.cos(a) * 0.146, s, 0, 0, 0.0095); } }
+    vent(h, 0, 0.42, -0.565, 0.34, 0.14, 4, Math.PI, 'paint', 0.12); hose(h, 'dm', [[0.3, 0.24, -0.42], [0.36, 0.12, -0.5], [0.22, 0.0, -0.4], [0.08, -0.04, -0.2]], 0.02);
+    antenna(h, 0, 1.0, -0.02, 0.7);
+  },
+  visor(h) {
+    if (q < 2) h.add('dark', Bl(0.86, 0.88, 0.8, 0.2, 0.05), 0, 0.5, 0);
+    const shell = (key, y0, y1, f0, f1) => h.add('paint', memo('vs' + key, () => panel(0.92, 0.86, 0.26, round([[0.05, y0], [f0, y0, f0 ? 0.05 : 0.012], [0, y0 + f0, f0 ? 0.08 : 0], [0, y1 - f1, f1 ? 0.12 : 0], [f1, y1, f1 ? 0.1 : 0.012], [f1 ? 0.3 : 0.05, y1]], 0.012, at(3, 2, 1)), { cs: at(8, 4, 2), front: f1 > 0, back: f0 > 0, fill: at(2, 1, 1) })), 0, 0.5, 0, -HP, 0, 0);
+    shell('t', 0.268, 0.47, 0, 0.16); shell('b', -0.47, -0.19, 0.1, 0); h.add('paint', memo('vsk', () => panel(0.92, 0.86, 0.26, round([[0.05, -0.178], [0, -0.178], [0, 0.256], [0.05, 0.256]], 0.01, at(2, 1, 1)), { cs: at(8, 4, 2), front: false, back: false })), 0, 0.5, 0, -HP, 0, 0);
+    h.add('dark', memo('vb', () => panel(1.0, 0.44, 0.15, round([[0.02, -0.3], [0, -0.28], [0, 0.29, 0.03], [0.045, 0.365, 0.02], [0.06, 0.365], [0.066, 0.33]], 0.012, at(3, 1, 1)), { cs: at(6, 3, 2), front: false })), 0, 0.54, 0.16);
+    if (q === 0) h.add('rubber', memo('vr', () => panel(0.885, 0.325, 0.09, round([[0, 0.32], [0, 0.35], [0.014, 0.35], [0.014, 0.31]], 0.005, 1), { cs: 5, back: false, front: false })), 0, 0.54, 0.16);
+    h.add('accent', memo('vc', () => panel(0.9, 0.42, 0.18, round([[0.02, -0.07], [0, -0.07], [0, 0.07], [0.02, 0.07]], 0.016, at(2, 1, 1)), { cs: at(7, 3, 2) })), 0, 0.86, -0.02, 0, HP, 0);
+    if (q < 2) for (const z of [-0.3, 0, 0.26]) for (const s of [-1, 1]) bolt(h, s * 0.07, 0.97, z, s, 0, 0, 0.0105);
+    h.add('accent', Bl(0.5, 0.17, 0.16, 0.05, 0.016), 0, 0.17, 0.4); for (let i = 0; i < 5; i++) h.add('dark', Bx(0.036, 0.095, 0.02, 0.004), (i - 2) * 0.072, 0.17, 0.476); for (const s of [-1, 1]) bolt(h, s * 0.215, 0.17, 0.48, 0, 0, 1, 0.0115);
+    for (const s of [-1, 1]) { h.add('accent', memo('vp', () => panel(0.42, 0.5, 0.08, round([[0.02, -0.05], [0, -0.05], [0, 0.05], [0.03, 0.05]], 0.016, at(2, 1, 1)), { cs: at(5, 2, 1) })), s * 0.5, 0.48, -0.1, 0, HP, 0); if (q < 2) { bearing(h, s * 0.545, 0.54, -0.08, s, 0, 0, 0.085, 0.022, 'metal', 5); for (const [y, z] of [[0.28, -0.26], [0.28, 0.06], [0.68, -0.26], [0.68, 0.06]]) bolt(h, s * 0.55, y, z, s, 0, 0, 0.012); } }
+    vent(h, 0, 0.36, -0.432, 0.42, 0.16, 5, Math.PI, 'paint'); hose(h, 'vs', [[-0.28, 0.2, -0.42], [-0.34, 0.08, -0.5], [-0.2, -0.02, -0.38], [-0.08, -0.05, -0.18]], 0.02);
+  },
+  bucket(h) {
+    const R = (y) => 0.56 - ((y - 0.06) / 0.84) * 0.1; h.add('dark', Cy(0.44, 0.54, 0.8, 36), 0, 0.48, 0);
+    h.add('paint', memo('bk1', () => lathe(round([[R(0.1) - 0.02, 0.1], [R(0.1), 0.1], [R(0.3), 0.3, 0], [R(0.33), 0.33], [R(0.34) - 0.013, 0.342], [R(0.36) - 0.013, 0.356], [R(0.37), 0.37], [R(0.7), 0.7], [R(0.71) - 0.013, 0.712], [R(0.73) - 0.013, 0.726], [R(0.74), 0.74], [R(0.89), 0.89]], 0.006, at(2, 1, 1)), at(64, 36, 18))));
+    h.add('accent', La('bk2', [[0.5, 0.03], [0.6, 0.03], [0.612, 0.06], [0.612, 0.1], [0.585, 0.135], [0.52, 0.135]], 56, 0.012)); h.add('brass', La('bk3', [[0.42, 0.875], [0.49, 0.875], [0.505, 0.9], [0.49, 0.93], [0.42, 0.93]], 48, 0.012));
+    h.add('metal', La('bk4', [[0, 0.9], [0.45, 0.9], [0.42, 0.945], [0.31, 0.985], [0, 0.985]], 48, 0.014)); if (q === 0) for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; bolt(h, Math.sin(a) * 0.365, 0.966, Math.cos(a) * 0.365, Math.sin(a) * 0.35, 1, Math.cos(a) * 0.35, 0.012); }
+    if (q < 2) { /* the lap seam down the back, riveted */ h.add('paint', Bx(0.07, 0.72, 0.012, 0.004), 0.12, 0.5, -0.502, -0.119, 0, 0); for (let i = 0; i < 9; i++) { const y = 0.18 + i * 0.08; bolt(h, 0.12, y, -R(y) + 0.008, 0, 0.12, -1, 0.0095); } }
+    h.add('accent', memo('bkf', () => panel(0.8, 0.52, 0.1, round([[0, -0.17], [0, 0.19, 0.02], [0.03, 0.22, 0.012], [0.055, 0.22], [0.055, 0.13]], 0.012, at(3, 1, 1)), { cs: at(6, 3, 2), back: false, front: false })), 0, 0.5, 0.36);
+    if (!q) h.add('dark', cube(0.63, 0.39, 0.05), 0, 0.5, 0.52);
+    bezel(h, 0.7, 0.42, 0.07, 0.555, 0.5, 0.045, 'dark', [0.64, 0.4], false); if (q < 2) for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(h, sx * 0.341, 0.5 + sy * 0.201, 0.577, 0, 0, 1, 0.0105);
+    if (q < 2) h.add('accent', Bx(0.78, 0.018, 0.09, 0.006), 0, 0.772, 0.57, 0.2);
+    for (const s of [-1, 1]) { h.aim('brass', La('bkl', [[0, 0], [0.075, 0], [0.075, 0.022], [0.045, 0.034], [0.045, 0.06], [0, 0.066]], 20, 0.006), s * 0.5, 0.56, 0, s, 0.12, 0); }
+    if (q < 2) { /* its wire handle, folded back */ h.add('metal', Pi('bkh', [[-0.56, 0.56, 0], [-0.56, 0.5, -0.2], [-0.42, 0.4, -0.47], [0, 0.34, -0.61], [0.42, 0.4, -0.47], [0.56, 0.5, -0.2], [0.56, 0.56, 0]], 0.014, 30, 7)); h.add('rubber', Pi('bkg', [[-0.16, 0.345, -0.603], [0, 0.337, -0.616], [0.16, 0.345, -0.603]], 0.026, 6, 10)); }
+    antenna(h, -0.18, 0.96, 0, 0.7);
+  },
+  cyclops(h, face) {
+    const S = [], g = 0.013; for (let i = 0; i <= at(26, 16, 9); i++) { const t = -HP + (i / at(26, 16, 9)) * Math.PI; S.push([Math.max(0, Math.cos(t) * 0.56), Math.sin(t) * 0.56, 0]); }
+    if (q < 2) for (const a of [0.42, -0.42]) { const y = Math.sin(a) * 0.56, r = Math.cos(a) * 0.56, k = S.findIndex((p) => p[1] > y); S.splice(k, 0, [r + 0.003, y - 0.012, 0], [r - g, y - 0.006, 0], [r - g, y + 0.006, 0], [r - 0.002, y + 0.012, 0]); }
+    h.add('paint', memo('cy', () => lathe(S, at(56, 32, 16))), 0, 0.5, 0);
+    if (q < 2) for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU; if (Math.cos(a) > 0.62) continue; for (const s of [-1, 1]) bolt(h, Math.sin(a) * 0.49, 0.5 + s * 0.275, Math.cos(a) * 0.49, Math.sin(a), s * 0.5, Math.cos(a), 0.0095); }
+    h.add('accent', La('cyb', [[0.3, 0.27], [0.475, 0.27], [0.475, 0.33], [0.455, 0.35], [0.43, 0.57], [0.43, 0.595], [0.34, 0.595], [0.34, 0.5]], at(72, 40, 22), 0.01, { wobble: q === 0 ? (r, y, a) => (y > 0.36 && y < 0.55 && r > 0.4 ? r * (1 + 0.014 * Math.sign(Math.sin(a * 18))) : r) : null }), 0, 0.5, 0, HP);
+    h.add('brass', La('cyr', [[0.36, 0.58], [0.44, 0.58], [0.452, 0.6], [0.44, 0.635], [0.38, 0.64], [0.36, 0.61]], 56, 0.008), 0, 0.5, 0, HP); if (q === 0) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * TAU; bolt(h, Math.sin(a) * 0.408, 0.5 + Math.cos(a) * 0.408, 0.637, 0, 0, 1, 0.0105); }
+    h.add('dark', La('cyd', [[0.365, 0.625], [0.33, 0.605], [0.33, 0.585], [0.29, 0.58], [0.29, 0.566], [0, 0.566]], 48, 0.005), 0, 0.5, 0, HP); h.add('lens', memo('cyl', () => lathe(Array.from({ length: 7 }, (_, i) => [Math.max(0, 0.285 * (1 - i / 6)), 0.568 + 0.03 * (1 - (1 - i / 6) ** 2)]), at(40, 24, 14))), 0, 0.5, 0, HP);
+    const eye = h.node('eye', 0, 0.5, 0.622, { round: true }); eye.add('glow', Ri(0.2, 0.026, 44, 8), 0, 0, 0.0, HP); eye.add('glow', Ba(0.09, 26), 0, 0, 0.0, 0, 0, 0, [1, 1, 0.45]); if (q === 0) eye.add('metal', Ri(0.236, 0.008, 44, 6), 0, 0, 0.004, HP);
+    if (face !== 'happy' && face !== 'wide') { const tilt = face === 'angry' ? -0.16 : face === 'wink' ? 0.16 : 0; h.add('accent', memo('cyh', () => panel(0.8, 0.26, 0.06, round([[0.02, -0.1], [0, -0.1], [0, 0.1], [0.03, 0.1]], 0.02, at(2, 1, 1)), { cs: at(5, 2, 1), sx: at(8, 5, 3), shape: (x, y, z) => [x, y, z - x * x * 0.32] })), 0, 0.85, 0.53, 0.2, 0, tilt); for (const s of [-1, 1]) bolt(h, s * 0.31, 0.85 + s * 0.31 * tilt, 0.6, 0, -0.2, 1, 0.014); }
+    for (const s of [-1, 1]) { h.aim('metal', La('cye', [[0, -0.08], [0.17, -0.08], [0.17, 0.02], [0.14, 0.05], [0.1, 0.05], [0.1, 0.03], [0, 0.03]], 30, 0.01), s * 0.55, 0.5, 0, s, 0, 0); if (q === 0) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; bolt(h, s * 0.598, 0.5 + Math.sin(a) * 0.12, Math.cos(a) * 0.12, s, 0, 0, 0.009); } }
+    hose(h, 'cy', [[0.2, 0.22, -0.46], [0.24, 0.08, -0.52], [0.16, -0.02, -0.38], [0.06, -0.05, -0.18]], 0.02); vent(h, 0, 0.5, -0.552, 0.26, 0.12, 4, Math.PI, 'paint');
+    antenna(h, 0.2, 0.98, -0.08, 0.8);
+  },
+};
+
+/* ---------- bodies: centred on y = 0, about a metre tall ---------- */
+/* the round boss an arm turns on */
+function mount(b, x, y = 0.22, from = 0.4) { for (const s of [-1, 1]) { b.aim('metal', Cy(0.19, 0.205, 0.05, 32), s * (x - 0.13), y, 0, s, 0, 0); b.aim('dark', Cy(0.13, 0.15, +(x - from).toFixed(3), 24), s * (x + from) / 2 - s * 0.02, y, 0, s, 0, 0); if (q === 0) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * TAU; bolt(b, s * (x - 0.105), y + Math.sin(a) * 0.17, Math.cos(a) * 0.17, s, 0, 0, 0.0125); } } }
+/* the little instrument on every chest */
+function chest(b, y, z) {
+  b.add('dark', memo('ch0', () => panel(0.4, 0.3, 0.05, round([[0.02, -0.06], [0, -0.06], [0, 0.034], [0.018, 0.04], [0.026, 0.04], [0.03, 0.026], [0.05, 0.026]], 0.006, at(2, 1, 1)), { cs: at(5, 2, 1) })), 0, y, z); for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(b, sx * 0.158, y + sy * 0.108, z + 0.025, 0, 0, 1, 0.0095);
+  b.add('alu', La('ch1', [[0.074, 0.02], [0.096, 0.02], [0.096, 0.052], [0.084, 0.06], [0.072, 0.052]], 32, 0.006), 0.075, y + 0.02, z, HP); b.add('glow', memo('ch2', () => lathe([[0.076, 0.03], [0.074, 0.05], [0.06, 0.06], [0.034, 0.067], [0, 0.069]], at(28, 16, 8))), 0.075, y + 0.02, z, HP);
+  for (let i = 0; i < 3; i++) b.add('brass', Bx(0.12, 0.024, 0.02, 0.005), -0.085, y + 0.07 - i * 0.052, z + 0.034); if (q === 0) for (const s of [-1, 1]) { b.add('alu', Cy(0.014, 0.017, 0.022, 14, 0.003), -0.085 + s * 0.034, y - 0.096, z + 0.034, HP); b.add('red', Ba(0.0085, 10), 0.052 + s * 0.022, y - 0.096, z + 0.028); }
+}
+/* pressed panels on a round body whose radius at height y is R(y): each has a gap around it and a bolt in every corner */
+function shells(b, R, y0, y1, n, turn, kind, { lift = 0, only, deep = 0.028, r = 0.04, rows = 3, gap = 0.016, fix = true } = {}) {
+  if (q === 2) { b.add(kind, memo(`sl${y0},${y1}`, () => lathe([0, 0.33, 0.67, 1].map((u) => { const y = y0 - 0.012 + (y1 - y0 + 0.024) * u; return [R(y), y]; }), 14))); return; }
+  const ym = (y0 + y1) / 2, Rm = R(ym); for (let i = 0; i < n; i++) { if (only && !only.includes(i)) continue; const a0 = turn + (i / n) * TAU, w = (TAU / n) * Rm - gap;
+    b.add(kind, memo(`sh${kind}${y0},${y1},${n},${lift},${Rm}`, () => panel(w, y1 - y0, r, round([[0.004, -deep], [0, -deep], [0, lift], [0.03, lift]], 0.007, at(2, 1, 1)), { cs: at(4, 2, 1), sx: at(9, 5), sy: at(rows * 2 - 1, rows), fill: at(3, 1), back: false, shape: (x, y, z) => { const t = x / Rm, k = R(ym + y) + z; return [Math.sin(t) * k, ym + y, Math.cos(t) * k]; } })), 0, 0, 0, 0, a0, 0);
+    if (fix && q < 2) for (const sx of [-1, 1]) for (const y of q ? [y1 - 0.045] : [y0 + 0.045, y1 - 0.045]) { const t = a0 + (sx * (w / 2 - 0.045)) / Rm, k = R(y) + lift - 0.001, e = (R(y - 0.02) - R(y + 0.02)) / 0.04; bolt(b, Math.sin(t) * k, y, Math.cos(t) * k, Math.sin(t), e, Math.cos(t), 0.0125); } }
+}
+const spline = (pts) => { const c = new THREE.SplineCurve(pts.map((p) => new THREE.Vector2(p[0], p[1]))), T = c.getPoints(80); return (y) => { if (y <= T[0].y) return T[0].x; for (let i = 1; i < T.length; i++) if (T[i].y >= y) { const a = T[i - 1], b = T[i]; return a.x + (b.x - a.x) * ((y - a.y) / (b.y - a.y || 1)); } return T.at(-1).x; }; };
+function neck(b) { b.add('metal', La('nk0', [[0, 0.4], [0.24, 0.4], [0.24, 0.475], [0.2, 0.5], [0, 0.5]], 32, 0.01)); b.add('rubber', gaiter(0.165, 0.13, 0.1, 4), 0, 0.485, 0); b.add('brass', La('nk1', [[0, 0.56], [0.17, 0.56], [0.185, 0.575], [0.17, 0.6], [0, 0.6]], 32, 0.008)); if (q === 0) for (let i = 0; i < 6; i++) { const a = ((i + 0.5) / 6) * TAU; bolt(b, Math.sin(a) * 0.212, 0.484, Math.cos(a) * 0.212, Math.sin(a) * 0.5, 1, Math.cos(a) * 0.5, 0.013); } }
+/* on the back: a small power box with cooling slots, and hoses up to the head */
+function pack(b, y, z, kind = 'paint') {
+  b.add('dark', Bl(0.4, 0.3, 0.1, 0.03, 0.01), 0, y, z + 0.03); b.add(kind, Bl(0.44, 0.34, 0.07, 0.045, 0.016), 0, y, z - 0.02); vent(b, 0.055, y + 0.045, z - 0.056, 0.22, 0.16, 5, Math.PI, kind); for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(b, sx * 0.192, y + sy * 0.143, z - 0.055, 0, 0, -1, 0.0115);
+  if (q < 2) b.add('alu', Bx(0.205, 0.078, 0.006, 0.002), 0.055, y - 0.108, z - 0.057); /* the maker's plate: robot.js letters it */
+  if (q < 2) { b.aim('brass', La('pk', [[0, 0], [0.034, 0], [0.034, 0.016], [0.026, 0.02], [0.026, 0.032], [0, 0.032]], 18, 0.003), -0.13, y + 0.06, z - 0.055, 0, 0, -1); b.aim('red', Cy(0.013, 0.013, 0.014, 12, 0.003), -0.13, y - 0.03, z - 0.058, 0, 0, -1); }
+  hose(b, 'pk' + y + z, [[0.13, y + 0.16, z + 0.01], [0.14, y + 0.25, z - 0.005], [0.13, 0.495, -0.4], [0.09, 0.57, -0.13]], 0.021, 40); hose(b, 'pl' + y + z, [[-0.13, y + 0.16, z + 0.01], [-0.15, y + 0.24, z - 0.005], [-0.12, 0.5, -0.38], [-0.08, 0.57, -0.11]], 0.015, 40);
+}
+const BODIES = {
+  barrel(b) {
+    const R = spline([[0.34, -0.5], [0.47, -0.42], [0.57, -0.15], [0.58, 0.1], [0.5, 0.36], [0.36, 0.48]]), skin = []; for (let i = 0; i <= at(14, 9, 6); i++) { const y = -0.5 + (i / at(14, 9, 6)); skin.push([Math.max(0.3, R(y) - 0.026), y, 0]); }
+    b.add('dark', memo('br0', () => lathe([[0, -0.5], ...skin, [0, 0.5]], at(40, 24, 14)))); shells(b, R, 0.0, 0.318, 4, 0, 'paint'); shells(b, R, -0.385, -0.12, 4, 0, 'paint');
+    b.add('paint', memo('br1', () => lathe(round([[R(0.332) - 0.03, 0.332], [R(0.332), 0.332], [R(0.38), 0.38, 0], [R(0.42), 0.42, 0], [0.37, 0.475], [0.3, 0.49], [0, 0.49]], 0.012, at(2, 1, 1)), at(48, 28, 16)))); b.add('metal', La('br2', [[0, -0.52], [0.33, -0.52], [0.4, -0.49], [0.49, -0.42], [0.49, -0.395], [0.44, -0.395]], 48, 0.012));
+    /* a strap round the middle, drawn tight with a latch */
+    b.add('brass', La('br3', [[0.54, -0.105], [0.594, -0.105], [0.601, -0.09], [0.594, -0.075], [0.594, -0.045], [0.601, -0.03], [0.594, -0.015], [0.54, -0.015]], 64, 0.005)); if (q < 2) for (const a of [0.62, -0.62, 2.4, -2.4]) { const x = Math.sin(a), z = Math.cos(a); b.add('metal', Bx(0.075, 0.1, 0.022, 0.006), x * 0.606, -0.06, z * 0.606, 0, a, 0); bolt(b, x * 0.617, -0.035, z * 0.617, x, 0, z, 0.0105); bolt(b, x * 0.617, -0.085, z * 0.617, x, 0, z, 0.0105); }
+    chest(b, 0.13, 0.565); b.add('accent', memo('br4', () => panel(0.46, 0.2, 0.045, round([[0, -0.03], [0, 0.03], [0.03, 0.034]], 0.01, at(2, 1, 1)), { cs: at(5, 2, 1), sx: at(8, 5, 3), sy: 2, fill: 2, back: false, shape: (x, y, z) => { const t = x / 0.53, k = R(y - 0.255) + z; return [Math.sin(t) * k, y - 0.255, Math.cos(t) * k]; } })));
+    if (q < 2) { for (let i = 0; i < 5; i++) { const t = (i - 2) * 0.13, k = R(-0.255) + 0.034; b.add('dark', Bx(0.034, 0.11, 0.012, 0.004), Math.sin(t) * k, -0.255, Math.cos(t) * k, 0.2, t, 0); } for (const s of [-1, 1]) { const t = s * 0.375, k = R(-0.255) + 0.032; bolt(b, Math.sin(t) * k, -0.255, Math.cos(t) * k, Math.sin(t), -0.25, Math.cos(t), 0.0125); } }
+    mount(b, 0.62); pack(b, 0.12, -0.585); neck(b);
+  },
+  crate(b) {
+    b.add('dark', Bl(1.02, 0.92, 0.78, 0.05, 0.02)); const plate = (w, h) => memo(`cp${w},${h}`, () => panel(w, h, 0.035, round([[0.004, -0.03], [0, -0.03], [0, 0.0], [0.03, 0.0]], 0.008, at(2, 1, 1)), { cs: at(4, 2, 1), back: false }));
+    const fix = (w, h, f) => { for (const x of [-1, 1]) for (const y of [-1, 1]) f(x * (w / 2 - 0.045), y * (h / 2 - 0.045)); };
+    b.add('paint', plate(0.76, 0.5), 0, 0.215, 0.42); fix(0.76, 0.5, (x, y) => bolt(b, x, 0.215 + y, 0.42, 0, 0, 1, 0.014)); b.add('paint', plate(0.76, 0.38), 0, -0.24, 0.42); fix(0.76, 0.38, (x, y) => bolt(b, x, -0.24 + y, 0.42, 0, 0, 1, 0.014)); vent(b, 0, -0.25, 0.42, 0.58, 0.2, 5, 0, 'accent');
+    b.add('paint', plate(0.76, 0.5), 0, 0.215, -0.42, 0, Math.PI); b.add('paint', plate(0.76, 0.38), 0, -0.24, -0.42, 0, Math.PI); fix(0.76, 0.38, (x, y) => bolt(b, x, -0.24 + y, -0.42, 0, 0, -1, 0.014)); b.add('paint', plate(0.76, 0.76), 0, 0.485, 0, -HP); b.add('metal', plate(0.76, 0.76), 0, -0.485, 0, HP);
+    for (const s of [-1, 1]) {
+      b.add('paint', plate(0.72, 0.88), s * 0.54, 0, 0, 0, s * HP); fix(0.72, 0.88, (z, y) => bolt(b, s * 0.54, y, z, s, 0, 0, 0.014)); if (q < 2) { b.add('dark', Bx(0.02, 0.02, 0.5, 0.004), s * 0.54, -0.3, 0); b.add('dark', Bx(0.02, 0.02, 0.5, 0.004), s * 0.54, -0.35, 0); }
+      /* bent straps that hold the box together, with a stamped rib */
+      b.add('accent', memo('cs', () => panel(0.88, 1.02, 0.05, round([[0.04, -0.06], [0, -0.06], [0, 0.06], [0.04, 0.06]], 0.014, at(2, 1, 1)), { cs: at(5, 2, 1) })), s * 0.46, 0, 0, 0, HP, 0);
+      for (const z of [1, -1]) { for (const y of [-0.42, -0.14, 0.14, 0.42]) bolt(b, s * 0.46, y, z * 0.44, 0, 0, z, 0.019, 'brass'); if (q === 0) for (const y of [-0.28, 0, 0.28]) b.add('accent', Bl(0.05, 0.16, 0.016, 0.02, 0.006), s * 0.46, y, z * 0.441); } for (const z of [-0.26, 0.26]) bolt(b, s * 0.46, 0.51, z, 0, 1, 0, 0.017, 'brass');
+      if (q < 2) { b.add('metal', Pi('ch' + s, [[s * 0.18, 0.485, -0.3], [s * 0.18, 0.55, -0.3], [s * 0.1, 0.56, -0.3], [0, 0.56, -0.3]], 0.013, 12, 7)); }
+    }
+    chest(b, 0.2, 0.425); mount(b, 0.66, 0.22, 0.5); pack(b, 0.2, -0.44); neck(b);
+  },
+  capsule(b) {
+    const R = (y) => { const d = Math.max(0, Math.abs(y) - 0.13); return Math.sqrt(Math.max(0, 0.42 * 0.42 - d * d)); }, S = [1.08, 1, 0.95], t = new Part('', 0, 0, 0, b.up), dome = (y0, y1, m) => Array.from({ length: m + 1 }, (_, i) => { const y = y0 + ((y1 - y0) * i) / m; return [R(y), y, 0]; });
+    t.add('dark', memo('cq0', () => lathe([[0, -0.5], ...dome(-0.49, 0.49, at(16, 10, 6)).map(([r, y]) => [Math.max(0.02, r - 0.028), y, 0]), [0, 0.5]], at(36, 22, 14))));
+    shells(t, R, -0.105, 0.335, 4, 0, 'paint', { rows: 4, r: 0.05 }); t.add('paint', memo('cq1', () => { const p = dome(0.35, 0.549, at(8, 5, 3)); p.push([0, 0.55]); return lathe([[R(0.35) - 0.03, 0.35], ...p], at(48, 28, 16)); })); t.add('paint', memo('cq2', () => { const p = dome(-0.549, -0.285, at(9, 6, 3)); return lathe([[0, -0.55], ...p, [R(0.285) - 0.03, -0.285]], at(48, 28, 16)); }));
+    t.add('accent', La('cq3', [[0.4, -0.272], [0.462, -0.272], [0.474, -0.255], [0.474, -0.145], [0.462, -0.128], [0.4, -0.128]], 56, 0.01)); if (q < 2) for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * TAU; bolt(t, Math.sin(a) * 0.474, -0.2, Math.cos(a) * 0.474, Math.sin(a), 0, Math.cos(a), 0.015, 'brass'); }
+    if (q === 0) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; bolt(t, Math.sin(a) * R(-0.36), -0.36, Math.cos(a) * R(-0.36), Math.sin(a), -0.6, Math.cos(a), 0.0105); }
+    _a.makeScale(...S); for (const it of t.list) b.list.push({ k: it.k, g: it.g, m: new THREE.Matrix4().multiplyMatrices(_a, _b.fromArray(it.m)).toArray() });
+    chest(b, 0.13, 0.4); mount(b, 0.56, 0.22, 0.34); pack(b, 0.12, -0.43); neck(b);
+  },
+};
+
+/* ---------- drives: they stand on y = 0 and carry the body at about 0.8 ---------- */
+/* the loop a track runs round: three wheels wrapped tightly. Points are [forward, up]. */
+export const TRACK = (() => {
+  const wheels = [[0.44, -0.085, 0.2], [-0.44, -0.085, 0.2], [0, 0.15, 0.2]], P = []; for (let i = 0; i < 360; i++) { const a = (i / 360) * TAU - HP, x = Math.cos(a), y = Math.sin(a); let best = -1e9, w; for (const c of wheels) { const d = c[0] * x + c[1] * y + c[2]; if (d > best) { best = d; w = c; } } P.push([w[0] + x * w[2], w[1] + y * w[2]]); }
+  const L = [0]; for (let i = 1; i <= P.length; i++) { const a = P[i - 1], b = P[i % P.length]; L.push(L[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); } const all = L.at(-1), out = []; let k = 0; for (let i = 0; i <= 204; i++) { const d = (i / 204) * all; while (k < P.length - 1 && L[k + 1] < d) k++; const f = (d - L[k]) / (L[k + 1] - L[k] || 1), a = P[k], b = P[(k + 1) % P.length]; out.push({ x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f }); } return out;
+})();
+export const LINKS = 34;
+/* one link of the track: a cast shoe with a bar that bites, two pin bosses and a guide horn. Its outside is -y. */
+export function link(level) {
+  const was = q; q = level; care(level); const p = new Part('link', 0, 0, 0, 0.12), w = 0.4; p.add('track', q ? cube(w, 0.02, 0.066, 0.3) : box(w, 0.018, 0.066, 0.004, 0.3), 0, -0.004, 0); p.add('track', q ? cube(w * 0.96, 0.026, 0.02, 0.7) : box(w * 0.96, 0.026, 0.02, 0.005, 0.7), 0, -0.012, 0.012);
+  if (q === 0) { for (const s of [-1, 1]) { p.add('track', cube(0.055, 0.024, 0.076, 0.4), s * 0.12, 0.008, 0); p.add('track', Bx(0.04, 0.032, 0.05, 0.006), s * 0.178, -0.004, 0); p.add('track', facet(lathe([[0.012, -0.01], [0.012, 0.008], [0, 0.01]], 6), 0.4), s * 0.204, 0.004, 0.028, 0, 0, -s * HP); } p.add('track', cube(0.03, 0.05, 0.034, 0.4), 0, 0.028, 0); }
+  q = was; care(was); return p;
+}
+/* a wheel that a track runs on, along x: rim, spokes with holes between them, hub and nuts */
+function roller(w, R, wide, kind, s, spokes = 5) {
+  const h = wide / 2; w.aim('rubber', La(`ro${R}${wide}`, [[R * 0.8, -h], [R, -h], [R, h], [R * 0.8, h]], 32, 0.008), 0, 0, 0, 1, 0, 0); if (q === 2) { w.aim(kind, Cy(R * 0.8, R * 0.8, +(wide + 0.01).toFixed(3), 30, 0.01), 0, 0, 0, 1, 0, 0); return; }
+  w.aim(kind, La(`rp${R}${wide}`, [[0, -h * 0.95], [R * 0.82, -h * 0.95], [R * 0.82, h * 0.95], [R * 0.7, h * 0.95], [R * 0.62, h * 0.35], [R * 0.3, h * 0.2]], 30, 0.006), 0, 0, 0, s, 0, 0); w.aim(kind, La(`rh${R}${wide}`, [[R * 0.34, 0], [R * 0.34, h * 0.9], [R * 0.26, h * 1.12], [0, h * 1.12]], 20, 0.006), 0, 0, 0, s, 0, 0);
+  for (let i = 0; i < spokes; i++) { const a = (i / spokes) * TAU, y = Math.cos(a), z = Math.sin(a); if (R > 0.12) w.add('dark', Cy(+(R * 0.11).toFixed(4), +(R * 0.11).toFixed(4), 0.012, 14, 0.003), s * h * 0.34, Math.cos(a + 0.628) * R * 0.48, Math.sin(a + 0.628) * R * 0.48, 0, 0, HP); bolt(w, s * h * 0.96, y * R * 0.255, z * R * 0.255, s, 0, 0, Math.max(0.009, R * 0.062), 'brass'); }
+}
+const DRIVES = {
+  treads(d) {
+    d.add('metal', La('tr0', [[0, 0.6], [0.3, 0.6], [0.3, 0.655], [0.24, 0.68], [0.22, 0.8], [0.25, 0.815], [0.25, 0.85], [0, 0.85]], 36, 0.01)); if (q < 2) round8(d, 8, 0.27, 0.66, 0.016); d.add('dark', Bl(0.94, 0.17, 0.34, 0.05, 0.016), 0, 0.55, 0); d.add('metal', Bl(0.5, 0.05, 0.44, 0.04, 0.012), 0, 0.62, 0, HP);
+    d.add('accent', Bl(0.52, 0.12, 0.08, 0.03, 0.012), 0, 0.54, 0.19); d.add('accent', Bl(0.52, 0.12, 0.08, 0.03, 0.012), 0, 0.54, -0.19); for (const z of [1, -1]) for (const x of [-0.2, 0.2]) bolt(d, x, 0.54, z * 0.23, 0, 0, z, 0.016); hose(d, 'tr', [[0.16, 0.6, 0.2], [0.22, 0.68, 0.26], [0.18, 0.78, 0.22], [0.1, 0.82, 0.14]], 0.018);
+    for (const s of [-1, 1]) {
+      const t = d.node('tread', s * 0.52, 0.31, 0, { track: true });
+      /* the frame the wheels hang on: a welded box between them, painted, with its suspension arms */
+      const hull = memo('hull', () => { const c = [[0.36, -0.13, 0.055], [-0.36, -0.13, 0.055], [0, 0.09, 0.1]], P = [], n = at(40, 24, 14); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, x = Math.cos(a), y = Math.sin(a); let b = -1e9, w; for (const k of c) { const e = k[0] * x + k[1] * y + k[2]; if (e > b) { b = e; w = k; } } P.push([w[0] + x * w[2], w[1] + y * w[2]]); } return P; });
+      t.add('paint', memo('hullp', () => sheet(hull, round([[0.012, -0.1], [0, -0.1], [0, 0.1], [0.012, 0.1]], 0.012, at(2, 1, 1)))), 0, 0, 0, 0, HP, 0); t.add('dark', memo('hulld', () => sheet(hull.map(([x, y]) => [x * 0.94, y * 1.12 - 0.005]), [[0, -0.135], [0, 0.135]])), 0, 0, 0, 0, HP, 0);
+      const g = q === 2 ? null : t; if (g) { for (const z of [-0.2, 0, 0.2]) { g.add('metal', Bx(0.03, 0.05, 0.16, 0.008), s * 0.145, -0.15, z - 0.03, 0.4); } ram(g, [s * 0.15, 0.05, 0.16], [s * 0.15, -0.09, 0.34], 0.02); ram(g, [s * 0.15, 0.05, -0.16], [s * 0.15, -0.09, -0.34], 0.02); }
+      for (const [z, y, R, k] of [[-0.44, -0.085, 0.178, 17], [0.44, -0.085, 0.178, 17], [0, 0.15, 0.17, 18], ...(q === 2 ? [] : [[-0.21, -0.2, 0.082, 37], [0, -0.2, 0.082, 37], [0.21, -0.2, 0.082, 37]])]) {
+        const w = t.node('wheel', 0, y, z, { k: k * 0.3419 }); if (R === 0.17 && q < 2) { /* the sprocket that pulls the track */ const tooth = at(16, 12), pr = memo('spk', () => { const P = []; for (let i = 0; i < tooth; i++) { const a = (i / tooth) * TAU, st = TAU / tooth; for (const [f, r] of [[-0.28, 0.166], [-0.12, 0.2], [0.12, 0.2], [0.28, 0.166]]) P.push([Math.cos(a + f * st) * r, Math.sin(a + f * st) * r]); } return sheet(P, [[0.004, -0.016], [0, -0.012], [0, 0.012], [0.004, 0.016]]); }); for (const x of [-0.1, 0.1]) w.add('metal', pr, x, 0, 0, 0, HP, 0); roller(w, 0.15, 0.31, 'accent', s); } else { roller(w, R, R > 0.1 ? 0.31 : 0.33, R > 0.1 ? 'accent' : 'metal', s); }
+      }
+      /* the guard over it, with a grip strip on top */
+      t.add('accent', memo('gd', () => panel(0.44, 0.56, 0.06, round([[0.012, -0.05], [0, -0.05], [0, 0.03, 0.03], [0.03, 0.055, 0.02], [0.05, 0.055]], 0.012, at(3, 1, 1)), { cs: at(5, 2, 1), fill: 1 })), 0, 0.435, 0, -HP); if (q < 2) for (let i = 0; i < 6; i++) t.add('dark', Bx(0.3, 0.012, 0.03, 0.004), 0, 0.492, (i - 2.5) * 0.062); for (const x of [-0.17, 0.17]) for (const z of [-0.22, 0.22]) bolt(t, x, 0.488, z, 0, 1, 0, 0.0135);
+      for (const f of [-1, 1]) if (q < 2) t.add('metal', Bx(0.05, 0.1, 0.035, 0.008), 0, 0.37, f * 0.23);
+      if (q === 2) for (let i = 0; i < 26; i++) { const a = TRACK[Math.floor((i / 26) * 204)], b = TRACK[Math.floor((i / 26) * 204) + 2], g2 = Math.atan2(b.y - a.y, b.x - a.x); t.add('track', Bx(0.4, 0.034, 0.072), 0, a.y, -a.x, g2); }
+    }
+  },
+  legs(d) {
+    d.add('metal', Bl(0.62, 0.2, 0.4, 0.07, 0.02), 0, 0.74, 0); d.add('accent', Bl(0.5, 0.13, 0.05, 0.03, 0.012), 0, 0.74, 0.2); d.add('accent', Bl(0.5, 0.13, 0.05, 0.03, 0.012), 0, 0.74, -0.2); for (const z of [1, -1]) for (const x of [-0.2, 0.2]) bolt(d, x, 0.74, z * 0.225, 0, 0, z, 0.016); d.add('dark', Cy(0.21, 0.25, 0.1, 30), 0, 0.85, 0); if (q < 2) round8(d, 8, 0.205, 0.898, 0.0125);
+    for (const s of [-1, 1]) {
+      const l = d.node(s < 0 ? 'legL' : 'legR', s * 0.3, 0.7, 0); bearing(l, 0, 0, 0, 1, 0, 0, 0.13, 0.085, 'brass');
+      l.add('metal', Bl(0.1, 0.24, 0.13, 0.03, 0.012), 0, -0.17, 0); if (q < 2) { l.add('paint', Bl(0.13, 0.15, 0.05, 0.02, 0.01), 0, -0.17, 0.06); for (const y of [-0.12, -0.22]) bolt(l, 0, y, 0.085, 0, 0, 1, 0.011); } ram(l, [s * 0.075, -0.06, -0.05], [s * 0.075, -0.3, -0.06], 0.022); hose(l, 'lg' + s, [[-s * 0.07, 0.02, -0.11], [-s * 0.09, -0.12, -0.13], [-s * 0.08, -0.26, -0.11], [-s * 0.06, -0.35, -0.08]], 0.013, 30);
+      const k = l.node('shin', 0, -0.31, 0); bearing(k, 0, 0, 0, 1, 0, 0, 0.1, 0.095, 'accent'); k.add('dark', Bl(0.17, 0.2, 0.18, 0.03, 0.01), 0, -0.13, 0);
+      if (q === 2) k.add('paint', box(0.24, 0.24, 0.25, 0.045, 0.05), 0, -0.13, 0); else for (const z of [-1, 1]) k.add('paint', memo('sn', () => panel(0.24, 0.24, 0.06, round([[0.012, -0.055], [0, -0.055], [0, 0.03, 0.03], [0.04, 0.06, 0.02], [0.06, 0.06]], 0.01, at(3, 1, 1)), { cs: at(5, 2, 1) })), 0, -0.13, z * 0.066, 0, z < 0 ? Math.PI : 0, 0); for (const x of [-0.07, 0.07]) for (const y of [-0.08, -0.18]) bolt(k, x, y, 0.127, 0, 0, 1, 0.011);
+      if (q < 2) k.add('accent', Bl(0.12, 0.05, 0.02, 0.012, 0.005), 0, -0.13, 0.126);
+      const f = k.node('foot', 0, -0.25, 0); bearing(f, 0, 0, 0, 1, 0, 0, 0.075, 0.1, 'metal', 5);
+      f.add('accent', memo('ft', () => panel(0.34, 0.56, 0.1, round([[0.01, -0.06], [0, -0.06], [0, 0.03, 0.03], [0.05, 0.085, 0.03], [0.1, 0.085]], 0.012, at(3, 1, 1)), { cs: at(6, 3, 2), fill: at(2, 1, 1) })), 0, -0.045, 0.08, -HP); f.add('metal', memo('fc', () => panel(0.348, 0.13, 0.05, round([[0.01, -0.05], [0, -0.05], [0, 0.05], [0.02, 0.05]], 0.012, at(2, 1, 1)), { cs: at(4, 2, 1), shape: (x, y, z) => [x, z * 0.72, y + 0.30 - x * x * 1.1] })), 0, -0.065, 0);
+      f.add('rubber', Bl(0.36, 0.6, 0.04, 0.12, 0.008, true), 0, -0.118, 0.08, -HP); if (q === 0) for (let i = 0; i < 8; i++) f.add('rubber', Bx(0.37, 0.026, 0.026, 0.005), 0, -0.122, -0.17 + i * 0.07); for (const x of [-0.11, 0.11]) for (const z of [0.02, 0.18]) bolt(f, x, 0.036, z, 0, 1, 0, 0.0125); ram(f, [0, 0.0, 0.05], [0, 0.028, 0.16], 0.018);
+    }
+  },
+  wheels(d) {
+    d.add('metal', La('wh0', [[0, 0.62], [0.3, 0.62], [0.3, 0.675], [0.24, 0.7], [0.22, 0.8], [0.25, 0.815], [0.25, 0.85], [0, 0.85]], 36, 0.01)); if (q < 2) round8(d, 8, 0.27, 0.68, 0.016); d.add('dark', Bl(0.68, 0.74, 0.12, 0.08, 0.02), 0, 0.5, 0, -HP);
+    d.add('accent', memo('wh1', () => panel(0.8, 0.84, 0.12, round([[0.02, -0.07], [0, -0.07], [0, 0.04, 0.03], [0.05, 0.085, 0.03], [0.08, 0.085]], 0.014, at(3, 1, 1)), { cs: at(6, 3, 2) })), 0, 0.56, 0, -HP);
+    for (const z of [1, -1]) { d.add('dark', Bl(0.56, 0.085, 0.05, 0.02, 0.01), 0, 0.5, z * 0.42); for (const x of [-0.22, 0.22]) { d.aim(z > 0 ? 'alu' : 'red', La('lm' + z, [[0, 0], [0.034, 0], [0.034, 0.018], [0.026, 0.024], [0, 0.026]], 20, 0.004), x, 0.5, z * 0.445, 0, 0, z); bolt(d, x * 0.55, 0.5, z * 0.445, 0, 0, z, 0.0125); } if (q < 2) d.add('metal', Pi('tow' + z, [[-0.045, 0.49, z * 0.44], [-0.045, 0.47, z * 0.5], [0, 0.465, z * 0.515], [0.045, 0.47, z * 0.5], [0.045, 0.49, z * 0.44]], 0.012, 14, 7)); } for (const x of [-0.31, 0.31]) for (const z of [-0.33, 0, 0.33]) bolt(d, x, 0.644, z, 0, 1, 0, 0.0145);
+    for (const s of [-1, 1]) for (const z of [-0.36, 0.36]) {
+      const f = Math.sign(z); d.add('metal', Bl(0.3, 0.05, 0.09, 0.02, 0.01), s * 0.33, 0.37, z, 0, 0, s * -0.55); ram(d, [s * 0.26, 0.57, z + f * 0.05], [s * 0.41, 0.33, z + f * 0.05], 0.024, 0.5, 'dark'); d.aim('metal', Cy(0.055, 0.065, 0.1, 22), s * 0.4, 0.29, z, 1, 0, 0);
+      if (q === 0) d.add('accent', memo('coil', () => { const P = []; for (let i = 0; i <= 72; i++) { const t = (i / 72) * TAU * 6; P.push([Math.cos(t) * 0.036, (i / 72 - 0.5) * 0.17, Math.sin(t) * 0.036]); } return pipe(P, 0.0065, 84, 5); }), s * 0.335, 0.45, z + f * 0.05, 0, 0, s * 0.56);
+      const w = d.node('wheel', s * 0.52, 0.29, z, { k: 3.4 }); w.aim('rubber', q === 2 ? memo('tyl', () => lathe([[0.17, -0.08], [0.24, -0.1], [0.288, -0.07], [0.288, 0.07], [0.24, 0.1], [0.17, 0.08]], 12)) : La('ty', [[0.17, -0.075], [0.2, -0.098], [0.245, -0.1], [0.27, -0.085, 0.012], [0.278, 0, 0], [0.27, 0.085, 0.012], [0.245, 0.1], [0.2, 0.098], [0.17, 0.075]], 42, 0.014), 0, 0, 0, s, 0, 0);
+      /* the tread: blocks cut at an angle, one row each side and ribs between */
+      const n = at(20, 14, 0); for (let i = 0; i < n; i++) for (const c of [-1, 1]) { const a = ((i + (c > 0 ? 0.5 : 0)) / n) * TAU; w.add('rubber', cube(0.086, 0.026, 0.056, 0.35), c * 0.052, Math.cos(a) * 0.275, Math.sin(a) * 0.275, a); if (q === 0) w.add('rubber', cube(0.024, 0.014, 0.03, 0.4), c * 0.1, Math.cos(a) * 0.258, Math.sin(a) * 0.258, a); }
+      w.aim('paint', q === 2 ? memo('rml', () => lathe([[0.19, 0.07], [0.165, 0.08], [0.11, 0.03], [0, 0.05]], 10)) : La('rm', [[0.18, -0.08], [0.185, 0.07], [0.172, 0.086], [0.16, 0.07], [0.15, 0.03], [0.11, 0.02], [0.095, 0.045], [0, 0.045]], 44, 0.007), 0, 0, 0, s, 0, 0); if (q === 2) { w.aim('brass', Cy(0.06, 0.07, 0.05, 20), s * 0.06, 0, 0, s, 0, 0); continue; }
+      w.aim('brass', La('hb', [[0.062, 0.04], [0.062, 0.07], [0.05, 0.095], [0.02, 0.1], [0, 0.1]], 26, 0.006), 0, 0, 0, s, 0, 0); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; bolt(w, s * 0.045, Math.cos(a) * 0.079, Math.sin(a) * 0.079, s, 0, 0, 0.0125); w.aim('dark', Cy(0.016, 0.016, 0.01, 12, 0.003), s * 0.025, Math.cos(a + 0.628) * 0.129, Math.sin(a + 0.628) * 0.129, 1, 0, 0); }
+      w.aim('dark', Cy(0.186, 0.186, 0.02, 30, 0.004), -s * 0.058, 0, 0, 1, 0, 0); w.aim('metal', La('dr', [[0.03, 0.05], [0.12, 0.05], [0.135, 0.062], [0.135, 0.08], [0.05, 0.088], [0, 0.088]], 26, 0.006), 0, 0, 0, -s, 0, 0);
+    }
+  },
+  hover(d) {
+    d.add('metal', La('hv0', [[0, 0.6], [0.42, 0.6], [0.42, 0.64], [0.3, 0.72], [0.23, 0.8], [0.26, 0.815], [0.26, 0.85], [0, 0.85]], 44, 0.012)); d.add('paint', La('hv1', [[0.36, 0.42], [0.4, 0.42], [0.55, 0.585], [0.57, 0.62], [0.54, 0.65], [0.44, 0.655], [0.44, 0.63]], 64, 0.012)); d.add('dark', La('hv2', [[0, 0.44], [0.41, 0.44], [0.5, 0.58], [0.46, 0.62], [0, 0.62]], 40, 0.01));
+    d.add('accent', La('hv3', [[0.54, 0.555], [0.59, 0.555], [0.605, 0.58], [0.59, 0.606], [0.54, 0.606]], 64, 0.01)); if (q < 2) for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, x = Math.sin(a), z = Math.cos(a); bolt(d, x * 0.505, 0.654, z * 0.505, 0, 1, 0, 0.0125); if (i % 2) { d.add('dark', Bx(0.085, 0.05, 0.016, 0.005), x * 0.488, 0.51, z * 0.488, 0.72, a, 0); d.add('paint', Bx(0.085, 0.008, 0.02, 0.002), x * 0.494, 0.51, z * 0.494, 0.72, a, 0); } }
+    d.add('dark', La('hv4', [[0.2, 0.33], [0.3, 0.33], [0.35, 0.4], [0.35, 0.43], [0.2, 0.43]], 40, 0.008)); d.add('metal', La('hv5', [[0, 0.3], [0.07, 0.33], [0.09, 0.42], [0, 0.42]], 24, 0.01)); if (q < 2) for (let i = 0; i < 9; i++) d.add('alu', Bx(0.02, 0.05, 0.15, 0.004), Math.sin((i / 9) * TAU) * 0.15, 0.385, Math.cos((i / 9) * TAU) * 0.15, 0, (i / 9) * TAU, 0.6);
+    for (const a of [0.8, 2.35, 3.93, 5.5]) if (q < 2) { const x = Math.sin(a), z = Math.cos(a); d.add('metal', Bl(0.07, 0.1, 0.05, 0.015, 0.008), x * 0.6, 0.58, z * 0.6, 0, a, 0); d.aim('brass', Cy(0.015, 0.015, 0.09, 12, 0.003), x * 0.625, 0.58, z * 0.625, z, 0, -x); } hose(d, 'hv', [[0.3, 0.64, 0.24], [0.34, 0.74, 0.26], [0.26, 0.82, 0.22], [0.14, 0.84, 0.14]], 0.02);
+    const g = d.node('thrust', 0, 0.33, 0); g.add('glow', Ri(0.24, 0.024, 44, 8)); g.add('glow', Ri(0.13, 0.018, 32, 8), 0, -0.02, 0); if (q === 0) for (let i = 0; i < 3; i++) g.add('metal', Bx(0.012, 0.012, 0.5, 0.003), 0, 0.0, 0, 0, i * 1.047, 0);
+  },
+};
+
+/* ---------- arms ---------- */
+const ENDS = {
+  hand(e) {
+    e.add('dark', Cy(0.07, 0.075, 0.03, 20), 0, -0.012, 0); e.add('paint', Bl(0.2, 0.16, 0.12, 0.04, 0.02), 0, -0.1, 0); e.add('metal', Bl(0.215, 0.04, 0.09, 0.015, 0.008), 0, -0.17, 0); if (q < 2) { e.add('rubber', Bl(0.13, 0.1, 0.02, 0.025, 0.007), 0, -0.1, -0.06); e.add('accent', Bl(0.12, 0.08, 0.02, 0.02, 0.007), 0, -0.095, 0.062); for (const x of [-0.04, 0.04]) bolt(e, x, -0.095, 0.071, 0, 0, 1, 0.009); }
+    const digit = (x, y, turn, k) => { const f = e.node('finger', x, y, 0, {}, [0, 0, turn]); if (q === 2) { f.add('metal', Bx(0.05, 0.13 * k, 0.055), 0, -0.07 * k, 0); return; }
+      f.add('metal', Cy(0.026, 0.026, 0.062, 14, 0.004), 0, -0.002, 0, HP); f.add('metal', Bl(0.04, 0.07 * k, 0.046, 0.012, 0.007), 0, -0.042 * k, 0); f.add('dark', Cy(0.023, 0.023, 0.06, 14, 0.004), 0, -0.084 * k, 0.002, HP); bolt(f, 0, -0.084 * k, 0.031, 0, 0, 1, 0.0085); f.add('accent', Bl(0.05, 0.06 * k, 0.052, 0.016, 0.009), 0, -0.118 * k, 0.006, -0.16); f.add('rubber', Bl(0.044, 0.05, 0.05, 0.02, 0.014), 0, -0.158 * k, 0.012, -0.16); };
+    for (let i = 0; i < 3; i++) digit((i - 1) * 0.075, -0.18, (i - 1) * 0.24, 1); digit(0.11, -0.1, 1.05, 0.88);
+  },
+  claw(e) {
+    e.add('metal', La('cw0', [[0, -0.13], [0.08, -0.13], [0.115, -0.09], [0.115, -0.03], [0.09, 0], [0, 0]], 28, 0.008), 0, 0, 0); e.add('dark', Bl(0.17, 0.09, 0.09, 0.025, 0.01), 0, -0.12, 0); if (q === 0) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; bolt(e, Math.sin(a) * 0.115, -0.06, Math.cos(a) * 0.115, Math.sin(a), 0, Math.cos(a), 0.0115); }
+    const jaw = memo('jaw', () => { const S = new THREE.Shape(); S.moveTo(0.0, 0.03); S.quadraticCurveTo(0.22, -0.06, 0.05, -0.33); S.lineTo(0.03, -0.325); S.quadraticCurveTo(0.1, -0.15, -0.03, -0.07); S.lineTo(-0.035, 0.0); const P = S.getPoints(at(9, 5, 3)).map((p) => [p.x, p.y]); if (THREE.ShapeUtils.area(P.map((p) => ({ x: p[0], y: p[1] }))) < 0) P.reverse(); return sheet(P, round([[0.012, -0.05], [0, -0.05], [0, 0.05], [0.012, 0.05]], 0.012, at(2, 1, 1))); });
+    for (const s of [-1, 1]) { const f = e.node('jaw', s * 0.03, -0.1, 0, { s }); f.add('accent', jaw, 0, 0, 0, 0, s < 0 ? Math.PI : 0, 0); if (q === 2) continue; f.add('metal', Cy(0.03, 0.03, 0.124, 18, 0.005), s * 0.01, -0.012, 0, HP); for (const z of [-1, 1]) { bolt(f, s * 0.01, -0.012, z * 0.062, 0, 0, z, 0.014); f.add('dark', Cy(0.016, 0.016, 0.006, 12, 0.002), s * 0.085, -0.09, z * 0.051, HP); f.add('dark', Cy(0.012, 0.012, 0.006, 12, 0.002), s * 0.088, -0.15, z * 0.051, HP); } for (let i = 0; i < 4; i++) f.add('rubber', Bx(0.022, 0.026, 0.088, 0.006), s * (0.062 - i * 0.004 - (i === 0 ? 0.012 : 0)), -0.155 - i * 0.042, 0, 0, 0, s * 0.12); }
+  },
+  hammer(e) {
+    if (q === 2) { e.add('metal', Cy(0.05, 0.05, 0.2, 18), 0, -0.1, 0); e.add('accent', memo('hl1', () => lathe([[0.17, -0.15], [0.17, 0.15]], 10)), 0, -0.22, 0, HP); for (const s of [-1, 1]) { e.add('brass', memo('hl2', () => lathe([[0.17, 0.14], [0.184, 0.155], [0.17, 0.17]], 10)), 0, -0.22, 0, s * HP); e.add('metal', memo('hl3', () => lathe([[0.18, 0.165], [0.19, 0.19], [0.17, 0.226], [0, 0.234]], 10)), 0, -0.22, 0, s * HP); } return; }
+    e.add('dark', gaiter(0.05, 0.062, 0.07, 3), 0, -0.07, 0); e.add('metal', Cy(0.05, 0.05, 0.2, 18), 0, -0.1, 0); e.add('accent', La('hm0', [[0, -0.16], [0.155, -0.16], [0.17, -0.13], [0.17, 0.13], [0.155, 0.16], [0, 0.16]], 40, 0.012), 0, -0.22, 0, HP); e.add('metal', La('hm3', [[0.16, -0.026], [0.182, -0.026], [0.182, 0.026], [0.16, 0.026]], 36, 0.007), 0, -0.22, 0, HP);
+    for (const s of [-1, 1]) { e.add('brass', La('hm1', [[0.12, 0.14], [0.176, 0.14], [0.184, 0.155], [0.176, 0.17], [0.12, 0.17]], 36, 0.006), 0, -0.22, 0, s * HP); e.add('metal', La('hm2', [[0.1, 0.16], [0.185, 0.165], [0.192, 0.185], [0.18, 0.222], [0.15, 0.232], [0, 0.236]], 40, 0.01), 0, -0.22, 0, s * HP); }
+    if (q < 2) for (let i = 0; i < 4; i++) { const a = i * HP + HP / 2; bolt(e, Math.sin(a) * 0.182, -0.22 + Math.cos(a) * 0.182, 0, Math.sin(a), Math.cos(a), 0, 0.0135); } for (const x of [-1, 1]) bolt(e, x * 0.05, -0.05, 0, x, 0, 0, 0.012);
+  },
+  drill(e) {
+    e.add('brass', La('dr0', [[0, -0.09], [0.12, -0.09], [0.15, -0.05], [0.15, -0.01], [0.13, 0.01], [0, 0.01]], at(48, 28, 18), 0.008, { wobble: q === 0 ? (r, y, a) => (r > 0.14 ? r * (1 + 0.012 * Math.sign(Math.sin(a * 16))) : r) : null })); e.add('dark', Cy(0.1, 0.11, 0.05, 24), 0, 0.03, 0);
+    const g = e.node('drill', 0, -0.08, 0), H = 0.4, m = at(40, 24, 9), n = at(40, 22, 10); g.add('metal', memo('bit', () => { const P = []; for (let i = 0; i <= m; i++) { const u = i / m; P.push([i === 0 ? 0 : 0.012 + 0.128 * u ** 0.9, -H + u * H]); } P.push([0.1, 0.004], [0, 0.004]); return lathe(P, n, { wobble: (r, y, a) => { if (y > 0) return r; const t = ((a * 2 + y * 42) / TAU) % 1, f = (t + 1) % 1; return r * (0.8 + 0.24 * (f < 0.42 ? 1 : f < 0.52 ? 1 - (f - 0.42) * 10 : f < 0.9 ? 0 : (f - 0.9) * 10)); } }); })); g.add('accent', La('drc', [[0.09, -0.016], [0.146, -0.016], [0.15, -0.004], [0.14, 0.006], [0.09, 0.006]], 32, 0.005));
+  },
+};
+function arm(s, kind) {
+  const a = new Part(s < 0 ? 'armL' : 'armR', 0, 0.22, 0, 1.3), X = s * 0.06;
+  bearing(a, s * 0.035, 0, 0, 1, 0, 0, 0.165, 0.105, 'accent'); if (q < 2) { a.aim('brass', La('sh0', [[0.05, 0], [0.05, 0.03], [0.036, 0.042], [0, 0.042]], 22, 0.005), s * 0.14, 0, 0, s, 0, 0); a.add('accent', memo('sh1', () => panel(0.17, 0.2, 0.05, round([[0.01, -0.02], [0, -0.02], [0, 0.018], [0.03, 0.026]], 0.008, at(2, 1, 1)), { cs: at(4, 2, 1), sy: at(7, 4, 2), fill: 2, shape: (x, y, z) => { const t = y / 0.17, r = 0.172 + z; return [x, Math.cos(t) * r, Math.sin(t) * r]; } })), s * 0.035, 0, 0); bolt(a, s * -0.02, 0.196, 0, 0, 1, 0, 0.0105); bolt(a, s * 0.09, 0.196, 0, 0, 1, 0, 0.0105); }
+  /* the upper arm: a square tube with a damper beside it and a loom of hoses */
+  a.add('metal', Bl(0.085, 0.22, 0.095, 0.022, 0.01), X, -0.22, 0); ram(a, [X, -0.12, -0.075], [X, -0.35, -0.07], 0.024, 0.55, 'dark'); if (q < 2) { a.add('dark', Bl(0.1, 0.05, 0.11, 0.02, 0.006), X, -0.2, 0); bolt(a, X, -0.17, 0.047, 0, 0, 1, 0.0115); bolt(a, X, -0.26, 0.047, 0, 0, 1, 0.0115); }
+  hose(a, 'ar' + s, [[s * 0.15, -0.09, 0.05], [s * 0.18, -0.2, 0.06], [s * 0.17, -0.3, 0.05], [s * 0.13, -0.4, 0.05]], 0.0155, 32); cable(a, 'aw' + s, [[s * 0.15, -0.08, 0.0], [s * 0.2, -0.2, 0.01], [s * 0.18, -0.31, 0.0], [s * 0.13, -0.4, 0.0]], 0.01, 'accent');
+  for (const z of [-1, 1]) a.add('metal', Bl(0.1, 0.13, 0.02, 0.045, 0.005), X, -0.33, z * 0.105);
+  const f = a.node('fore', X, -0.36, 0); bearing(f, 0, 0, 0, 0, 0, 1, 0.09, 0.092, 'brass'); bolt(f, 0, 0, 0.122, 0, 0, 1, 0.016); bolt(f, 0, 0, -0.122, 0, 0, -1, 0.016); f.add('dark', Bl(0.18, 0.31, 0.17, 0.04, 0.012), 0, -0.2, 0);
+  const half = memo('fa', () => panel(0.24, 0.3, 0.07, round([[0.014, -0.055], [0, -0.055], [0, 0.03, 0.03], [0.04, 0.062, 0.02], [0.07, 0.062]], 0.01, at(3, 1, 1)), { cs: at(6, 3, 2) })); if (q === 2) f.add('paint', box(0.24, 0.3, 0.25, 0.045, 0.05), 0, -0.2, 0); else { f.add('paint', half, 0, -0.2, 0.062); f.add('paint', half, 0, -0.2, -0.062, 0, Math.PI); }
+  f.add('accent', Bl(0.15, 0.17, 0.02, 0.03, 0.008), 0, -0.2, 0.128); for (const x of [-0.052, 0.052]) for (const y of [-0.137, -0.263]) bolt(f, x, y, 0.137, 0, 0, 1, 0.0105); if (q === 0) { vent(f, 0, -0.2, -0.126, 0.12, 0.12, 4, Math.PI, 'paint'); f.add('brass', Bx(0.07, 0.03, 0.006, 0.002), 0, -0.2, 0.14); }
+  f.add('metal', La('wr0', [[0, -0.375], [0.085, -0.375], [0.095, -0.36], [0.095, -0.34], [0, -0.34]], 26, 0.006)); f.add('rubber', gaiter(0.062, 0.075, 0.05, 2), 0, -0.418, 0); if (q === 0) for (let i = 0; i < 6; i++) { const t = (i / 6) * TAU; bolt(f, Math.sin(t) * 0.094, -0.358, Math.cos(t) * 0.094, Math.sin(t), 0, Math.cos(t), 0.0085); }
+  hose(f, 'fw' + s, [[s * 0.075, 0.02, 0.05], [s * 0.15, -0.06, 0.05], [s * 0.145, -0.28, 0.03], [s * 0.085, -0.36, 0.01]], 0.0135, 36);
+  ENDS[kind](f.node('end', 0, -0.4, 0)); return a;
+}
+
+/* ---------- add-ons: b sits on the body, h on the head ---------- */
+const ADDONS = {
+  none() {},
+  wings(b) {
+    b.add('metal', Bl(0.5, 0.16, 0.08, 0.03, 0.012), 0, 0.18, -0.5); const S = [[0, 0], [0.12, -0.24], [0.6, -0.16], [0.62, 0.02], [0.98, 0.1], [0.9, 0.3], [1.12, 0.62], [0.5, 0.52]], skin = [[0.09, 0.0], [0.17, -0.17], [0.55, -0.11], [0.575, 0.06], [0.91, 0.145], [0.835, 0.3], [1.01, 0.56], [0.51, 0.455]];
+    for (const s of [-1, 1]) {
+      const w = b.node('wing', s * 0.2, 0.18, -0.46, { s }), M = (l) => (s < 0 ? l.map(([x, y]) => [-x, y]).reverse() : l); w.add('accent', memo('wn' + s, () => sheet(M(S), round([[0.012, -0.016], [0, -0.016], [0, 0.016], [0.012, 0.016]], 0.007, at(2, 1, 1)))), 0, 0, -0.02); if (q < 2) for (const f of [1, -1]) w.add('paint', memo('ws' + s, () => sheet(M(skin), round([[0.01, -0.002], [0, -0.002], [0, 0.008], [0.01, 0.008]], 0.003, 1))), 0, 0, -0.02 + f * 0.016, 0, 0, 0, [1, 1, f]);
+      const spar = (x0, y0, x1, y1, r, k) => w.aim(k, Cy(r, r, +Math.hypot(x1 - x0, y1 - y0).toFixed(3), 14, 0.004), s * (x0 + x1) / 2, (y0 + y1) / 2, 0.014, s * (x1 - x0), y1 - y0, 0); spar(0.02, -0.02, 0.98, 0.52, 0.02, 'brass'); if (q < 2) { spar(0.12, -0.12, 0.9, 0.12, 0.013, 'brass'); spar(0.3, -0.16, 0.5, 0.46, 0.011, 'metal'); spar(0.6, 0.04, 0.8, 0.52, 0.011, 'metal'); for (const [x, y] of [[0.2, -0.13], [0.36, -0.1], [0.52, -0.08], [0.62, 0.1], [0.74, 0.13], [0.86, 0.17], [0.82, 0.32], [0.9, 0.46], [0.66, 0.44], [0.4, 0.3], [0.24, 0.14]]) for (const f of [1, -1]) bolt(w, s * x, y, -0.02 + f * 0.024, 0, 0, f, 0.0095); }
+      w.add('metal', Cy(0.045, 0.045, 0.3, 20), 0, -0.04, 0); if (q < 2) { for (const y of [-0.15, 0.07]) w.add('dark', Cy(0.055, 0.055, 0.045, 20), 0, y, 0); ram(w, [s * 0.04, -0.13, 0.05], [s * 0.42, -0.02, 0.03], 0.021); }
+    }
+  },
+  jetpack(b) {
+    b.add('metal', Bl(0.44, 0.34, 0.07, 0.04, 0.012), 0, 0.06, -0.47); b.add('brass', Bl(0.34, 0.12, 0.16, 0.03, 0.012), 0, 0.1, -0.53);
+    for (const s of [-1, 1]) {
+      const x = s * 0.24, z = -0.6; b.add('accent', La('jp0', [[0, -0.24], [0.13, -0.24], [0.17, -0.2], [0.17, 0.33], [0, 0.33]], 36, 0.012), x, 0, z); b.add('paint', memo('jp1', () => lathe([...Array.from({ length: at(9, 6, 4) }, (_, i) => { const t = (i / at(8, 5, 3)) * HP; return [Math.max(0, Math.cos(t) * 0.168), 0.337 + Math.sin(t) * 0.17]; })], at(36, 22, 12))), x, 0, z); if (q < 2) { b.add('brass', La('jp6', [[0, 0.49], [0.034, 0.49], [0.034, 0.52], [0.022, 0.53], [0.022, 0.55], [0, 0.55]], 18, 0.004), x, 0, z); }
+      for (const y of [-0.1, 0.22]) { b.add('metal', La('jp2', [[0.16, -0.018], [0.179, -0.018], [0.179, 0.018], [0.16, 0.018]], 36, 0.004), x, y, z); if (q < 2) { b.add('metal', Bx(0.05, 0.05, 0.03, 0.006), x, y, z - 0.186); bolt(b, x, y, z - 0.2, 0, 0, -1, 0.0125); } }
+      b.add('metal', La('jp3', [[0.05, -0.42], [0.175, -0.42], [0.182, -0.41], [0.1, -0.27], [0.1, -0.23], [0, -0.23]], 36, 0.006), x, 0, z); b.add('dark', La('jp4', [[0, -0.33], [0.1, -0.33], [0.168, -0.415], [0.05, -0.425]], 32, 0.004), x, 0, z); if (q < 2) { b.add('dark', La('jp5', [[0, -0.31], [0.13, -0.41], [0.15, -0.413], [0.172, -0.415]], 28, 0.003), x, 0, z); hose(b, 'jp' + s, [[x, 0.54, z], [x - s * 0.04, 0.6, z + 0.03], [s * 0.1, 0.42, z + 0.03], [s * 0.08, 0.16, -0.58]], 0.016, 40); ram(b, [s * 0.1, -0.02, -0.5], [x * 0.95, -0.3, -0.56], 0.016); }
+      b.node('flame', x, -0.42, z);
+    }
+  },
+  lightbar(b, h) {
+    const g = h.node('lightbar', 0, 1.0, 0.06); for (const s of [-1, 1]) { g.add('metal', Bl(0.05, 0.1, 0.16, 0.012, 0.006), s * 0.28, -0.06, 0); bolt(g, s * 0.306, -0.06, 0.04, s, 0, 0, 0.012); } g.add('dark', Bl(0.8, 0.075, 0.26, 0.025, 0.012), 0, 0, 0); g.add('alu', Bl(0.06, 0.15, 0.2, 0.02, 0.01), 0, 0.09, 0);
+    for (const s of [-1, 1]) { g.add(s < 0 ? 'red' : 'blue', memo('lb', () => panel(0.33, 0.205, 0.07, round([[0.01, 0], [0, 0], [0, 0.09, 0.02], [0.03, 0.128, 0.03], [0.05, 0.13]], 0.01, at(3, 2, 1)), { cs: at(6, 3, 1), })), s * 0.205, 0.036, 0, -HP); if (q === 0) { for (let i = 0; i < 9; i++) for (const z of [-1, 1]) g.add(s < 0 ? 'red' : 'blue', Bx(0.01, 0.082, 0.01, 0.003), s * (0.085 + i * 0.03), 0.082, z * 0.103); } g.add('dark', Bl(0.03, 0.09, 0.215, 0.02, 0.008), s * 0.385, 0.06, 0); for (const z of [-0.09, 0.09]) bolt(g, s * 0.402, 0.03, z, s, 0, 0, 0.0095); }
+    cable(g, 'lb', [[0.1, -0.02, -0.13], [0.14, -0.08, -0.2], [0.1, -0.16, -0.26], [0.04, -0.22, -0.3]], 0.011);
+  },
+  horns(b, h) {
+    for (const s of [-1, 1]) { h.add('brass', memo('hr' + s, () => { const n = at(44, 24, 9); return pipe([[0, 0, 0], [0.24 * s, 0.05, 0], [0.38 * s, 0.24, 0.02], [0.32 * s, 0.52, 0.08]], 0.1, n, at(18, 12, 7), (u) => (1 - u * 0.94) * (1 + (q < 2 && u < 0.62 ? 0.035 * Math.sin(u * 72) * (1 - u) : 0))); }), s * 0.42, 0.78, 0); h.aim('metal', La('hc', [[0, -0.05], [0.14, -0.05], [0.14, 0.0], [0.125, 0.05], [0.09, 0.055]], 28, 0.008), s * 0.44, 0.782, 0, s, 0.05, 0); if (q < 2) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; bolt(h, s * 0.442, 0.782 + Math.sin(a) * 0.13, Math.cos(a) * 0.13, 0, Math.sin(a), Math.cos(a), 0.0125); } }
+  },
+  dish(b) {
+    b.add('metal', Bl(0.16, 0.14, 0.12, 0.025, 0.01), 0.36, 0.3, -0.45); const g = b.node('dish', 0.36, 0.62, -0.5); g.add('dark', La('ds0', [[0, -0.34], [0.07, -0.34], [0.07, -0.28], [0.045, -0.26], [0.045, -0.06], [0.075, -0.045], [0.075, 0.02], [0, 0.02]], 26, 0.006)); if (q < 2) g.add('brass', La('ds1', [[0.06, -0.05], [0.09, -0.05], [0.09, -0.02], [0.06, -0.02]], at(48, 28, 12), 0.003, { wobble: q === 0 ? (r, y, a) => (r > 0.08 ? r * (1 + 0.04 * Math.sign(Math.sin(a * 18))) : r) : null }));
+    for (const s of [-1, 1]) g.add('metal', Bx(0.018, 0.14, 0.07, 0.006), s * 0.06, 0.07, 0.01); g.aim('metal', Cy(0.02, 0.02, 0.16, 14, 0.003), 0, 0.12, 0.01, 1, 0, 0); if (q < 2) cable(g, 'ds', [[0.03, -0.22, -0.05], [0.09, -0.1, -0.08], [0.06, 0.05, -0.08], [0.02, 0.12, -0.03]], 0.009);
+    const d = g.node('plate', 0, 0.12, 0, {}, [0.9, 0, 0]); d.add('accent', memo('ds2', () => { const P = [[0, -0.02], [0.06, -0.02], [0.08, -0.005]], n = at(9, 6, 3); for (let i = 1; i <= n; i++) { const r = 0.08 + (0.375 - 0.08) * (i / n); P.push([r, 1.35 * r * r - 0.012]); } P.push([0.388, 0.185], [0.386, 0.2], [0.372, 0.2]); for (let i = n; i >= 1; i--) { const r = 0.372 * (i / n); P.push([r, 1.35 * r * r + 0.004]); } P.push([0, 0.004]); return lathe(P, at(56, 32, 16)); }));
+    if (q < 2) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; d.add('accent', memo('ds4', () => pipe([[0, -0.018, 0.07], [0, 0.03, 0.19], [0, 0.1, 0.285], [0, 0.17, 0.36]], 0.009, 10, 5)), 0, 0, 0, 0, a, 0); } for (let i = 0; i < (q === 2 ? 1 : 3); i++) { const a = (i / 3) * TAU; d.aim('metal', Cy(0.007, 0.007, 0.36, 8, 0.002), Math.sin(a) * 0.15, 0.17, Math.cos(a) * 0.15, -Math.sin(a) * 0.3, 0.18, -Math.cos(a) * 0.3); }
+    d.add('alu', La('ds3', [[0, 0.2], [0.03, 0.2], [0.045, 0.225], [0.045, 0.27], [0, 0.27]], 20, 0.005)); d.add('glow', Ba(0.034, 16), 0, 0.28, 0);
+  },
+  crown(b, h) {
+    const g = h.node('crown', 0, 0.99, 0); g.add('brass', La('cr0', [[0.25, -0.07], [0.31, -0.07], [0.315, -0.05], [0.3, -0.035], [0.32, 0.035], [0.342, 0.05], [0.34, 0.068], [0.27, 0.068]], 56, 0.007)); g.add('dark', La('cr1', [[0, -0.05], [0.285, -0.05], [0.285, 0.02], [0, 0.05]], 36, 0.01));
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU, x = Math.sin(a), z = Math.cos(a); g.add('brass', memo('cr2', () => { const P = [[-0.115, 0], [0.115, 0], [0.075, 0.09], [0.022, 0.22], [-0.022, 0.22], [-0.075, 0.09]], g2 = sheet(P, round([[0.008, -0.012], [0, -0.012], [0, 0.012], [0.008, 0.012]], 0.005, at(2, 1, 1))); return g2; }), x * 0.312, 0.05, z * 0.312, 0.1, a, 0); g.add('glow', q === 2 ? cube(0.05, 0.05, 0.05) : Ba(0.03, 14), x * 0.334, 0.285, z * 0.334); if (q < 2) { g.add('brass', Cy(0.026, 0.032, 0.02, 14, 0.004), x * 0.332, 0.262, z * 0.332); const c = a + Math.PI / 7; bolt(g, Math.sin(c) * 0.312, 0.0, Math.cos(c) * 0.312, Math.sin(c), 0, Math.cos(c), 0.0145); } }
+  },
+};
+
+/* ---------- finished, and kept: colours never change a shape ---------- */
+const parts = new Map();
+/* level 0, 1 or 2; key is part and variant. Gives a list of Parts, in the order they are bolted on. */
+export function make(key, variant, level, face) {
+  const id = [key, variant, level, face].join(); if (parts.has(id)) return parts.get(id); q = level; care(level); const p = new Part(''); let out;
+  if (key === 'head') { p.up = 1.86; HEADS[variant](p, face); out = [p]; } else if (key === 'body') { p.up = 1.3; BODIES[variant](p); out = [p]; } else if (key === 'drive') { DRIVES[variant](p); out = [p]; }
+  else if (key === 'arms') out = [arm(-1, variant), arm(1, variant)]; else { const h = new Part('', 0, 0, 0, 1.86); p.up = 1.3; ADDONS[variant](p, h); out = [p, h]; }
+  parts.set(id, out); return out;
+}
+/* the screen of each head: width, height, where it sits and how far its glass bulges */
+export const SCREEN = { tube: [0.86, 0.6, 0.48, 0.412, 0.05], dome: [0.78, 0.5, 0.5, 0.545, 0.045], visor: [0.86, 0.3, 0.54, 0.478, 0.035], bucket: [0.64, 0.4, 0.5, 0.55, 0.035] };
+/* where the maker's plate sits on the back of each body: height and depth */
+export const PLATE = { barrel: [0.012, -0.6465], crate: [0.092, -0.5015], capsule: [0.012, -0.4915] };

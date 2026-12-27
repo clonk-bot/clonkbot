@@ -1,0 +1,912 @@
+<!-- Docs | clonkbot | How to build a robot, drive it over the island, export it to an engine and mint it on Base. Parts, controls, the contract, code samples and fixes. -->
+<script>document.documentElement.classList.add('dx-js')</script>
+<div class="dx">
+<button class="dx-bar" type="button" aria-expanded="false" aria-controls="dx-side"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg><span>Introduction</span></button>
+<aside class="dx-side" id="dx-side">
+<label class="dx-find"><span class="sr">Filter the docs</span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="Filter" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></label>
+<nav aria-label="Docs">
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c2.6 1.6 3.6 4.2 3.2 7.2l-3.2 2-3.2-2C4.4 6 5.4 3.4 8 1.8zM4.8 9 3 11.5l2.4-.3M11.2 9l1.8 2.5-2.4-.3M8 11v3"/><circle cx="8" cy="6.2" r="1.1"/></svg>Get started</summary><ul>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+</ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5 8.3 6 12 7.3 8.3 8.6 7 12.2 5.7 8.6 2 7.3 5.7 6zM12.5 10.5v3.4M10.8 12.2h3.4"/></svg>The workshop</summary><ul>
+<li><a href="#describe-a-robot">Describe a robot</a></li>
+<li><a href="#parts">Parts</a></li>
+<li><a href="#bench">The bench</a></li>
+<li><a href="#fusion">Fusion</a></li>
+<li><a href="#voice">Voice</a></li>
+<li><a href="#export">Export</a></li>
+<li><a href="#share">Share</a></li>
+</ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800a4.300 4.300 0 0 1 4.300 4.300C12.300 9.300 8 14 8 14S3.700 9.300 3.700 6.100A4.300 4.300 0 0 1 8 1.800z"/><circle cx="8" cy="6.100" r="1.500"/></svg>The island</summary><ul>
+<li><a href="#island">Explore the island</a></li>
+<li><a href="#locals">Locals</a></li>
+<li><a href="#controls">Controls</a></li>
+<li><a href="#time-trials">Time trials</a></li>
+<li><a href="#logbook">Logbook</a></li>
+<li><a href="#photo-mode">Photo mode</a></li>
+<li><a href="#time-of-day">Time of day</a></li>
+</ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M4 4V3a1 1 0 0 1 1-1h6M10.500 8.500h.01"/></svg>on Base</summary><ul>
+<li><a href="#base">Base features</a></li>
+<li><a href="#contract">The contract</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#stamp-on-base">Stamp on Base</a></li>
+<li><a href="#load-from-base">Load a stamp</a></li>
+<li><a href="#wallets">Wallets</a></li>
+<li><a href="#fees">Fees</a></li>
+</ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8.5v9H4.7a1.7 1.7 0 0 0 0 2.5h7.8v-2.5M3 12.7V3.5a1 1 0 0 1 1-1M6.5 5.5h3.5"/></svg>Reference</summary><ul>
+<li><a href="#engines">Engines</a></li>
+<li><a href="#words">Words it understands</a></li>
+</ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.3a3.4 3.4 0 0 0-3.9 4.7L2.5 11.4l2.1 2.1L9 9.1a3.4 3.4 0 0 0 4.7-3.9l-2 2-2-.7-.8-2z"/></svg>Troubleshooting</summary><ul>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#issues">Common issues</a></li>
+</ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.3 8a5.7 5.7 0 1 0 1.6-4L2.3 5.5M2.3 2.5v3h3M8 5v3.3l2.2 1.3"/></svg>Releases</summary><ul>
+<li><a href="#changelog">Changelog</a></li>
+</ul></details>
+</nav>
+<p class="dx-none" role="status" hidden>Nothing here matches that.</p>
+</aside>
+<main class="dx-main">
+<div class="dx-body">
+<div class="dx-crumb" aria-hidden="true"></div>
+<article class="doc" id="introduction">
+<h1 tabindex="-1">Introduction</h1>
+<p class="lead">A robot studio in your browser. Describe it, build it, drive it, keep it.</p>
+<p>clonkbot turns a plain sentence into a 3D robot. A crew of four bots builds it piece by piece while you watch. You can drive it over a whole island, take it to a game engine as a GLB file, share it as a link, or mint it on Base from your own wallet.</p>
+<figure><video class="dx-pic" data-auto muted loop playsinline preload="none" width="1920" height="1080" poster="../assets/render/film-island.webp" data-src="../assets/render/film-island.mp4" data-small="../assets/render/film-island-m.mp4" aria-label="bolt driving over the island and passing other robots at work"></video><figcaption>bolt, the first of the twelve starter robots, on the island.</figcaption></figure>
+<h2 id="introduction-why">What you can do</h2>
+<ul class="list">
+<li><b>Say what you want.</b> Type <code>a red racer with horns</code> and the parts change to match. Every follow-up changes only what it names.</li>
+<li><b>Watch it come together.</b> The model is built live on the page, so you can turn it round at any moment.</li>
+<li><b>Take it outside.</b> Drive it over an island with {{road-km}} km of roads and tracks, woods, dunes, a lake and a beach. Other robots live and work there.</li>
+<li><b>Keep it.</b> Export a 3D model, a picture and a voice. They are free, and there is no account.</li>
+<li><b>Put it on Base.</b> Mint a build so that it belongs to your address, post your times, check in every day or leave a signpost on the island. Or just stamp the build into a transaction to yourself.</li>
+</ul>
+<h2 id="introduction-crew">The crew</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Bot</th><th scope="col">Job</th></tr></thead><tbody>
+<tr><td>Rivet</td><td>Builds the frame: head, body and add-on.</td></tr>
+<tr><td>Dab</td><td>Paints it: paint, trim, glow and face.</td></tr>
+<tr><td>Servo</td><td>Rigs the motion: drive and arms.</td></tr>
+<tr><td>Chirp</td><td>Makes the voice.</td></tr>
+</tbody></table></div>
+<p>The crew is clonkbot's own set of rules, running in your browser. It always reads the same words the same way.</p>
+<h2 id="introduction-next">Where to go next</h2>
+<div class="dx-cards two">
+<a class="dx-card" href="#quick-start"><img src="../assets/render/bolt.webp" width="960" height="720" loading="lazy" alt="bolt, a cream and amber robot, waving"><span><b>Quick start</b>From a sentence to a finished robot.</span></a>
+<a class="dx-card" href="#parts"><img src="../assets/render/ember_fox.webp" width="960" height="720" loading="lazy" alt="ember_fox, a red robot with horns"><span><b>Parts</b>Everything in the bin, with pictures.</span></a>
+<a class="dx-card" href="#island"><img src="../assets/render/island-summit-m.webp" width="960" height="540" loading="lazy" alt="A winged robot on a green hill above a lake"><span><b>The island</b>Nine places and how to get around.</span></a>
+</div>
+</article>
+
+<article class="doc" id="quick-start">
+<h1 tabindex="-1">Quick start</h1>
+<p class="lead">From a sentence to a finished robot in a few minutes.</p>
+<p>You need a browser and nothing else. There is no sign-up and nothing to install.</p>
+<ol class="list"><li><b>Open the workshop.</b> Follow <a href="../app/index.html">Open workshop</a> at the top of any page. bolt, the first starter robot, is waiting on the road.</li>
+<li><b>Say what you want.</b> Type <code>a red tank robot with horns and blue eyes</code> in the chat and press <kbd>Enter</kbd>. The crew swaps the parts and tells you what each of them changed.</li>
+<li><b>Adjust it.</b> Ask for one more thing, such as <code>make it fly with wings</code>, or pick from the parts bin under the robot. On a phone, the bin is in the <b>Parts</b> tab.</li>
+<li><b>Give it a name.</b> Click the name at the top of the page and type a new one.</li>
+<li><b>Take it for a drive.</b> Press <b>Explore the island</b>. The robot on your bench comes along.</li>
+<li><b>Keep it.</b> Use <b>Share link</b> for a link, or <b>Export</b> for a GLB, PNG or WAV file. On a phone both are under <b>More</b>.</li></ol>
+<figure><video class="dx-pic" style="aspect-ratio:4/3" data-auto muted loop playsinline preload="none" width="960" height="720" poster="../assets/render/horned_bolt.webp" data-src="../assets/render/horned_bolt.mp4" aria-label="A black robot with horns and glowing red eyes, turning on the spot"></video><figcaption>bolt after one sentence: <code>black, with horns, angry, red eyes</code>.</figcaption></figure>
+<h2 id="quick-start-starters">Start from something else</h2>
+<p>The <b>Starters</b> tab in the parts bin holds twelve finished robots. Pick one and change it from there, or press <b>Shuffle</b> for a surprise.</p>
+<div class="dx-cards pair">
+<a class="dx-card" href="../app/index.html#ember_fox-221042270"><img src="../assets/render/ember_fox.webp" width="960" height="720" loading="lazy" alt="ember_fox"><span><b>ember_fox</b>A quick fighter on two legs.</span></a>
+<a class="dx-card" href="../app/index.html#moss_hauler-310051361"><img src="../assets/render/moss_hauler.webp" width="960" height="720" loading="lazy" alt="moss_hauler"><span><b>moss_hauler</b>Hauls things, listens for more.</span></a>
+<a class="dx-card" href="../app/index.html#sky_medic-023110032"><img src="../assets/render/sky_medic.webp" width="960" height="720" loading="lazy" alt="sky_medic"><span><b>sky_medic</b>Hovers, with wings.</span></a>
+<a class="dx-card" href="../app/index.html#night_drill-410301704"><img src="../assets/render/night_drill.webp" width="960" height="720" loading="lazy" alt="night_drill"><span><b>night_drill</b>One eye and two drills.</span></a>
+</div>
+<p>Changed your mind? <b>Undo</b> and <b>Redo</b> are at the top, and <kbd>Ctrl</kbd> <kbd>Z</kbd> works too. The workshop remembers your last build and your 24 most recent ones in this browser.</p>
+</article>
+
+<article class="doc" id="describe-a-robot">
+<h1 tabindex="-1">Describe a robot</h1>
+<p class="lead">How to talk to the crew, and what they do with it.</p>
+<p>Type in the chat as you would to a person who is holding a spanner. The crew looks for the parts, colours and moods it knows and leaves the rest of your sentence alone.</p>
+<h2 id="describe-changes">One change at a time, or all at once</h2>
+<p>Each message starts from the robot you have. Only what you name will change, so you can work in small steps.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">You type</th><th scope="col">What changes</th></tr></thead><tbody>
+<tr><td><code>a red tank robot with horns and blue eyes</code></td><td>Red paint, treads, horns, blue glow</td></tr>
+<tr><td><code>make it fly with wings</code></td><td>Hover drive, and wings in place of the horns</td></tr>
+<tr><td><code>black trim</code></td><td>Accent only</td></tr>
+<tr><td><code>no wings</code></td><td>Empties the add-on slot</td></tr>
+<tr><td><code>call it rusty</code></td><td>The name</td></tr>
+</tbody></table></div>
+<div class="dx-cards pair">
+<a class="dx-card" href="../app/index.html#rescue_bot-102134263"><img src="../assets/render/rescue_bot.webp" width="960" height="720" loading="lazy" alt="A red robot on wheels with a light bar"><span><b>Before</b>A red rescue robot on wheels.</span></a>
+<a class="dx-card" href="../app/index.html#sky_rescue-103114262"><img src="../assets/render/sky_rescue.webp" width="960" height="720" loading="lazy" alt="The same robot, hovering, with wings and mint lights"><span><b>After</b><code>make it fly with wings and mint eyes</code></span></a>
+</div>
+<h2 id="describe-crew">Who does what</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Bot</th><th scope="col">Changes</th></tr></thead><tbody>
+<tr><td>Rivet</td><td>Head, body, add-on and the name plate</td></tr>
+<tr><td>Dab</td><td>Paint, accent, glow and face</td></tr>
+<tr><td>Servo</td><td>Drive, arms, and moving to another place</td></tr>
+<tr><td>Chirp</td><td>The voice, worked out again whenever the shape or the face changes</td></tr>
+</tbody></table></div>
+<p>The crew is a set of rules running on the page, not a language model. It does not guess, it does not need a connection, and what you type is not sent anywhere. <a href="#words">Words it understands</a> has the complete list.</p>
+<h2 id="describe-more">Other things you can say</h2>
+<ul class="list"><li><b>Change the backdrop.</b> <code>take it to the beach</code>. Each place answers to its own name, and to a few others such as <code>street</code>, <code>field</code> or <code>ocean</code>.</li><li><b>Go for a drive.</b> <code>explore the island</code> or <code>go for a drive</code>.</li><li><b>Mix it.</b> <code>fuse it with ember_fox</code>.</li><li><b>Use Base.</b> <code>mint it</code>, <code>stamp it</code>, <code>show my hangar</code>, <code>leaderboard</code> or <code>check in</code>. Your wallet still asks before anything is sent. <code>paint it mint</code> is only a colour.</li><li><b>Be surprised.</b> <code>surprise me</code>, <code>random</code> or <code>shuffle</code>.</li><li><b>Go back.</b> <code>undo</code> and <code>redo</code> at the start of a message.</li></ul>
+<h2 id="describe-bin">Prefer to pick by hand?</h2>
+<p>The parts bin has a tab for each of the nine choices, with a picture of every option. Clicking one changes that part and nothing else. You can mix both ways freely.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">Key</th><th scope="col">In the chat box</th></tr></thead><tbody>
+<tr><td><kbd>Enter</kbd></td><td>Send</td></tr>
+<tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>New line</td></tr>
+</tbody></table></div>
+</article>
+
+<article class="doc" id="parts">
+<h1 tabindex="-1">Parts</h1>
+<p class="lead">Nine choices make a robot. This is everything in the bin.</p>
+<p>A build is a name and nine picks: head, body, drive, arms, add-on, face, paint, accent and glow. Together they make 3,763,200 different robots, and any part fits any other.</p>
+<p>The names below are the ones used in build codes. The workshop shows a few of them in fuller form: <b>TV</b> for tube, <b>One eye</b> for cyclops, <b>Light bar</b> for lightbar and <b>Radar dish</b> for dish.</p>
+<h2 id="parts-heads">Heads</h2>
+<ul class="dx-bin">
+<li><span class="cut" role="img" aria-label="tube, close up" style="background-image:url(../assets/render/bolt.webp);--s:320%;--p:53% 15.7%"></span><b>tube<small>a television set</small></b></li>
+<li><span class="cut" role="img" aria-label="dome, close up" style="background-image:url(../assets/render/scout_bot.webp);--s:320%;--p:49.4% 10.5%"></span><b>dome<small>a round helmet</small></b></li>
+<li><span class="cut" role="img" aria-label="visor, close up" style="background-image:url(../assets/render/ember_fox.webp);--s:320%;--p:50% 11%"></span><b>visor<small>a slit across the eyes</small></b></li>
+<li><span class="cut" role="img" aria-label="bucket, close up" style="background-image:url(../assets/render/moss_hauler.webp);--s:320%;--p:51.5% 14.3%"></span><b>bucket<small>a tin can</small></b></li>
+<li><span class="cut" role="img" aria-label="cyclops, close up" style="background-image:url(../assets/render/night_drill.webp);--s:320%;--p:51.8% 12.9%"></span><b>cyclops<small>one round lens</small></b></li>
+</ul>
+<h2 id="parts-bodies">Bodies</h2>
+<ul class="dx-bin">
+<li><span class="cut" role="img" aria-label="barrel, close up" style="background-image:url(../assets/render/bolt.webp);--s:342.9%;--p:51.5% 57.7%"></span><b>barrel<small>round and sturdy</small></b></li>
+<li><span class="cut" role="img" aria-label="crate, close up" style="background-image:url(../assets/render/moss_hauler.webp);--s:342.9%;--p:51.5% 60%"></span><b>crate<small>square, for hauling</small></b></li>
+<li><span class="cut" role="img" aria-label="capsule, close up" style="background-image:url(../assets/render/sky_medic.webp);--s:342.9%;--p:50% 50%"></span><b>capsule<small>slim and light</small></b></li>
+</ul>
+<h2 id="parts-drives">Drives</h2>
+<p>The drive decides how a robot gets around. Each one moves in its own way on the island. <a href="#controls-drives">Which drive for which ground</a> compares them.</p>
+<ul class="dx-bin">
+<li><span class="cut" role="img" aria-label="treads, close up" style="background-image:url(../assets/render/bolt.webp);--s:342.9%;--p:51.5% 96.4%"></span><b>treads<small>cleats run round the wheels</small></b></li>
+<li><span class="cut" role="img" aria-label="legs, close up" style="background-image:url(../assets/render/ember_fox.webp);--s:342.9%;--p:50% 93.6%"></span><b>legs<small>steps, with a small bounce</small></b></li>
+<li><span class="cut" role="img" aria-label="wheels, close up" style="background-image:url(../assets/render/scout_bot.webp);--s:342.9%;--p:50.6% 96.4%"></span><b>wheels<small>four, on open arms</small></b></li>
+<li><span class="cut" role="img" aria-label="hover, close up" style="background-image:url(../assets/render/sky_medic.webp);--s:342.9%;--p:50.6% 81.8%"></span><b>hover<small>floats and drifts</small></b></li>
+</ul>
+<h2 id="parts-arms">Arms</h2>
+<ul class="dx-bin">
+<li><span class="cut" role="img" aria-label="claw, close up" style="background-image:url(../assets/render/ember_fox.webp);--s:413.8%;--p:74.7% 37.7%"></span><b>claw<small>opens and closes</small></b></li>
+<li><span class="cut" role="img" aria-label="hand, close up" style="background-image:url(../assets/render/bolt.webp);--s:413.8%;--p:76.1% 37.7%"></span><b>hand<small>waves back</small></b></li>
+<li><span class="cut" role="img" aria-label="hammer, close up" style="background-image:url(../assets/render/rose_guard.webp);--s:413.8%;--p:76.4% 37.7%"></span><b>hammer<small>for the heavy jobs</small></b></li>
+<li><span class="cut" role="img" aria-label="drill, close up" style="background-image:url(../assets/render/night_drill.webp);--s:413.8%;--p:77.5% 36.9%"></span><b>drill<small>spins as it works</small></b></li>
+</ul>
+<h2 id="parts-addons">Add-ons</h2>
+<p>One slot, seven settings: six add-ons, or <code>none</code> for a clean outline.</p>
+<ul class="dx-bin six">
+<li><span class="cut" role="img" aria-label="wings, close up" style="background-image:url(../assets/render/sky_medic.webp);--s:208.7%;--p:50% 11.5%"></span><b>wings<small>flap gently</small></b></li>
+<li><span class="cut" style="position:relative"><video muted playsinline preload="none" data-frame="../assets/render/blue_courier.mp4#t=2.25" aria-label="jetpack, close up" style="position:absolute;width:282.4%;left:-97.1%;top:-58.8%"></video></span><b>jetpack<small>two live flames</small></b></li>
+<li><span class="cut" role="img" aria-label="lightbar, close up" style="background-image:url(../assets/render/siren_unit.webp);--s:369.2%;--p:48.9% 0%"></span><b>lightbar<small>a rescue beacon</small></b></li>
+<li><span class="cut" role="img" aria-label="horns, close up" style="background-image:url(../assets/render/ember_fox.webp);--s:290.9%;--p:48.7% 0%"></span><b>horns<small>swept and pointed</small></b></li>
+<li><span class="cut" style="position:relative"><video muted playsinline preload="none" data-frame="../assets/render/moss_hauler.mp4#t=2.25" aria-label="dish, close up" style="position:absolute;width:320%;left:-140%;top:-23.3%"></video></span><b>dish<small>turns to listen</small></b></li>
+<li><span class="cut" role="img" aria-label="crown, close up" style="background-image:url(../assets/render/gold_king.webp);--s:384%;--p:48.9% 0%"></span><b>crown<small>fit for a king</small></b></li>
+</ul>
+<h2 id="parts-faces">Faces</h2>
+<p>Every face is lit on a small display, 18 pixels across. The cyclops head shows its lens instead, so the face is kept in the build but not drawn.</p>
+<ul class="dx-bin">
+<li><span class="dx-face"><svg viewBox="0 0 18 9" role="img" aria-label="happy face"><path d="M2 0h.88v.88h-.88zM3 0h.88v.88h-.88zM14 0h.88v.88h-.88zM15 0h.88v.88h-.88zM1 1h.88v.88h-.88zM2 1h.88v.88h-.88zM3 1h.88v.88h-.88zM4 1h.88v.88h-.88zM13 1h.88v.88h-.88zM14 1h.88v.88h-.88zM15 1h.88v.88h-.88zM16 1h.88v.88h-.88zM0 2h.88v.88h-.88zM1 2h.88v.88h-.88zM4 2h.88v.88h-.88zM5 2h.88v.88h-.88zM12 2h.88v.88h-.88zM13 2h.88v.88h-.88zM16 2h.88v.88h-.88zM17 2h.88v.88h-.88zM0 3h.88v.88h-.88zM5 3h.88v.88h-.88zM12 3h.88v.88h-.88zM17 3h.88v.88h-.88zM5 6h.88v.88h-.88zM12 6h.88v.88h-.88zM5 7h.88v.88h-.88zM6 7h.88v.88h-.88zM11 7h.88v.88h-.88zM12 7h.88v.88h-.88zM6 8h.88v.88h-.88zM7 8h.88v.88h-.88zM8 8h.88v.88h-.88zM9 8h.88v.88h-.88zM10 8h.88v.88h-.88zM11 8h.88v.88h-.88z"/></svg></span><b>happy<small>the default</small></b></li>
+<li><span class="dx-face"><svg viewBox="0 0 18 9" role="img" aria-label="calm face"><path d="M0 2h.88v.88h-.88zM1 2h.88v.88h-.88zM2 2h.88v.88h-.88zM3 2h.88v.88h-.88zM4 2h.88v.88h-.88zM5 2h.88v.88h-.88zM12 2h.88v.88h-.88zM13 2h.88v.88h-.88zM14 2h.88v.88h-.88zM15 2h.88v.88h-.88zM16 2h.88v.88h-.88zM17 2h.88v.88h-.88zM0 3h.88v.88h-.88zM1 3h.88v.88h-.88zM2 3h.88v.88h-.88zM3 3h.88v.88h-.88zM4 3h.88v.88h-.88zM5 3h.88v.88h-.88zM12 3h.88v.88h-.88zM13 3h.88v.88h-.88zM14 3h.88v.88h-.88zM15 3h.88v.88h-.88zM16 3h.88v.88h-.88zM17 3h.88v.88h-.88zM6 7h.88v.88h-.88zM7 7h.88v.88h-.88zM8 7h.88v.88h-.88zM9 7h.88v.88h-.88zM10 7h.88v.88h-.88zM11 7h.88v.88h-.88z"/></svg></span><b>calm<small>half asleep</small></b></li>
+<li><span class="dx-face"><svg viewBox="0 0 18 9" role="img" aria-label="angry face"><path d="M0 0h.88v.88h-.88zM1 0h.88v.88h-.88zM16 0h.88v.88h-.88zM17 0h.88v.88h-.88zM1 1h.88v.88h-.88zM2 1h.88v.88h-.88zM3 1h.88v.88h-.88zM14 1h.88v.88h-.88zM15 1h.88v.88h-.88zM16 1h.88v.88h-.88zM2 2h.88v.88h-.88zM3 2h.88v.88h-.88zM4 2h.88v.88h-.88zM5 2h.88v.88h-.88zM12 2h.88v.88h-.88zM13 2h.88v.88h-.88zM14 2h.88v.88h-.88zM15 2h.88v.88h-.88zM2 3h.88v.88h-.88zM3 3h.88v.88h-.88zM4 3h.88v.88h-.88zM5 3h.88v.88h-.88zM12 3h.88v.88h-.88zM13 3h.88v.88h-.88zM14 3h.88v.88h-.88zM15 3h.88v.88h-.88zM3 4h.88v.88h-.88zM4 4h.88v.88h-.88zM13 4h.88v.88h-.88zM14 4h.88v.88h-.88zM6 6h.88v.88h-.88zM7 6h.88v.88h-.88zM8 6h.88v.88h-.88zM9 6h.88v.88h-.88zM10 6h.88v.88h-.88zM11 6h.88v.88h-.88zM5 7h.88v.88h-.88zM12 7h.88v.88h-.88z"/></svg></span><b>angry<small>ready for battle</small></b></li>
+<li><span class="dx-face"><svg viewBox="0 0 18 9" role="img" aria-label="wink face"><path d="M2 0h.88v.88h-.88zM3 0h.88v.88h-.88zM1 1h.88v.88h-.88zM2 1h.88v.88h-.88zM3 1h.88v.88h-.88zM4 1h.88v.88h-.88zM1 2h.88v.88h-.88zM2 2h.88v.88h-.88zM3 2h.88v.88h-.88zM4 2h.88v.88h-.88zM11 2h.88v.88h-.88zM12 2h.88v.88h-.88zM13 2h.88v.88h-.88zM14 2h.88v.88h-.88zM15 2h.88v.88h-.88zM16 2h.88v.88h-.88zM1 3h.88v.88h-.88zM2 3h.88v.88h-.88zM3 3h.88v.88h-.88zM4 3h.88v.88h-.88zM11 3h.88v.88h-.88zM12 3h.88v.88h-.88zM13 3h.88v.88h-.88zM14 3h.88v.88h-.88zM15 3h.88v.88h-.88zM16 3h.88v.88h-.88zM2 4h.88v.88h-.88zM3 4h.88v.88h-.88zM5 6h.88v.88h-.88zM12 6h.88v.88h-.88zM6 7h.88v.88h-.88zM11 7h.88v.88h-.88zM12 7h.88v.88h-.88zM7 8h.88v.88h-.88zM8 8h.88v.88h-.88zM9 8h.88v.88h-.88zM10 8h.88v.88h-.88z"/></svg></span><b>wink<small>in on the joke</small></b></li>
+<li><span class="dx-face"><svg viewBox="0 0 18 9" role="img" aria-label="wide face"><path d="M2 0h.88v.88h-.88zM3 0h.88v.88h-.88zM4 0h.88v.88h-.88zM5 0h.88v.88h-.88zM12 0h.88v.88h-.88zM13 0h.88v.88h-.88zM14 0h.88v.88h-.88zM15 0h.88v.88h-.88zM1 1h.88v.88h-.88zM2 1h.88v.88h-.88zM5 1h.88v.88h-.88zM6 1h.88v.88h-.88zM11 1h.88v.88h-.88zM12 1h.88v.88h-.88zM15 1h.88v.88h-.88zM16 1h.88v.88h-.88zM1 2h.88v.88h-.88zM2 2h.88v.88h-.88zM5 2h.88v.88h-.88zM6 2h.88v.88h-.88zM11 2h.88v.88h-.88zM12 2h.88v.88h-.88zM15 2h.88v.88h-.88zM16 2h.88v.88h-.88zM1 3h.88v.88h-.88zM2 3h.88v.88h-.88zM5 3h.88v.88h-.88zM6 3h.88v.88h-.88zM11 3h.88v.88h-.88zM12 3h.88v.88h-.88zM15 3h.88v.88h-.88zM16 3h.88v.88h-.88zM2 4h.88v.88h-.88zM3 4h.88v.88h-.88zM4 4h.88v.88h-.88zM5 4h.88v.88h-.88zM12 4h.88v.88h-.88zM13 4h.88v.88h-.88zM14 4h.88v.88h-.88zM15 4h.88v.88h-.88zM8 6h.88v.88h-.88zM9 6h.88v.88h-.88zM7 7h.88v.88h-.88zM10 7h.88v.88h-.88zM8 8h.88v.88h-.88zM9 8h.88v.88h-.88z"/></svg></span><b>wide<small>curious</small></b></li>
+</ul>
+<h2 id="parts-colours">Colours</h2>
+<p>A robot wears three. <b>Paint</b> covers the main panels, <b>accent</b> covers trim, joints and details, and <b>glow</b> lights the face, the chest lamp and the antenna. Paint and accent share these eight colours.</p>
+<ul class="dx-sw"><li><i style="--c:#e9dfcb"></i>cream</li><li><i style="--c:#f0a62c"></i>amber</li><li><i style="--c:#cf3a2b"></i>red</li><li><i style="--c:#58b79c"></i>mint</li><li><i style="--c:#3f78d8"></i>blue</li><li><i style="--c:#8a63d8"></i>violet</li><li><i style="--c:#e283ad"></i>pink</li><li><i style="--c:#2b2a29"></i>black</li></ul>
+<p>Glow has seven of its own.</p>
+<ul class="dx-sw"><li><i style="--c:#ffc04d"></i>amber</li><li><i style="--c:#f7f4ea"></i>white</li><li><i style="--c:#7dffd8"></i>mint</li><li><i style="--c:#7cc0ff"></i>blue</li><li><i style="--c:#ff6a55"></i>red</li><li><i style="--c:#c3a6ff"></i>violet</li><li><i style="--c:#ffa3d0"></i>pink</li></ul>
+<h2 id="parts-code">The build code</h2>
+<p>Every build can be written as its name, a hyphen and nine digits, one digit per choice. This one is bolt, the first starter robot.</p>
+<figure><div class="dx-digits"><span><b>0</b>head</span><span><b>0</b>body</span><span><b>0</b>drive</span><span><b>1</b>arms</span><span><b>0</b>add-on</span><span><b>0</b>face</span><span><b>0</b>paint</span><span><b>0</b>accent</span><span><b>0</b>glow</span></div><figcaption><code>bolt-000100000</code>. Digits count from 0, in the order of the table below.</figcaption></figure>
+<div class="dx-tab"><table><thead><tr><th scope="col">Digit</th><th scope="col">Choice</th><th scope="col">Values, from 0</th></tr></thead><tbody>
+<tr><td>1</td><td>head</td><td>tube, dome, visor, bucket, cyclops</td></tr>
+<tr><td>2</td><td>body</td><td>barrel, crate, capsule</td></tr>
+<tr><td>3</td><td>drive</td><td>treads, legs, wheels, hover</td></tr>
+<tr><td>4</td><td>arms</td><td>claw, hand, hammer, drill</td></tr>
+<tr><td>5</td><td>add-on</td><td>none, wings, jetpack, lightbar, horns, dish, crown</td></tr>
+<tr><td>6</td><td>face</td><td>happy, calm, angry, wink, wide</td></tr>
+<tr><td>7</td><td>paint</td><td>cream, amber, red, mint, blue, violet, pink, black</td></tr>
+<tr><td>8</td><td>accent</td><td>amber, violet, mint, red, blue, pink, cream, black</td></tr>
+<tr><td>9</td><td>glow</td><td>amber, white, mint, blue, red, violet, pink</td></tr>
+</tbody></table></div>
+<p>Names use lower-case letters, digits and underscores, up to 24 characters.</p>
+</article>
+
+<article class="doc" id="bench">
+<h1 tabindex="-1">The bench</h1>
+<p class="lead">Where your robot stands while you work on it.</p>
+<h2 id="bench-view">Look at it from every side</h2>
+<p>Drag to turn the robot. Scroll, or pinch on a touch screen, to move it nearer or further away. With the view focused, the arrow keys do the same.</p>
+<h2 id="bench-places">Choose a backdrop</h2>
+<p>Six photographs of real places stand behind the bench. The same panorama lights the robot, so its shadow falls where the sun says it should. The backdrop is also what your <a href="#export-png">PNG export</a> shows.</p>
+<div class="dx-cards two">
+<div class="dx-card wide"><img src="../assets/world/road-m.webp" width="1280" height="720" loading="lazy" alt="Road"><span><b>Road</b>A quiet lane between hedges and fields.</span></div>
+<div class="dx-card wide"><img src="../assets/world/meadow-m.webp" width="1280" height="720" loading="lazy" alt="Meadow"><span><b>Meadow</b>Open grass under tall clouds.</span></div>
+<div class="dx-card wide"><img src="../assets/world/beach-m.webp" width="1280" height="720" loading="lazy" alt="Beach"><span><b>Beach</b>Pale sand and a flat sea.</span></div>
+<div class="dx-card wide"><img src="../assets/world/garden-m.webp" width="1280" height="720" loading="lazy" alt="Garden"><span><b>Garden</b>Tidy and planted.</span></div>
+<div class="dx-card wide"><img src="../assets/world/desert-m.webp" width="1280" height="720" loading="lazy" alt="Desert"><span><b>Desert</b>Dry ground and low hills.</span></div>
+<div class="dx-card wide"><img src="../assets/world/park-m.webp" width="1280" height="720" loading="lazy" alt="Park"><span><b>Park</b>A lawn with big old trees.</span></div>
+</div>
+<p>To drive, press <b>Explore the island</b>. The island is a place of its own, not one of these photographs.</p>
+<h2 id="bench-phone">On a phone</h2>
+<p>Three tabs share the screen: <b>Chat</b>, <b>Parts</b> and <b>Places</b>. Everything that does not fit in the top bar is under <b>More</b>.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">In the More menu</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>GLB, PNG, WAV</td><td><a href="#export">Exports</a> the model, a picture or the voice</td></tr>
+<tr><td>Share link</td><td>Copies the <a href="#share">link</a> that holds the build</td></tr>
+<tr><td>Base</td><td>Opens the panel to mint, look into a hangar, read the board and check in</td></tr>
+<tr><td>Load a stamp</td><td>Opens a build from a <a href="#load-from-base">transaction hash</a></td></tr>
+</tbody></table></div>
+<p>On a larger screen the same menu is called <b>Export</b>, and <b>Share link</b> and <b>Base</b> have buttons of their own.</p>
+</article>
+
+<article class="doc" id="fusion">
+<h1 tabindex="-1">Fusion</h1>
+<p class="lead">Two robots in, up to three new ones out.</p>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/fusion-2-w.webp" width="1280" height="800" loading="lazy" alt="The fusion bench after a fusion, with a new robot in 3D and a table of where each part came from"></figure>
+<ol class="list"><li><b>Press Fuse</b> under the robot. The build on your bench is the first parent.</li>
+<li><b>Pick the other one</b> from the starters, your recent builds, a hangar on Base, or by pasting a link or a code. You can change the first parent the same way.</li>
+<li><b>Press Fuse.</b> The parts fly into the new robot. Tap the picture to skip ahead.</li>
+<li><b>Choose a child</b> and press <b>Put it on the bench</b>, or <b>Fuse again</b> for others. <b>Undo</b> brings your old build back.</li></ol>
+<h2 id="fusion-rules">How a child is made</h2>
+<ul class="list"><li>For every part and colour, chance picks one of the two parents. A child always has something of both.</li><li>About one child in eight gets one surprise part that neither parent has. It is marked.</li><li>A child is never an exact copy of a parent. Two robots that differ in fewer than two parts cannot be fused.</li><li>The name is made from the two names. You can change it.</li></ul>
+<p>Fusion runs in your browser and is free. The parents stay as they are, minted or not, and a child is an ordinary build that you can export, share or mint.</p>
+</article>
+
+<article class="doc" id="voice">
+<h1 tabindex="-1">Voice</h1>
+<p class="lead">Every robot sounds like the parts it is made of.</p>
+<p>Press <b>Voice</b> under the robot to hear it. The sound is not picked from a list: Chirp works it out from the parts, so the same build always speaks the same way, and a different one does not. Its name and colours make no difference.</p>
+<figure><video class="dx-pic" style="aspect-ratio:4/3" data-auto muted loop playsinline preload="none" width="960" height="720" poster="../assets/render/violet_dj.webp" data-src="../assets/render/violet_dj.mp4" aria-label="violet_dj, a violet robot with a dish, turning on the spot"></video><figcaption>violet_dj. The dish adds an echo.</figcaption></figure>
+<h2 id="voice-parts">What each part does to it</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Part</th><th scope="col">Sets</th><th scope="col">For example</th></tr></thead><tbody>
+<tr><td>Body</td><td>How deep it is</td><td>A crate is low, a barrel is in the middle, a capsule is high.</td></tr>
+<tr><td>Head</td><td>The tone</td><td>A tube head buzzes, a dome is soft, a cyclops wobbles.</td></tr>
+<tr><td>Drive</td><td>The pace</td><td>Wheels talk fast, hover takes its time.</td></tr>
+<tr><td>Face</td><td>The tune</td><td>Happy climbs, angry sinks, wink skips a beat.</td></tr>
+<tr><td>Arms</td><td>The ending</td><td>A drill rattles, a hammer thumps, a claw clicks twice.</td></tr>
+<tr><td>Add-on</td><td>A flourish</td><td>A light bar adds a siren, a crown a chord, a dish an echo.</td></tr>
+</tbody></table></div>
+<h2 id="voice-where">Where you hear it</h2>
+<p>The voice is also the horn on the island. To use it in a game, export it as a <a href="#export">WAV file</a>.</p>
+<p>Browsers keep pages silent until you interact with them, so clonkbot makes no sound before your first tap or key press.</p>
+</article>
+
+<article class="doc" id="export">
+<h1 tabindex="-1">Export</h1>
+<p class="lead">A model, a picture and a voice. All free, all made on your device.</p>
+<p>Open the <b>Export</b> menu at the top of the workshop. On a phone it is called <b>More</b>. Each file takes the robot's name, and is made by your browser without uploading anything.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">File</th><th scope="col">What is in it</th><th scope="col">Good for</th></tr></thead><tbody>
+<tr><td>GLB</td><td>The full 3D model with materials, textures and three animations: Idle, Wave and Drive</td><td>Games, 3D scenes, Blender</td></tr>
+<tr><td>PNG</td><td>A picture, 1920 by 1080, of the robot on the bench, in front of the backdrop you have chosen</td><td>Posts, covers, wallpapers</td></tr>
+<tr><td>WAV</td><td>Its voice, 16-bit mono at 44.1 kHz</td><td>Sound effects</td></tr>
+</tbody></table></div>
+<figure><video class="dx-pic" data-auto muted loop playsinline preload="none" width="1920" height="1080" poster="../assets/render/film-park.webp" data-src="../assets/render/film-park.mp4" aria-label="Two robots walking across a sunny park"></video></figure>
+<h2 id="export-glb">GLB</h2>
+<p>The model has the same triangles you see in the workshop, roughly 86,000 to 158,000 of them. The count is shown in the corner of the view. The file is about 8 MB and brings the colours, the scratches and the finish of the metal along. Chipped paint and road dust are drawn by clonkbot itself and stay on the page. <a href="#engines">Engines</a> covers importing it, one program at a time, with a sample for Three.js.</p>
+<h2 id="export-png">PNG</h2>
+<p>Set up the shot first: choose the backdrop, turn the robot and move it nearer or further. The picture keeps that angle and distance, and the robot waves. For pictures out on the island, up to 4K, use <a href="#photo-mode">photo mode</a>.</p>
+<h2 id="export-wav">WAV</h2>
+<p>The file holds exactly what the <b>Voice</b> button plays. It lasts between half a second and two and a half seconds. <a href="#voice">Voice</a> explains how the parts shape it.</p>
+<h2 id="export-rights">Using what you export</h2>
+<p>The robots you make are yours to use, in free or paid work, with no credit required.</p>
+</article>
+
+<article class="doc" id="share">
+<h1 tabindex="-1">Share</h1>
+<p class="lead">The build is in the link. That is the whole trick.</p>
+<p>Press <b>Share link</b> to copy the address of your robot. On a phone it is under <b>More</b>. Whoever opens the link sees the same robot and can carry on from there.</p>
+<div class="dx-code" data-lang="txt"><div><span>a shared link ends like this</span></div><pre><code>app/index.html#bolt-000100000      opens it on the bench
+world/index.html#bolt-000100000    opens it on the island</code></pre></div>
+<p>Everything after <code>#</code> is the build: its name and nine digits, one for each part. <a href="#parts-code">The build code</a> shows how to read them.</p>
+<h2 id="share-private">What the link holds</h2>
+<ul class="list"><li>The name, the parts and the colours. The backdrop and your place on the island are not included.</li><li>Nothing is stored on a server, so a link does not expire.</li><li>Browsers do not send the part after <code>#</code> to the website, so the host does not see which robot you opened.</li></ul>
+<h2 id="share-changes">Changing a shared robot</h2>
+<p>The address updates with every change you make. The link you sent before still opens the version you sent, and changes made by someone else never reach yours.</p>
+<h2 id="share-keep">Keeping several robots</h2>
+<p>The workshop keeps your 24 most recent builds in this browser. You find them under <b>Recent</b> in the parts bin and in <a href="#fusion">Fusion</a>. For good, bookmark each one: the name of the robot is in the page title, so the bookmarks are easy to tell apart.</p>
+</article>
+
+<article class="doc" id="island">
+<h1 tabindex="-1">Explore the island</h1>
+<p class="lead">One open world, about a kilometre across. Your robot goes wherever you steer it.</p>
+<figure><video class="dx-pic" data-auto muted loop playsinline preload="none" width="1920" height="1080" poster="../assets/render/film-island.webp" data-src="../assets/render/film-island.mp4" data-small="../assets/render/film-island-m.mp4" aria-label="bolt driving over the island"></video></figure>
+<p>Press <b>Explore the island</b> in the workshop and the robot on your bench comes along. You can also <a href="../world/index.html">open the island</a> directly. It then brings the last robot you had on the bench.</p>
+<h2 id="island-places">Nine places</h2>
+<div class="dx-cards two">
+<a class="dx-card wide" href="../world/index.html?at=plaza"><img src="../assets/render/island-plaza-m.webp" width="960" height="540" loading="lazy" alt="Workshop plaza"><span><b>Workshop plaza</b>Where every drive starts.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=meadow"><img src="../assets/render/island-meadow-m.webp" width="960" height="540" loading="lazy" alt="Long meadow"><span><b>Long meadow</b>Open grass and wild flowers.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=forest"><img src="../assets/render/island-forest-m.webp" width="960" height="540" loading="lazy" alt="Rustle woods"><span><b>Rustle woods</b>Tall trees and fallen leaves.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=garden"><img src="../assets/render/island-garden-m.webp" width="960" height="540" loading="lazy" alt="Clipped garden"><span><b>Clipped garden</b>Hedges round a fountain.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=lake"><img src="../assets/render/island-lake-m.webp" width="960" height="540" loading="lazy" alt="Mirror lake"><span><b>Mirror lake</b>Still water and a jetty.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=hill"><img src="../assets/render/island-summit-m.webp" width="960" height="540" loading="lazy" alt="Lookout hill"><span><b>Lookout hill</b>The highest point of the island.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=desert"><img src="../assets/render/island-desert-m.webp" width="960" height="540" loading="lazy" alt="Copper desert"><span><b>Copper desert</b>Dunes, and a track through them.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=beach"><img src="../assets/render/island-beach-m.webp" width="960" height="540" loading="lazy" alt="South beach"><span><b>South beach</b>Palms and pale sand.</span></a>
+<a class="dx-card wide" href="../world/index.html?at=harbour"><img src="../assets/render/island-harbour-m.webp" width="960" height="540" loading="lazy" alt="Tin harbour"><span><b>Tin harbour</b>A pier and a lighthouse.</span></a>
+</div>
+<h2 id="island-roads">Getting around</h2>
+<p>There are {{road-km}} km of roads and tracks. The ring road is asphalt, 9 metres wide, and goes all the way round. Tracks lead off it to the desert, the lookout and the beach, and you can leave the road anywhere. Shallow water is fine. If it gets too deep, you are put back on the shore.</p>
+<p>The round map in the corner turns with you. Tap it for the whole island. Once you have been to a place, you can travel there from the map.</p>
+<h2 id="island-link">Links to the island</h2>
+<div class="dx-code" data-lang="txt"><div><span>a robot, and where it starts</span></div><pre><code>world/index.html?at=beach#ember_fox-221042270</code></pre></div>
+<p>The part after <code>#</code> is the build. <code>at</code> takes plaza, meadow, forest, garden, lake, hill, desert, beach or harbour. Both can be left out.</p>
+<h2 id="island-load">What it loads</h2>
+<p>About 8 MB on a phone and 17 MB on a large screen, all from the same place as the rest of the site. The picture quality adjusts itself to your device.</p>
+</article>
+
+<article class="doc" id="locals">
+<h1 tabindex="-1">Locals</h1>
+<p class="lead">You are not the only robot on the island. The others have work to do.</p>
+<figure><img class="dx-pic" src="../assets/render/local-harbour.webp" width="1920" height="1080" loading="lazy" alt="A green robot on treads carrying a crate along the quay"><figcaption>moss_hauler moves crates from the shed to the water, one at a time.</figcaption></figure>
+<p>21 robots live on the island. A phone shows 14 of them. The computer drives them all: they are not other visitors, and nothing you do with them leaves your browser.</p>
+<h2 id="locals-who">Who you can meet</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Where</th><th scope="col">What goes on there</th></tr></thead><tbody>
+<tr><td>Workshop plaza</td><td>A mechanic at the bench, a DJ, and a king who keeps time</td></tr>
+<tr><td>Tin harbour</td><td>A hauler carrying crates to the water</td></tr>
+<tr><td>Copper desert</td><td>Digging with drills, and a runner on the track</td></tr>
+<tr><td>Clipped garden</td><td>A gardener with a watering can, and a robot that trims the hedges</td></tr>
+<tr><td>Rustle woods</td><td>A ranger who counts trees, and one that clears fallen wood</td></tr>
+<tr><td>South beach</td><td>Sweeping the boards, and looking for shells</td></tr>
+<tr><td>Mirror lake</td><td>A walk around the shore, and a line in the water</td></tr>
+<tr><td>Long meadow and Lookout hill</td><td>A medic on its rounds, and a lookout at the telescope</td></tr>
+<tr><td>The roads</td><td>A courier, a patrol, and others who drive or walk all day</td></tr>
+</tbody></table></div>
+<p>The hedge trimmer, the wood clearer, the shell seeker, the angler, one of the diggers and two of the road robots are the seven that a phone leaves out.</p>
+<h2 id="locals-hello">Say hello</h2>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/hello-w.webp" width="1280" height="800" loading="lazy" alt="A red robot with horns beside a blue one at the workbench, with a card showing what it said"></figure>
+<p>Stop beside one. A card appears with its name and its job. Press <b>Say hello</b> and it puts its work down, turns to you and answers in its own voice. <b>Tell me more</b> brings the next tip. Some of them know where the nearest golden gear is hidden.</p>
+<p>Like what you see? <b>Take it to the workshop</b> puts the same build on your bench, and you can change it from there.</p>
+<h2 id="locals-walks">Walks and races</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Ask</th><th scope="col">And it will</th></tr></thead><tbody>
+<tr><td>pine_ranger, in the woods</td><td>Lead you to a golden gear, if one is still hidden nearby</td></tr>
+<tr><td>still_pond, at the lake</td><td>Walk you to the jetty</td></tr>
+<tr><td>moss_hauler, in the harbour</td><td>Race you to the lighthouse</td></tr>
+<tr><td>siren_unit, on the south road</td><td>Race you to the beach</td></tr>
+<tr><td>ember_fox, on the desert track</td><td>Race you to the ring road</td></tr>
+</tbody></table></div>
+<p>A guide waits when you fall behind. A walk to the end or a race won is worth 5 loose bolts.</p>
+<h2 id="locals-find">Where to find them</h2>
+<p>They are the blue dots on the map. The <a href="#logbook">logbook</a> lists everyone you have met under <b>Robots met</b>, and says where the others work.</p>
+<p>They keep right on the road, slow down for you and go round what is in the way. The horn makes the ones nearby look up. During a time trial they stay off the course.</p>
+</article>
+
+<article class="doc" id="controls">
+<h1 tabindex="-1">Controls</h1>
+<p class="lead">Thumb, keyboard or gamepad.</p>
+<h2 id="drive">On a phone or tablet</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><td>Drive</td><td>Put your left thumb on the lower left of the screen and slide it</td></tr>
+<tr><td>Look around</td><td>Drag anywhere else</td></tr>
+<tr><td>Go closer or further</td><td>Pinch</td></tr>
+<tr><td>Boost</td><td>Hold the amber button</td></tr>
+<tr><td>Jump</td><td>Tap the view, or press the arrow button</td></tr>
+<tr><td>Horn</td><td>Press the horn button</td></tr>
+<tr><td>Talk to a local</td><td>Stop beside it and press <b>Say hello</b></td></tr>
+</tbody></table></div>
+<h2 id="controls-keys">On a computer</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">To</th><th scope="col">Keyboard and mouse</th><th scope="col">Gamepad</th></tr></thead><tbody>
+<tr><td>Drive</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</td><td>Left stick, or the triggers</td></tr>
+<tr><td>Look around</td><td>Drag with the mouse</td><td>Right stick</td></tr>
+<tr><td>Go closer or further</td><td>Scroll</td><td></td></tr>
+<tr><td>Boost</td><td>Hold <kbd>Shift</kbd></td><td>RB</td></tr>
+<tr><td>Jump</td><td><kbd>Space</kbd></td><td>A</td></tr>
+<tr><td>Horn</td><td><kbd>H</kbd></td><td>X or B</td></tr>
+<tr><td>Say hello to a local</td><td><kbd>E</kbd></td><td>D-pad up</td></tr>
+<tr><td>Photo mode</td><td><kbd>P</kbd></td><td>Y</td></tr>
+<tr><td>Map, logbook, time trials</td><td><kbd>M</kbd> <kbd>L</kbd> <kbd>T</kbd></td><td>View button for the map</td></tr>
+<tr><td>Back to the last gate</td><td><kbd>R</kbd></td><td>LB</td></tr>
+<tr><td>Menu</td><td><kbd>Esc</kbd></td><td>Menu button</td></tr>
+</tbody></table></div>
+<h2 id="controls-boost">Boost</h2>
+<p>A full tank lasts just under 3 seconds and fills up again by itself in 9. Picking up loose bolts tops it up at once.</p>
+<h2 id="controls-drives">Which drive for which ground</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Drive</th><th scope="col">Top speed</th><th scope="col">With boost</th><th scope="col">Good to know</th></tr></thead><tbody>
+<tr><td>wheels</td><td>72 km/h</td><td>94 km/h</td><td>Fastest on asphalt, but slows down on grass and sand</td></tr>
+<tr><td>hover</td><td>68 km/h</td><td>90 km/h</td><td>Glides over any ground and slides in bends</td></tr>
+<tr><td>treads</td><td>54 km/h</td><td>79 km/h</td><td>Hardly slows down off the road, and climbs well</td></tr>
+<tr><td>legs</td><td>47 km/h</td><td>76 km/h</td><td>Turns on the spot, jumps the highest and climbs the steepest slopes</td></tr>
+</tbody></table></div>
+<p>The other parts make no difference to how a robot drives.</p>
+</article>
+
+<article class="doc" id="time-trials">
+<h1 tabindex="-1">Time trials</h1>
+<p class="lead">Three courses, and your own best run to chase.</p>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/trials-w.webp" width="1280" height="800" loading="lazy" alt="A robot in a time trial, with the clock, the next gate and a pale ghost ahead"><figcaption>The pale robot is the ghost of your best run.</figcaption></figure>
+<div class="dx-tab"><table><thead><tr><th scope="col">Course</th><th scope="col">Length</th><th scope="col">Route</th></tr></thead><tbody>
+<tr><td>Ring road</td><td>2.2 km</td><td>One lap of the island on asphalt</td></tr>
+<tr><td>Dune dash</td><td>0.6 km</td><td>Off the road through the copper desert</td></tr>
+<tr><td>Summit climb</td><td>0.5 km</td><td>From the ring road to the lookout</td></tr>
+</tbody></table></div>
+<h2 id="trials-start">Start one</h2>
+<p>Drive to one of the start arches, which are marked on the map, or open the menu and choose <b>Time trials</b>. A countdown of three gives you time to get ready.</p>
+<h2 id="trials-gates">Gates and ghost</h2>
+<p>Pass every gate in order. The arrow at the top points to the next one. If you miss it or get stuck, go back to the last gate; the clock keeps running. From your second run on, your best run drives along as a pale ghost, and each gate shows how far ahead or behind you are.</p>
+<h2 id="trials-board">Put it on the board</h2>
+<p>Best times are kept in this browser. After a run you can also post your time to the <a href="#base-board">weekly leaderboard on Base</a>.</p>
+</article>
+
+<article class="doc" id="logbook">
+<h1 tabindex="-1">Logbook</h1>
+<p class="lead">Ten goals, 24 golden gears and a lot of loose bolts.</p>
+<h2 id="logbook-goals">The ten goals</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Goal</th><th scope="col">How to reach it</th></tr></thead><tbody>
+<tr><td>Stretch those bearings</td><td>Drive 10 kilometres</td></tr>
+<tr><td>Seen it all</td><td>Visit all nine places</td></tr>
+<tr><td>Room with a view</td><td>Stand on top of Lookout hill</td></tr>
+<tr><td>Hang time</td><td>Stay in the air for 1.5 seconds</td></tr>
+<tr><td>Tidy roads</td><td>Pick up 100 loose bolts</td></tr>
+<tr><td>A few cogs</td><td>Find 8 golden gears</td></tr>
+<tr><td>Full gearbox</td><td>Find all 24 golden gears</td></tr>
+<tr><td>Three flags</td><td>Finish all three time trials</td></tr>
+<tr><td>Faster than yesterday</td><td>Beat your own ghost</td></tr>
+<tr><td>Golden picture</td><td>Take a photo at golden hour</td></tr>
+</tbody></table></div>
+<h2 id="logbook-gears">Golden gears</h2>
+<p>24 of them are hidden all over the island, and each place has at least one. Open the map and tap a place to see how many are still waiting there. A gear you have found stays found.</p>
+<h2 id="logbook-bolts">Loose bolts</h2>
+<p>They lie in rows along the roads and top up your boost. They come back after 45 seconds, so the roads never stay empty.</p>
+<h2 id="logbook-met">Robots met</h2>
+<p>Every <a href="#locals">local</a> you have said hello to, with its job. Those you have yet to meet are listed by the place where they work.</p>
+<h2 id="logbook-where">Where it is kept</h2>
+<p>In this browser, on this device. Nothing about your drives is sent anywhere, unless you post a time or leave a beacon yourself.</p>
+</article>
+
+<article class="doc" id="photo-mode">
+<h1 tabindex="-1">Photo mode</h1>
+<p class="lead">Stop anywhere, move the camera and save the picture.</p>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/photo-w.webp" width="1280" height="800" loading="lazy" alt="Photo mode on the beach, with controls for face, pose, shape and size"></figure>
+<ol class="list"><li><b>Press the camera button</b>, or <kbd>P</kbd>.</li><li><b>Frame it.</b> Drag to go round the robot, pinch or scroll to zoom, and drag with two fingers or the right mouse button to move the picture. <b>Height</b> and <b>Zoom</b> have sliders too.</li><li><b>Pose it.</b> Choose one of five faces or its own, and let it stand or wave.</li><li><b>Take photo.</b> The PNG is saved by your browser. Nothing is uploaded.</li></ol>
+<div class="dx-tab"><table><thead><tr><th scope="col">Size</th><th scope="col">Landscape</th><th scope="col">Portrait</th></tr></thead><tbody>
+<tr><td>Full HD</td><td>1920 by 1080</td><td>1080 by 1920</td></tr>
+<tr><td>4K</td><td>3840 by 2160</td><td>2160 by 3840</td></tr>
+</tbody></table></div>
+<p>If a device has too little graphics memory for 4K, the photo is saved in Full HD and the page says so.</p>
+</article>
+
+<article class="doc" id="time-of-day">
+<h1 tabindex="-1">Time of day</h1>
+<p class="lead">Morning, noon or golden hour, whenever you like.</p>
+<div class="dx-cards two">
+<div class="dx-card wide"><img src="../assets/shots/day-1-w.webp" width="1280" height="800" loading="lazy" alt="The jetty in the morning"><span><b>Morning</b>Clear, soft light.</span></div>
+<div class="dx-card wide"><img src="../assets/shots/day-2-w.webp" width="1280" height="800" loading="lazy" alt="The jetty at noon"><span><b>Noon</b>The brightest, with short shadows.</span></div>
+<div class="dx-card wide"><img src="../assets/shots/day-3-w.webp" width="1280" height="800" loading="lazy" alt="The jetty at golden hour"><span><b>Golden hour</b>A low sun and warm colours.</span></div>
+</div>
+<p>Open the menu on the island and choose one under <b>Time of day</b>. The sun, the sky, the shadows and the reflections change together. The time stands still until you change it, and the island remembers your choice for the next visit.</p>
+<p>It has nothing to do with your clock. A photo taken at golden hour counts for one of the goals in the <a href="#logbook">logbook</a>.</p>
+</article>
+
+<article class="doc" id="base">
+<h1 tabindex="-1">Base features</h1>
+<p class="lead">Five things that live in a contract on Base, chain 8453.</p>
+<p>They are in the <b>Base</b> panel of the workshop, under <b>More</b> and then <b>Base</b> on a phone. The leaderboard and the beacons are in the menu on the island too. Until you open one of them, no page of this site talks to the network.</p>
+<p class="dx-note">The contract is not on Base until somebody sends the one transaction that puts it there. Until then the panel says so, and offers that step to whoever needs the contract first. <a href="#contract-deploy">Putting it on Base</a></p>
+<h2 id="base-mint">Mint</h2>
+<p>Minting makes a build an NFT that belongs to your address. Each set of nine parts can be minted once, whatever its name, so there are at most 3,763,200 of them. The panel tells you whether yours is still free.</p>
+<p>The picture is an SVG that the contract draws from the parts and colours. The name, the picture and the list of parts are all in the contract, so nothing depends on this site or on a file server.</p>
+<h2 id="base-hangar">Hangar</h2>
+<p>Type an address or a Basename, such as <code>name.base.eth</code>, to see the robots it owns. Press one to put it on your bench. You can look at anyone's hangar without a wallet.</p>
+<h2 id="base-board">Leaderboard</h2>
+<p>Each course has a board with the 20 best times of the week, one for each address. A week runs from Monday 00:00 UTC to the next. A new time counts only if it beats your last one that week.</p>
+<p>Times are reported by each player's browser. The contract refuses times no robot could drive, but it cannot tell whether a possible time was really driven. The least it takes is 80 seconds for Ring road, 22 for Dune dash and 18 for Summit climb.</p>
+<h2 id="base-checkin">Daily check-in</h2>
+<p>One check-in a day, counted in UTC days. It keeps your streak, your best streak and your total. Miss a day and the streak starts again at one. It earns nothing except the number.</p>
+<h2 id="base-beacons">Beacons</h2>
+<p>A beacon is a signpost on the island, at the spot where you stood. You choose one of 12 phrases and one of 24 words, so there is no free text. Each address has one beacon, and a new one replaces the last.</p>
+<p>To see the newest 100, open <b>Beacons</b> in the island's menu and switch them on.</p>
+<h2 id="base-send">What happens when you press the button</h2>
+<ol class="list"><li>A dialog shows what will be sent, to which contract, and the estimated fee.</li><li>You press the button, and your wallet asks you to approve.</li><li>The dialog waits for Base to confirm and shows the hash, with a link to basescan.org.</li></ol>
+<p>Every transaction has a value of 0 ETH. Close the dialog before you approve, and nothing is sent.</p>
+</article>
+
+<article class="doc" id="contract">
+<h1 tabindex="-1">The contract</h1>
+<p class="lead">One contract for robots, times, check-ins and beacons. Nobody owns it.</p>
+<div class="dx-tab"><table><tbody>
+<tr><td>Address</td><td><code>{{contract}}</code></td></tr>
+<tr><td>Network</td><td>Base, chain 8453</td></tr>
+<tr><td>Token</td><td>ERC-721 with the enumerable extension. Name clonkbot, symbol CLONK.</td></tr>
+<tr><td>Source</td><td><code>contracts/Clonkbot.sol</code> in the project, Solidity 0.8.28, OpenZeppelin 5.4.0</td></tr>
+<tr><td>Owner</td><td>None</td></tr>
+<tr><td>Fee</td><td>None. It cannot receive ETH.</td></tr>
+<tr><td>Upgrades</td><td>None. What is deployed stays as it is.</td></tr>
+<tr><td>Outside audit</td><td>None. It has its own tests, but no outside firm has reviewed it.</td></tr>
+</tbody></table></div>
+<h2 id="contract-deploy">Putting it on Base</h2>
+<p>The address is known before the contract exists. It follows from the code itself through CREATE2, so it is the same whoever sends the transaction, and nobody can put different code there.</p>
+<p>The contract is not on Base until somebody sends that one transaction. When it is missing, the dialog of any Base feature offers <b>Put it on Base</b> first and then carries on with what you wanted to do. It is needed once, for everybody, and gives you no special rights.</p>
+<p>It uses about 5 million gas, because the whole contract is written to the network. On 24 December 2026 that came to roughly 0.00003 ETH. The dialog shows the current estimate before you decide.</p>
+<div class="dx-tab"><table><tbody>
+<tr><td>Sent to</td><td><code>0x4e59b44847b379578588920cA78FbF26c0B4956C</code>, the standard CREATE2 deployer</td></tr>
+<tr><td>Salt</td><td><code>keccak256("clonkbot:1")</code></td></tr>
+</tbody></table></div>
+<h2 id="contract-check">See for yourself</h2>
+<p>This asks Base whether there is code at the address. <code>0x</code> means that the contract is not there yet.</p>
+<div class="dx-code" data-lang="js"><div><span>is-it-there.js</span></div><pre><code>const reply = await fetch('https://mainnet.base.org', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getCode', params: ['{{contract}}', 'latest'] }),
+});
+const { result: code } = await reply.json();
+console.log(code === '0x' ? 'Not on Base yet' : 'On Base');</code></pre></div>
+<h2 id="contract-functions">What it can do</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Function</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><code>mint(name, digits)</code></td><td>Gives the build to the sender, once</td></tr>
+<tr><td><code>submitRun(course, ms, digits)</code></td><td>Puts a time on this week's board</td></tr>
+<tr><td><code>checkIn()</code></td><td>Counts today, in UTC</td></tr>
+<tr><td><code>placeBeacon(x, z, phrase, word)</code></td><td>Puts up the sender's signpost</td></tr>
+<tr><td><code>robotsOf</code>, <code>robot</code>, <code>picture</code>, <code>tokenURI</code></td><td>Read robots and their pictures</td></tr>
+<tr><td><code>boardNow</code>, <code>board</code>, <code>streakOf</code>, <code>beacons</code></td><td>Read everything else</td></tr>
+</tbody></table></div>
+<p>A token's number is the nine digits of its build read as one number. The robots can be transferred like any other ERC-721 token.</p>
+</article>
+
+<article class="doc" id="limits">
+<h1 tabindex="-1">Limits</h1>
+<p class="lead">What the Base features cannot promise.</p>
+<ul class="list">
+<li><b>Times can be made up.</b> They are reported by each player's browser. The contract refuses the impossible, not the untrue. Treat the board as a friendly one.</li>
+<li><b>One person can use many addresses.</b> That can fill a board, or put many beacons on the island. The contract has no way to know.</li>
+<li><b>Whoever sees a build code can mint it first.</b> The code is in every link you share. Mint a robot you care about before you show it around.</li>
+<li><b>A mint is not a copyright.</b> It records which address owns that token. Anyone can still build, export and stamp the same parts.</li>
+<li><b>There is no undo.</b> Transactions are public and permanent. There is no owner who could remove a name, a time or a beacon.</li>
+<li><b>No outside audit.</b> The contract holds no ETH, and it can only be reached by the transactions you approve. Still, nobody from outside has reviewed it.</li>
+<li><b>Public nodes can be slow.</b> Reads go through two free public endpoints. When both are busy, the page says so and you can try again.</li>
+</ul>
+</article>
+
+<article class="doc" id="stamp-on-base">
+<h1 tabindex="-1">Stamp on Base</h1>
+<p class="lead">Write a build to Base, from your wallet to your own address, without any contract.</p>
+<p>A stamp is an ordinary transaction with a value of 0 ETH. You send it to yourself, and its data field carries the build code. Once confirmed it is a permanent, public record that this address stamped this robot at that time.</p>
+<h2 id="stamp-how">Stamp a build</h2>
+<ol class="list"><li><b>Finish the robot.</b> Name it too, since the name is part of the stamp.</li>
+<li><b>Open Base</b> at the top, or <b>More</b> and then <b>Base</b> on a phone. Press <b>Stamp this build</b> in the <b>Robot</b> tab and choose your wallet. clonkbot sees your address and nothing else.</li>
+<li><b>Check the stamp.</b> clonkbot shows the address, the amount, the data, the network and the estimated fee. If your wallet is on another network, it asks to switch to Base first.</li>
+<li><b>Press Stamp it</b>, then approve the transaction in your wallet.</li>
+<li><b>Copy the hash</b> when Base confirms it. That hash is all anyone needs to load the robot. A link to it on basescan.org is there too.</li></ol>
+<p>Typing <code>stamp it</code> in the chat does the same.</p>
+<h2 id="stamp-tx">What is sent</h2>
+<figure class="dx-tx"><div class="dx-flow">
+<div class="dx-end"><i><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></i><span>Your wallet<small>you approve and pay gas</small></span></div>
+<div class="dx-arrow"></div>
+<dl><div><dt>to</dt><dd>your own address<small>the same one that sends it</small></dd></div><div><dt>value</dt><dd>0 ETH</dd></div><div><dt>data</dt><dd><code>0x636c6f6e6b626f74…303030</code><small>the build code, as UTF-8 bytes</small></dd></div></dl>
+<div class="dx-arrow"></div>
+<div class="dx-end"><i><span class="sq"></span></i><span>Base<small>chain 8453</small></span></div>
+</div>
+<div class="dx-bytes"><span style="--h:var(--k-lib)"><code>clonkbot:</code>says what it is</span><span style="--h:var(--k-code)"><code>1:</code>format version</span><span style="--h:var(--k-mesh)"><code>bolt</code>the name</span><span style="--h:var(--k-anim)"><code>-000100000</code>nine digits, one for each part</span></div>
+<figcaption>The whole transaction. There is no contract in the middle.</figcaption></figure>
+<p>The digits are explained in <a href="#parts-code">the build code</a>. In full, the data for bolt is:</p>
+<div class="dx-code" data-lang="txt"><div><span>data for bolt-000100000</span></div><pre><code>0x636c6f6e6b626f743a313a626f6c742d303030313030303030</code></pre></div>
+<h2 id="stamp-own">Send one yourself</h2>
+<p>You do not need clonkbot to write a stamp. Any page with a wallet can send the same transaction.</p>
+<div class="dx-code" data-lang="js"><div><span>stamp.js</span></div><pre><code>const build = 'bolt-000100000';
+const wallet = window.ethereum;
+const [me] = await wallet.request({ method: 'eth_requestAccounts' });
+await wallet.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
+
+const bytes = new TextEncoder().encode('clonkbot:1:' + build);
+const data = '0x' + [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+const hash = await wallet.request({
+  method: 'eth_sendTransaction',
+  params: [{ from: me, to: me, value: '0x0', data }],
+});
+console.log(hash);</code></pre></div>
+<h2 id="stamp-means">What a stamp proves</h2>
+<p>It proves that one address published this build at a certain time, and it lets anyone rebuild the robot exactly. It is not a token: there is nothing to list, transfer or trade, and other people can stamp the same combination of parts. To own a build, <a href="#base-mint">mint it</a>.</p>
+<p class="dx-note">A stamp is public and permanent, and includes the robot's name. Pick a name you are happy for everyone to read.</p>
+</article>
+
+<article class="doc" id="load-from-base">
+<h1 tabindex="-1">Load a stamp</h1>
+<p class="lead">Bring a stamped robot back with nothing but its transaction hash.</p>
+<h2 id="load-how">In the workshop</h2>
+<ol class="list"><li><b>Open the Export menu</b>, or <b>More</b> on a phone, and choose <b>Load a stamp</b>.</li>
+<li><b>Paste the transaction hash.</b> It starts with <code>0x</code> and has 64 more characters. A link to the transaction on basescan.org works as well.</li>
+<li><b>Press Load the build.</b> The robot appears on the bench, with the address that stamped it.</li></ol>
+<p>No wallet is needed. The page asks the public Base endpoint for that one transaction and rebuilds the robot from its data. Your previous robot is one <b>Undo</b> away.</p>
+<h2 id="load-code">In your own code</h2>
+<p>A stamp is plain data on Base, so any program can read it. This runs as it is in a browser console or in Node.js 18 and newer. Put a real stamp's hash on the first line.</p>
+<div class="dx-code" data-lang="js"><div><span>read-stamp.js</span></div><pre><code>const hash = '0x...'; // the transaction hash of a stamp
+
+const reply = await fetch('https://mainnet.base.org', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionByHash', params: [hash] }),
+});
+const { result: tx } = await reply.json();
+if (!tx) throw new Error('No such transaction on Base');
+
+const bytes = Uint8Array.from(tx.input.slice(2).match(/../g) || [], (h) => parseInt(h, 16));
+const text = new TextDecoder().decode(bytes);
+const found = /^clonkbot:1:([a-z0-9_]{1,24})-(\d{9})$/.exec(text);
+if (!found) throw new Error('This transaction is not a clonkbot stamp');
+
+const [, name, digits] = found;
+console.log(name, digits, 'stamped by', tx.from);</code></pre></div>
+<h2 id="load-digits">From digits to parts</h2>
+<p>Each digit is a position in one list, counted from 0. The lists are in <a href="#parts-code">the build code</a>. For <code>000100000</code>, the fourth digit is 1, which is the second kind of arm: a hand.</p>
+<p>To open any build in the workshop, add <code>#</code> and its code to the workshop's address, for example <a href="../app/index.html#bolt-000100000">#bolt-000100000</a>.</p>
+</article>
+
+<article class="doc" id="wallets">
+<h1 tabindex="-1">Wallets</h1>
+<p class="lead">Any browser wallet that announces itself will do.</p>
+<p>You need a wallet only to write to Base: to mint, check in, post a time, leave a beacon or stamp. Building, driving, exporting, sharing and reading from Base all work without one.</p>
+<h2 id="wallets-which">Which wallets work</h2>
+<p>clonkbot looks for wallets through EIP-6963, the standard that lets each wallet extension announce its own name and icon to a page. Any wallet that follows it shows up in the list, including these.</p>
+<ul class="list"><li>Base (Coinbase Wallet)</li><li>MetaMask</li><li>Rabby</li></ul>
+<p>If you have several installed, you choose which one to use. An older wallet that does not announce itself is listed as <b>Browser wallet</b>, when it is the only one.</p>
+<h2 id="wallets-phone">On a phone</h2>
+<p>Phone browsers do not run wallet extensions. Open clonkbot in the browser inside your wallet app instead, where the wallet is already present. Everything else works in any phone browser.</p>
+<h2 id="wallets-network">Network</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>Network</td><td>Base</td></tr>
+<tr><td>Chain ID</td><td>8453, or <code>0x2105</code></td></tr>
+<tr><td>Currency</td><td>ETH</td></tr>
+<tr><td>Public endpoints</td><td><code>https://mainnet.base.org</code>, and <code>https://base-rpc.publicnode.com</code> when the first is busy or silent</td></tr>
+</tbody></table></div>
+<p>If your wallet is on another network, clonkbot asks it to switch to Base before it sends anything.</p>
+<h2 id="wallets-safety">What clonkbot can and cannot do</h2>
+<ul class="list">
+<li>It can ask for your address, ask to switch network, and ask you to approve a transaction that you started.</li>
+<li>Every transaction it prepares sends 0 ETH. It never asks for token approvals or signatures of any other kind.</li>
+<li>It never asks for your recovery phrase or private key. No page should.</li>
+</ul>
+</article>
+
+<article class="doc" id="fees">
+<h1 tabindex="-1">Fees</h1>
+<p class="lead">Building and driving are free. Writing to Base costs the network's gas and nothing more.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">What</th><th scope="col">Cost</th></tr></thead><tbody>
+<tr><td>Building and driving</td><td>Free</td></tr>
+<tr><td>GLB, PNG and WAV exports</td><td>Free</td></tr>
+<tr><td>Sharing a link</td><td>Free</td></tr>
+<tr><td>Hangar, leaderboard, beacons, loading a stamp</td><td>Free. Reading needs no wallet and no gas.</td></tr>
+<tr><td>Mint, check-in, posting a time, leaving a beacon, stamping</td><td>Network gas, paid in ETH from your wallet. clonkbot adds 0%.</td></tr>
+<tr><td>Putting the contract on Base</td><td>Network gas, once for everybody, paid by whoever does it. See <a href="#contract-deploy">the contract</a>.</td></tr>
+</tbody></table></div>
+<h2 id="fees-amount">How much gas each one uses</h2>
+<p>Measured on a local copy of the contract. What that is in ETH depends on the price of gas at that moment, and the dialog shows the estimate before you decide.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">Transaction</th><th scope="col">Gas, about</th></tr></thead><tbody>
+<tr><td>Daily check-in</td><td>46,000</td></tr>
+<tr><td>Beacon</td><td>86,000</td></tr>
+<tr><td>Posting a time</td><td>up to 165,000</td></tr>
+<tr><td>Mint</td><td>191,000</td></tr>
+<tr><td>Putting the contract on Base, once</td><td>5,000,000</td></tr>
+</tbody></table></div>
+<h2 id="fees-gas">What gas pays for</h2>
+<p>Every transaction on Base pays the network a small amount of ETH for the work of including it. Everything clonkbot sends has a value of 0 ETH, so gas is the whole cost. The network keeps it even when a transaction fails. Your wallet shows its estimate before you approve, and the amount changes with how busy the network is.</p>
+<h2 id="fees-funds">Where the money goes</h2>
+<p>To the Base network. clonkbot takes no cut and never holds your funds. The contract cannot receive ETH and has no owner who could be paid.</p>
+</article>
+
+<article class="doc" id="engines">
+<h1 tabindex="-1">Engines</h1>
+<p class="lead">One GLB file, opened six ways.</p>
+<p>GLB is the single-file form of glTF 2.0, an open format for 3D models. The mesh, the materials and the textures all travel inside it.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">Engine</th><th scope="col">How to bring it in</th></tr></thead><tbody>
+<tr><td><img class="mk" src="../assets/marks/unity.svg" width="20" height="20" alt="">Unity</td><td>Install the <b>glTFast</b> package (<code>com.unity.cloud.gltfast</code>) from the Package Manager, then put the file in <b>Assets</b>.</td></tr>
+<tr><td><img class="mk" src="../assets/marks/godotengine.svg" width="20" height="20" alt="">Godot</td><td>Drop the file into the FileSystem dock. Godot 4 imports it as a scene.</td></tr>
+<tr><td><img class="mk" src="../assets/marks/threedotjs.svg" width="20" height="20" alt="">Three.js</td><td>Load it with <code>GLTFLoader</code>. There is a sample below.</td></tr>
+<tr><td><img class="mk" src="../assets/marks/unrealengine.svg" width="20" height="20" alt="">Unreal Engine</td><td>In Unreal Engine 5, drag the file into the Content Drawer and accept the import.</td></tr>
+<tr><td><img class="mk" src="../assets/marks/robloxstudio.svg" width="20" height="20" alt="">Roblox Studio</td><td>Use the <b>3D Importer</b> and choose the file.</td></tr>
+<tr><td><img class="mk" src="../assets/marks/blender.svg" width="20" height="20" alt="">Blender</td><td><b>File, Import, glTF 2.0</b>. This is also the way to edit a robot by hand.</td></tr>
+</tbody></table></div>
+<h2 id="engines-size">Size and direction</h2>
+<ul class="list"><li>One unit is one metre, and a robot is about 3.3 units tall, antenna included.</li><li>It stands on the ground at height 0, with its centre on the origin.</li><li>In the file it faces +Z, with Y up. Engines with other axes convert this on import.</li></ul>
+<h2 id="engines-three">Load it in Three.js</h2>
+<div class="dx-code" data-lang="js"><div><span>robot.js</span></div><pre><code>import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f7f4ed');
+scene.add(new THREE.HemisphereLight('#ffffff', '#cbbd9f', 2));
+const sun = new THREE.DirectionalLight('#fff1dc', 3);
+sun.position.set(3, 5, 4);
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 2, 8);
+camera.lookAt(0, 1.4, 0);
+
+const gltf = await new GLTFLoader().loadAsync('bolt.glb');
+const robot = gltf.scene;
+scene.add(robot);
+
+const mixer = new THREE.AnimationMixer(robot);
+const clip = THREE.AnimationClip.findByName(gltf.animations, 'Wave'); // or 'Idle', 'Drive'
+mixer.clipAction(clip).play();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  mixer.update(clock.getDelta());
+  renderer.render(scene, camera);
+});</code></pre></div>
+<h2 id="engines-clips">The three animations</h2>
+<p>Each clip loops, and runs at 24 frames a second.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">Clip</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td>Idle</td><td>Breathes and looks left and right. 4 seconds.</td></tr>
+<tr><td>Wave</td><td>Raises one arm and waves. 3 seconds.</td></tr>
+<tr><td>Drive</td><td>Rolls, walks or hovers on the spot. Move the model yourself to match, at about 1.7 metres a second.</td></tr>
+</tbody></table></div>
+<p>The lit face is a picture on the model, so it does not change during a clip. Parts are separate meshes with readable names such as <code>head</code>, <code>torso</code>, <code>armL</code> and <code>armR</code>, which makes it easy to pose them from code.</p>
+<h2 id="engines-weight">How heavy is it?</h2>
+<p>Starter robots run from about 96,000 to 141,000 triangles. Treads are the heaviest part, because every cleat is modelled. For a scene with many robots, choose wheels, legs or hover, or simplify the mesh in Blender first.</p>
+</article>
+
+<article class="doc" id="words">
+<h1 tabindex="-1">Words it understands</h1>
+<p class="lead">The full vocabulary, group by group.</p>
+<p>clonkbot reads a sentence with its own set of rules, in your browser. It looks for the words below, changes the parts they name and leaves everything else as it was. Upper and lower case do not matter.</p>
+<h2 id="words-parts">Parts</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Part</th><th scope="col">Say any of these</th></tr></thead><tbody>
+<tr><td>tube head</td><td>tv, television, crt, monitor, screen, tube</td></tr>
+<tr><td>dome head</td><td>dome, round head, helmet, astronaut</td></tr>
+<tr><td>visor head</td><td>visor, knight, ninja</td></tr>
+<tr><td>bucket head</td><td>bucket, tin can, can head</td></tr>
+<tr><td>cyclops head</td><td>cyclops, one eye, one-eyed, single eye, lens</td></tr>
+<tr><td>barrel body</td><td>barrel, round body, chubby</td></tr>
+<tr><td>crate body</td><td>crate, box, boxy, square, cargo, heavy</td></tr>
+<tr><td>capsule body</td><td>capsule, slim, sleek, pill</td></tr>
+<tr><td>treads</td><td>tread, treads, track, tracks, tank, crawler</td></tr>
+<tr><td>legs</td><td>leg, legs, walk, walks, walker, walking, biped, feet</td></tr>
+<tr><td>wheels</td><td>wheel, wheels, roll, rolls, roller, rolling, car, fast, racer</td></tr>
+<tr><td>hover</td><td>hover, hovers, hovering, float, floats, floating, levitating, fly, flying, flies</td></tr>
+<tr><td>claw</td><td>claw, claws, pincer, pincers, grabber, grabbers</td></tr>
+<tr><td>hand</td><td>hand, hands, wave, waves, waving, finger, fingers, friendly</td></tr>
+<tr><td>hammer</td><td>hammer, hammers, smash, smashing, fist, fists</td></tr>
+<tr><td>drill</td><td>drill, drills, dig, digs, digger, digging, miner, mining</td></tr>
+<tr><td>wings</td><td>wing, wings, angel, bird</td></tr>
+<tr><td>jetpack</td><td>jetpack, jet pack, jet, jets, rocket, rockets, thruster, thrusters</td></tr>
+<tr><td>lightbar</td><td>light bar, lightbar, siren, sirens, rescue, police, ambulance, beacon</td></tr>
+<tr><td>horns</td><td>horn, horns, devil, bull, demon, viking</td></tr>
+<tr><td>dish</td><td>dish, radar, satellite, dj</td></tr>
+<tr><td>crown</td><td>crown, king, queen, royal</td></tr>
+</tbody></table></div>
+<h2 id="words-moods">Moods</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Face</th><th scope="col">Say any of these</th></tr></thead><tbody>
+<tr><td>happy</td><td>happy, smile, smiles, smiling, cheerful, friendly, cute</td></tr>
+<tr><td>calm</td><td>calm, sleepy, chill, relaxed</td></tr>
+<tr><td>angry</td><td>angry, mad, fierce, evil, mean, battle</td></tr>
+<tr><td>wink</td><td>wink, winks, winking, cheeky, playful</td></tr>
+<tr><td>wide</td><td>wide, surprised, curious, shocked</td></tr>
+</tbody></table></div>
+<h2 id="words-colours">Colours</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">Colour</th><th scope="col">Say any of these</th></tr></thead><tbody>
+<tr><td>cream</td><td>cream, white, ivory, beige</td></tr>
+<tr><td>amber</td><td>amber, gold, golden, yellow, orange</td></tr>
+<tr><td>red</td><td>red, crimson, scarlet</td></tr>
+<tr><td>mint</td><td>mint, green, teal</td></tr>
+<tr><td>blue</td><td>blue, navy, azure</td></tr>
+<tr><td>violet</td><td>violet, purple, lilac</td></tr>
+<tr><td>pink</td><td>pink, rose</td></tr>
+<tr><td>black</td><td>black, dark, midnight, carbon</td></tr>
+</tbody></table></div>
+<p>A colour belongs to the thing named next to it: <code>blue eyes</code>, <code>make the trim blue</code> and <code>change the eyes to green</code> all work. A colour with nothing beside it is the paint.</p>
+<ul class="list">
+<li>Before <b>eyes, face, glow, light, lights, screen</b> or <b>led</b>, it sets the glow: <code>blue eyes</code>, <code>red glowing face</code>.</li>
+<li>Before <b>accents, trim, details, stripes, markings</b> or <b>joints</b>, it sets the accent: <code>black trim</code>.</li>
+<li>Anywhere else, the first colour is the paint and the second is the accent: <code>a red and cream walker</code>.</li>
+</ul>
+<p>Glow has no black. If paint and accent come out the same, the accent changes to amber, or to black on an amber robot, so the details always show.</p>
+<h2 id="words-names">Names and removals</h2>
+<ul class="list">
+<li><b>Name it.</b> <code>call it rusty</code>, <code>named rusty</code> or <code>name it rusty</code>.</li>
+<li><b>Take the add-on off.</b> <code>no wings</code>, <code>without the crown</code>, <code>remove the jetpack</code>, <code>get rid of the horns</code> or <code>drop the dish</code>. To trade it, say <code>swap the wings for a jetpack</code>. A robot has one add-on slot, so any of these empties it.</li>
+</ul>
+<h2 id="words-order">When two words compete</h2>
+<p>If a sentence names two parts from the same group, the one that comes first wins. <code>A tank with legs</code> gets treads. Some words do two jobs at once: <code>friendly</code> asks for hands and a happy face.</p>
+</article>
+
+<article class="doc" id="faq">
+<h1 tabindex="-1">FAQ</h1>
+<p class="lead">Short answers to common questions.</p>
+<h2 id="faq-general">General</h2>
+<details class="dx-q"><summary>Is it really free?</summary><p>Yes. Building, driving, sharing and every export are free. The only cost anywhere is network gas, if you choose to write something to Base.</p></details>
+<details class="dx-q"><summary>Do I need an account?</summary><p>No. There is nothing to sign up for. The build lives in the link, and your recent builds, logbook and best times stay in this browser.</p></details>
+<details class="dx-q"><summary>Is the crew an AI model?</summary><p>No. Rivet, Dab, Servo and Chirp are built-in rules that recognise a fixed set of words. They run on the page, and always read the same sentence the same way.</p></details>
+<details class="dx-q"><summary>Does it work on a phone?</summary><p>Yes. The workshop and the island both have a layout for phones and tablets, with touch controls for driving.</p></details>
+<details class="dx-q"><summary>How many robots are there?</summary><p>3,763,200 combinations of parts and colours, before you count names.</p></details>
+<details class="dx-q"><summary>Do other visitors appear on the island?</summary><p>No. The robots you meet there are <a href="#locals">locals</a>, driven by your own computer. What others leave behind are <a href="#base-beacons">beacons</a> and times on the board.</p></details>
+<h2 id="faq-files">Files</h2>
+<details class="dx-q"><summary>Can I sell a game that uses my robot?</summary><p>Yes. What you export is yours to use, in free or paid work.</p></details>
+<details class="dx-q"><summary>Is the model animated?</summary><p>Yes. The GLB holds three looping clips: Idle, Wave and Drive.</p></details>
+<details class="dx-q"><summary>Can I edit the model?</summary><p>Yes. Import the GLB into Blender and change whatever you like.</p></details>
+<h2 id="faq-base">Base</h2>
+<details class="dx-q"><summary>Do I need a wallet?</summary><p>Only to write to Base. Looking into a hangar, reading the board and loading a stamp all work without one.</p></details>
+<details class="dx-q"><summary>What is the difference between a mint and a stamp?</summary><p>A mint makes the build an NFT in the clonkbot contract. Only one address can own it, and it can be passed on. A stamp is a note in a plain transaction to yourself. It needs no contract, and anyone can stamp the same robot.</p></details>
+<details class="dx-q"><summary>Is there a clonkbot coin?</summary><p>No. The only tokens are the robots that people mint.</p></details>
+<details class="dx-q"><summary>Can I change or delete a stamp?</summary><p>No. A confirmed transaction is permanent. You can always stamp a newer version, and both will remain.</p></details>
+<details class="dx-q"><summary>Can somebody else mint my robot?</summary><p>Yes, if they are first. Anyone who sees a build code can mint it, so mint a robot you care about before you share its link.</p></details>
+</article>
+
+<article class="doc" id="issues">
+<h1 tabindex="-1">Common issues</h1>
+<p class="lead">What to try when something does not work.</p>
+<h2 id="issues-build">Building</h2>
+<h3>The crew says nothing changed</h3>
+<p>Either the robot already has that part, or the sentence had no word the crew knows. Try a plain part and a colour, such as <code>dome head, black paint</code>, or look through <a href="#words">the words it understands</a>.</p>
+<h3>The whole robot changed colour</h3>
+<p>A colour paints the robot unless it comes right before a word for the eyes or the trim. <code>A gold crown</code> therefore paints it amber. Say <code>a crown</code> and leave the colour out, or use <b>Undo</b>.</p>
+<h3>A new add-on replaced the old one</h3>
+<p>There is one add-on slot. A robot can have wings or a jetpack, not both.</p>
+<h2 id="issues-view">The 3D view</h2>
+<h3>It says this browser cannot show 3D</h3>
+<p>The view needs WebGL 2. Turn on hardware or graphics acceleration in your browser settings, update the browser, or try another one. The chat, the parts bin and the link keep working without it.</p>
+<h3>The 3D view stopped</h3>
+<p>The browser took back its graphics memory, often because many tabs are open. Reload the page. Your robot is in the link, so nothing is lost.</p>
+<h3>It feels slow</h3>
+<p>The workshop and the island lower the picture quality by themselves when frames are slow. Closing other heavy tabs helps.</p>
+<h3>The island stops while it loads</h3>
+<p>It fetches about 8 MB on a phone and 17 MB on a large screen before you can drive. Check your connection and press <b>Load it again</b>.</p>
+<h3>My logbook is empty</h3>
+<p>The logbook lives in one browser on one device. Private windows and clearing site data empty it, and it does not travel with the link.</p>
+<h2 id="issues-sound">Sound and files</h2>
+<h3>I cannot hear the voice</h3>
+<p>Check that the tab is not muted and, on an iPhone, that the silent switch is off. Then press <b>Voice</b> again.</p>
+<h3>The download did not start</h3>
+<p>Use the link in the message that appears after an export. Some in-app browsers block downloads altogether. If so, open the same link in your normal browser.</p>
+<h2 id="issues-wallet">Wallets and Base</h2>
+<h3>No wallet found</h3>
+<p>On a computer, install or unlock your wallet extension and reload the page. On a phone, open clonkbot in the browser inside your wallet app. The page must also be served over HTTPS.</p>
+<h3>Not enough ETH for the fee</h3>
+<p>Gas is paid in ETH on Base. ETH that you hold on another network does not count, even at the same address.</p>
+<h3>It wants me to put the contract on Base</h3>
+<p>The contract is not there until somebody sends the one transaction that creates it. You can be that person, or close the dialog and come back later. <a href="#contract-deploy">Putting it on Base</a> explains it.</p>
+<h3>This exact build is already minted</h3>
+<p>Somebody owns those nine parts. Change one of them, even only the glow, and it is a different robot. A new name alone does not help.</p>
+<h3>The network could not work out a fee</h3>
+<p>Some smart contract accounts do not accept a message to themselves. Stamp from an ordinary account instead.</p>
+<h3>The transaction is still waiting</h3>
+<p>Follow the link to basescan.org. The transaction can still go through after the page stops waiting, so check there before you send another.</p>
+<h3>A hash will not load</h3>
+<p>Make sure it is the transaction hash and not an address, that it was copied in full, and that the transaction was sent on Base. If the public endpoint is busy, wait a moment and try again.</p>
+</article>
+
+<article class="doc" id="changelog">
+<h1 tabindex="-1">Changelog</h1>
+<p class="lead">What is in each release.</p>
+<h2 id="changelog-2-1-0">2.1.0</h2>
+<p><time datetime="2026-12-26">26 December 2026 (UTC)</time>. Robots built like machines, a busier island, and company on the road.</p>
+<figure><img class="dx-pic" src="../assets/render/local-desert.webp" width="1920" height="1080" loading="lazy" alt="A black and amber robot drilling at a dig in the desert"></figure>
+<h3>The robots</h3>
+<ul class="list"><li>Every part is modelled again: panels with seams and bolts, hinges, cables, springs, tyres with tread and tracks made of links.</li><li>Paint chips at the edges, metal that has been handled, and dust where the road throws it up.</li><li>Your links, codes and mints are not affected. The parts and colours are the same.</li></ul>
+<h3>The island</h3>
+<ul class="list"><li><b>Locals:</b> 21 robots live and work there, 14 of them on a phone. Say hello, take a walk or race one. <a href="#locals">Who they are</a></li><li>Each of the nine places has more to it: a market stall, a dig, a camp, vegetable beds, boats, a barn and a crane among other things.</li><li>New ground, grass, trees, water and sky, with wear and tyre marks where they belong.</li><li>The logbook has a list of the robots you have met.</li></ul>
+<h3>Around the site</h3>
+<ul class="list"><li>All pictures and films show the new robots and the new island.</li></ul>
+<h2 id="changelog-2-0-0">2.0.0</h2>
+<p><time datetime="2026-12-24">24 December 2026 (UTC)</time>. A whole island to drive on, and ten new features.</p>
+<figure><img class="dx-pic" src="../assets/render/island-ring.webp" width="1920" height="1080" loading="lazy" alt="A red robot with horns on the island's ring road"></figure>
+<h3>The island</h3>
+<ul class="list"><li>An open 3D world with nine places and {{road-km}} km of roads and tracks. It replaces the 60 second rounds on a photograph.</li><li><b>Time trials:</b> three courses, with a ghost of your best run.</li><li><b>Logbook:</b> ten goals, 24 golden gears and loose bolts.</li><li><b>Photo mode:</b> a free camera, with pictures in Full HD or 4K.</li><li><b>Time of day:</b> morning, noon and golden hour.</li></ul>
+<h3>The workshop</h3>
+<ul class="list"><li><b>Fusion:</b> mix two robots into up to three new ones.</li><li>Your 24 most recent builds are kept in this browser.</li><li>The crew understands requests such as <code>mint it</code>, <code>explore the island</code> and <code>fuse it with ember_fox</code>.</li><li>On phones, the <b>More</b> menu holds the exports, the link and everything for Base.</li></ul>
+<h3>on Base</h3>
+<ul class="list"><li><b>Mint</b>, <b>Hangar</b>, <b>Leaderboard</b>, <b>Daily check-in</b> and <b>Beacons</b>, in a contract with no owner and no fee.</li><li>The contract has to be put on Base once, by anyone. <a href="#contract">More about it</a></li><li>Reads fall back to a second public endpoint when the first one is busy.</li></ul>
+<h3>Name</h3>
+<ul class="list"><li>The studio is now called clonkbot. A new stamp begins with <code>clonkbot:1:</code>.</li></ul>
+<h2 id="changelog-1-0-0">1.0.0</h2>
+<p>The first release: a complete workshop in the browser.</p>
+<figure><img class="dx-pic" src="../assets/render/film-duo.webp" width="1920" height="1080" loading="lazy" alt="Two robots side by side on a country road"></figure>
+<h3>Building</h3>
+<ul class="list"><li>Describe a robot in plain words, and refine it one message at a time.</li><li>A parts bin with 3,763,200 combinations, twelve starter robots and a shuffle button.</li><li>Rivet, Dab, Servo and Chirp build each change live in 3D.</li><li>Undo and redo, names, and a last build that is remembered in your browser.</li></ul>
+<h3>Driving</h3>
+<ul class="list"><li>Six real places in daylight: road, meadow, beach, garden, desert and park.</li><li>Rounds of 60 seconds collecting bolts, with keyboard and touch controls.</li></ul>
+<h3>Keeping and sharing</h3>
+<ul class="list"><li>GLB export with Idle, Wave and Drive animations.</li><li>PNG pictures at 1920 by 1080, and WAV voices.</li><li>Links that carry the whole build.</li></ul>
+<h3>Base</h3>
+<ul class="list"><li>Stamp a build on Base from any wallet that supports EIP-6963.</li><li>Load any stamped build from its transaction hash.</li></ul>
+</article>
+<nav class="dx-step" aria-label="Previous and next"></nav>
+</div>
+<aside class="dx-toc" aria-label="On this page"><p>On this page</p><nav></nav></aside>
+</main>
+</div>

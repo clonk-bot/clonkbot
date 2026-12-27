@@ -1,0 +1,22 @@
+/* wallets: three wide tiles, a ruled label, a row of pills */
+.wallets-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:var(--head-gap)}
+.wallets-tiles li{display:flex;flex-direction:column;gap:26px;padding:20px}
+.wallets-tiles li>span:last-child{display:grid;gap:3px}
+.wallets-tiles b{font-size:18px;font-weight:560;letter-spacing:-.01em;line-height:1.3}
+.wallets-tiles small{font-size:14px;color:var(--fg-2)}
+.wallets-mark{display:grid;place-items:center;flex:none;width:60px;height:60px;border:1px solid var(--line);border-radius:14px;background:var(--bg-1)}
+.wallets-mark svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wallets-cb{color:var(--bg-2);background:var(--base);border-color:transparent}
+.wallets-cb i{width:50px;height:50px;background:currentColor;-webkit-mask:url(marks/coinbase.svg) center/contain no-repeat;mask:url(marks/coinbase.svg) center/contain no-repeat}
+.wallets-a{color:var(--k-mesh)}.wallets-b{color:var(--k-video)}
+.wallets-or{display:flex;align-items:center;gap:14px;margin-top:28px;font-size:14px;color:var(--fg-2)}
+.wallets-or::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.wallets-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wallets-pills .ico{width:16px;height:16px;color:var(--k)}
+@media (max-width:760px){
+  .wallets-tiles{grid-template-columns:1fr;gap:8px}
+  .wallets-tiles li{flex-direction:row;align-items:center;gap:16px;padding:12px 14px}
+  .wallets-tiles b{font-size:17px}
+  .wallets-mark{width:52px;height:52px}.wallets-cb i{width:44px;height:44px}.wallets-mark svg{width:28px;height:28px}
+}
+.wallets-eip{white-space:nowrap}

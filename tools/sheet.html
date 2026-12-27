@@ -1,0 +1,6 @@
+<!doctype html><style>body{margin:0;background:#0c0c0b}</style><script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script><canvas id=c width=1600 height=1200></canvas><script type="module">
+import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as R from '/js/robot.js';
+const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(1600,1200,false);r.shadowMap.enabled=true;r.toneMapping=T.ACESFilmicToneMapping;r.setScissorTest(true);
+const env=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+R.PRESETS.forEach((p,i)=>{const s=new T.Scene();s.background=new T.Color('#151412');R.studioLights(s,{env});const b=R.buildRobot(p);b.animate(1.9,{look:.1});b.root.rotation.y=-.42;s.add(b.root);const k=new T.PerspectiveCamera(26,1,.1,50);k.position.set(0,1.9,7.6);k.lookAt(0,1.45,0);const x=(i%4)*400,y=800-Math.floor(i/4)*400;r.setViewport(x,y,400,400);r.setScissor(x,y,400,400);r.render(s,k);console.log(p.name,b.tris,R.encode(p))});
+console.log(R.COMBINATIONS,JSON.stringify(R.parsePrompt('Make it a red rescue bot with blue eyes and wings on wheels, named hot rod')));document.title='done'</script>

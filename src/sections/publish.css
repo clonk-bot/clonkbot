@@ -1,0 +1,22 @@
+/* publish: the toolbox and the row of places a game can go */
+.publish-box{position:relative;margin-top:clamp(8px,1.6vw,20px);aspect-ratio:1160/640;touch-action:pan-y}
+.publish-box :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s linear}
+.publish-live{opacity:0}
+.publish-box.is-live .publish-live{opacity:1}
+.publish-box.is-live .publish-still{opacity:0;transition-delay:.35s}
+.publish-dock{position:relative;max-width:860px;margin:10px auto 0;border-radius:16px}
+.publish-marks{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px}
+.publish-marks li{display:grid;justify-items:center;gap:8px;font-size:14px}
+.publish-marks img{opacity:.8}
+.publish-tile{display:none}
+.publish-dock.is-reel{height:126px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.publish-dock.is-reel:active{cursor:grabbing}
+.is-reel .publish-marks{position:absolute;inset:0;display:block;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.is-reel .publish-marks li{position:absolute;inset:0;display:block;pointer-events:none}
+.is-reel .publish-marks img{position:absolute;left:50%;top:44px;margin:-15px 0 0 -15px;will-change:transform,opacity}
+.is-reel .publish-marks span{position:absolute;left:0;right:0;top:94px;text-align:center;font-size:15px;font-weight:540;line-height:1.4;opacity:0}
+.is-reel .publish-tile{display:block;position:absolute;left:50%;top:8px;width:72px;height:72px;margin-left:-36px;border-radius:19px;background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line-2);box-shadow:inset 0 0 0 3px var(--bg-2),inset 0 -5px 0 1px color-mix(in srgb,var(--amber) 55%,var(--bg-2)),var(--shadow)}
+.publish-note{margin:8px auto 0;text-align:center;font-size:14px;color:var(--caption);max-width:40em;text-wrap:balance}
+@media (max-width:640px){
+  .publish-box{aspect-ratio:390/400;margin-inline:calc(-1*var(--gut))}
+}

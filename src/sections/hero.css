@@ -1,0 +1,38 @@
+/* hero: a robot gathers out of drifting points and stands on a real road, right of the headline */
+.hero{position:relative;height:clamp(560px,calc(100svh - 170px),860px);margin-top:-61px;padding-top:61px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;overflow:hidden;background:#7fa3d2}
+.hero-bg>*,.hero-still{position:absolute;inset:0;width:100%;height:100%}
+.hero-still{object-fit:cover}
+/* without WebGL a cut-out of the same robot stands on the photograph, at the same place and size */
+.hero-bg>.hero-cut{display:none;inset:50% auto auto 73.5%;width:auto;height:max(100%,56.25vw);transform:translate(-50%,-50%)}
+.no-3d .hero-cut{display:block}.no-3d .hero-next,.no-3d .hero-world{display:none}
+.hero-world{opacity:0;transition:opacity .6s}.hero.is-live .hero-world{opacity:1}
+/* --e is where the longest line of text ends; the haze stays thick enough to read on up to there */
+.hero-haze{--e:calc(max(4vw,50vw - 580px) + 430px);pointer-events:none;background:linear-gradient(90deg,rgba(247,244,237,.95) 0,rgba(247,244,237,.88) calc(var(--e) - 170px),rgba(247,244,237,.68) var(--e),rgba(247,244,237,.3) calc(var(--e) + 6vw),rgba(247,244,237,0) calc(var(--e) + 15vw)),linear-gradient(0deg,var(--bg) 0%,rgba(247,244,237,0) 7%)}
+.hero-in{position:relative;height:100%;display:flex;align-items:center}
+.hero-copy{position:relative;z-index:2;max-width:min(560px,47vw)}
+.hero-copy .sec-p{max-width:25em;margin-top:20px;color:#3d382f;text-wrap:pretty}
+.hero h1{max-width:10.5em;font-size:clamp(2.1rem,1.1rem + 3vw,3.7rem)}
+.hero-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px}.hero-act .on-base{height:44px;padding:0 16px 0 14px;font-size:14px}
+/* the end of the headline swaps between two phrases; both share one cell, so nothing below moves */
+.sw{display:inline-grid;vertical-align:top;position:relative;white-space:nowrap}
+.sw>span{grid-area:1/1;visibility:hidden}.sw>.on{visibility:visible}.sw>.dec{color:transparent}
+.sw>i{position:absolute;inset:0;font-style:normal}
+.hero-next{position:absolute;z-index:1;right:0;top:12%;width:46%;height:80%;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (max-width:1100px){.hero{height:clamp(560px,calc(100svh - 170px),640px)}}
+/* a phone on its side: words and robot share the one short screen */
+@media (max-width:950px) and (max-height:520px) and (orientation:landscape){
+  .hero{height:clamp(340px,100svh,520px)}
+  .hero-haze{--e:46vw}.hero-copy{max-width:min(420px,48vw)}
+  .hero h1{font-size:clamp(1.6rem,3.7vw,2.1rem)}.hero-copy .sec-p{margin-top:12px;font-size:1rem;line-height:1.5}
+  .hero-act{gap:10px;margin-top:18px}.hero-act .btn{padding:0 15px}
+}
+@media (max-width:900px) and (orientation:portrait),(max-width:560px){
+  .hero{--pic:min(112vw,500px);height:auto}
+  .hero-bg{height:calc(var(--pic) + 61px)}
+  .hero-bg>.hero-cut{left:50%}
+  .hero-haze{background:linear-gradient(0deg,var(--bg) 0%,rgba(247,244,237,0) 11%)}
+  .hero-in{height:auto;padding-top:calc(var(--pic) + 8px)}
+  .hero-copy{max-width:none}
+  .hero-next{inset:0 0 auto;width:100%;height:var(--pic)}
+}

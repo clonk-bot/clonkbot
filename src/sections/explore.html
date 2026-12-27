@@ -1,0 +1,41 @@
+<section class="sec exp" id="explore" aria-labelledby="explore-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2 id="explore-h"><span class="h2-1">A whole island to drive on.</span> <span class="h2-2">Leave the road if you like</span></h2></div>
+      <p class="sec-p">Every robot you build can roam it. {{road-km}} km of wide roads and tracks tie nine places together, and other robots already live and work there.</p>
+    </div>
+    <div class="exp-film rise">
+      <img src="assets/render/film-island-m.webp" srcset="assets/render/film-island-m.webp 960w, assets/render/film-island.webp 1920w" sizes="(max-width:640px) 640px, 1160px" width="1920" height="1080" loading="lazy" alt="bolt, a cream and amber robot, driving along the island's ring road on a bright day"><video data-auto muted loop playsinline preload="none" width="1920" height="1080" data-src="assets/render/film-island.mp4" data-small="assets/render/film-island-m.mp4" aria-hidden="true" tabindex="-1"></video>
+      <a class="btn btn-primary exp-go" href="world/index.html"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Explore the island</a>
+    </div>
+    <div class="exp-tour rise">
+      <div class="exp-map" role="group" aria-label="Map of the island. Choose a place to see it.">
+        <img src="assets/render/island-map.webp" width="1120" height="1120" loading="lazy" alt="">
+        <button type="button" data-at="plaza" style="{{at:plaza}}" aria-pressed="true"><span>Workshop plaza</span></button>
+        <button type="button" data-at="meadow" style="{{at:meadow}}" aria-pressed="false"><span>Long meadow</span></button>
+        <button type="button" data-at="forest" style="{{at:forest}}" aria-pressed="false"><span>Rustle woods</span></button>
+        <button type="button" data-at="garden" style="{{at:garden}}" aria-pressed="false"><span>Clipped garden</span></button>
+        <button type="button" data-at="beach" style="{{at:beach}}" aria-pressed="false"><span>South beach</span></button>
+        <button type="button" data-at="harbour" style="{{at:harbour}}" aria-pressed="false"><span>Tin harbour</span></button>
+        <button type="button" data-at="desert" style="{{at:desert}}" aria-pressed="false"><span>Copper desert</span></button>
+        <button type="button" data-at="hill" style="{{at:hill}}" aria-pressed="false"><span>Lookout hill</span></button>
+        <button type="button" data-at="lake" style="{{at:lake}}" aria-pressed="false"><span>Mirror lake</span></button>
+        <i class="exp-me" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.500 20 20l-8-4.500L4 20z"/></svg></i>
+      </div>
+      <div class="exp-place">
+        <div class="exp-pic"><img class="is-on" src="assets/render/island-plaza-m.webp" srcset="assets/render/island-plaza-m.webp 960w, assets/render/island-plaza.webp 1920w" sizes="(max-width:900px) 94vw, 700px" width="1920" height="1080" loading="lazy" alt=""></div>
+        <div class="exp-say"><p class="exp-word" aria-live="polite"><b>Workshop plaza</b><span>Every drive starts here, right outside the workshop doors.</span></p><a class="btn btn-plain btn-sm" href="world/index.html?at=plaza">Drive here</a></div>
+        <button class="exp-hold" type="button" aria-label="Pause the tour" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M5.500 3.500v9M10.500 3.500v9"/><path class="p2" d="M5 3v10l8-5z"/></svg></button>
+      </div>
+    </div>
+    <div class="exp-crew rise">
+      <h3>You will have company</h3>
+      <p class="sec-p">Up to 21 locals dig, haul, sweep and water. Stop beside one to say hello. Some will show you the way, and a few want to race.</p>
+      <ul>
+        <li><img src="assets/render/local-harbour-m.webp" width="960" height="540" loading="lazy" alt="moss_hauler, a green robot on treads, carrying a crate along the quay"><b>moss_hauler</b><span>Moves crates in Tin harbour</span></li>
+        <li><img src="assets/render/local-desert-m.webp" width="960" height="540" loading="lazy" alt="night_drill, a black and amber robot, drilling at a dig"><b>night_drill</b><span>Digs in Copper desert</span></li>
+        <li><img src="assets/render/local-garden-m.webp" width="960" height="540" loading="lazy" alt="fern_pot, a mint robot on legs, watering a vegetable bed"><b>fern_pot</b><span>Waters the Clipped garden</span></li>
+      </ul>
+    </div>
+  </div>
+</section>

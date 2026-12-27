@@ -1,0 +1,46 @@
+/* faq: a chrome robot head that answers from the list of facts in the page */
+.faq-card{position:relative;margin-top:var(--head-gap);border:1px solid var(--line-2);border-radius:var(--r-stage);background:radial-gradient(circle,var(--fg-4) 1px,transparent 1.4px) 0 0/28px 28px,linear-gradient(131deg,var(--bg-2) 0 24%,var(--bg-1) 46%,var(--bg-3) 46.300%,var(--bg-1) 78%,var(--bg-2));box-shadow:inset 0 0 0 1px var(--bg-2),var(--shadow)}
+.faq-stage{position:relative;height:clamp(290px,24vw,350px)}
+.faq-head{position:absolute;left:50%;top:50%;width:212px;margin:-104px 0 0 -106px;perspective:700px;transition:transform .7s var(--ease)}
+.faq-tilt{position:relative;z-index:1;will-change:transform}.faq-tilt img{width:100%;height:auto}
+.faq-head>i{position:absolute;left:8%;right:8%;bottom:-20px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,44,14,.3),transparent)}
+.faq-card.is-chat .faq-head{transform:translateY(calc(clamp(290px,24vw,350px)/-2 + 52px)) scale(.34)}
+.faq-log{position:absolute;inset:94px 0 0;padding:14px max(20px,calc(50% - 340px)) 12px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;-webkit-mask:linear-gradient(transparent,#000 16px,#000 calc(100% - 10px),transparent);mask:linear-gradient(transparent,#000 16px,#000 calc(100% - 10px),transparent)}
+.faq-log[hidden]{display:none}
+.faq-log>:first-child{margin-top:auto}
+.faq-log>*{flex:none;animation:faq-in .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes faq-in{from{opacity:0;transform:translateY(12px)}}
+.faq-me{align-self:flex-end;max-width:85%;padding:9px 15px;border-radius:17px 17px 5px 17px;background:var(--fg);color:var(--bg-1);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.faq-it{position:relative;align-self:flex-start;max-width:min(92%,540px);padding:11px 16px;border:1px solid var(--line-2);border-radius:17px 17px 17px 5px;background:var(--bg-2);font-size:15px;line-height:1.55}
+.faq-it a{text-decoration:underline;text-underline-offset:.2em}.faq-it .mono{font-size:.9em}
+.faq-it .off{visibility:hidden}
+.faq-ask{padding:0 20px 20px}
+.faq-row{display:flex;align-items:center;gap:8px}
+.faq-chips{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 48px 4px 3px;margin-left:-3px;scroll-padding-inline:44px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - 52px),transparent);mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - 52px),transparent)}
+.faq-chips button,.faq-dots,.faq-form{border:1px solid var(--line-2);background:linear-gradient(180deg,var(--bg-2),var(--bg-1));box-shadow:inset 0 -6px 10px -8px rgba(60,44,14,.2),0 1px 2px rgba(60,44,14,.08);transition:border-color .15s}
+.faq-chips button{flex:none;height:44px;padding:0 17px;border-radius:99px;font-size:15px;white-space:nowrap;cursor:pointer}
+:is(.faq-chips button,.faq-dots):hover{border-color:var(--line-3)}
+.faq-more{position:relative;flex:none}
+.faq-dots{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer}.faq-dots svg{width:18px;height:18px}
+.faq-menu{position:absolute;z-index:3;right:0;bottom:52px;width:184px;padding:6px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);box-shadow:var(--shadow)}
+.faq-menu[hidden]{display:none}
+.faq-menu a{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:8px;font-size:15px}.faq-menu a:hover{background:var(--bg-3)}
+.faq-form{display:flex;align-items:center;height:52px;margin-top:8px;padding:0 4px 0 20px;border-radius:99px}
+.faq-form:focus-within{border-color:var(--amber-text);box-shadow:0 0 0 1px var(--amber-text)}
+.faq-form input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;font-size:16px;outline:0}
+.faq-form input::placeholder{color:var(--caption);opacity:1}
+.faq-form button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.faq-form button span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg-1);transition:transform .15s}
+.faq-form button:active span{transform:scale(.88)}.faq-form svg{width:16px;height:16px}
+.faq-list{padding:4px 24px 12px;border-radius:0 0 17px 17px;background:var(--bg-2)}
+.faq-list details{border-top:1px solid var(--line)}
+.faq-list summary{padding:14px 0;font-weight:560;cursor:pointer}.faq-list p{max-width:42em;padding-bottom:16px;color:var(--fg-2)}
+@media (scripting:enabled){.faq-list{display:none}}
+@media (scripting:none){.faq-ask{display:none}}
+@media (max-width:760px){
+  .faq-stage{height:min(96vw,390px)}
+  .faq-head{width:180px;margin:-88px 0 0 -90px}
+  .faq-card.is-chat .faq-head{transform:translateY(calc(min(96vw,390px)/-2 + 48px)) scale(.38)}
+  .faq-log{inset-block-start:86px;padding-inline:14px}
+  .faq-ask{padding:0 12px 12px}
+}

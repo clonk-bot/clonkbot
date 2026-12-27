@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clonkbot: robot studio for building onchain games</title>
+<meta name="description" content="Describe a robot, watch a crew of bots build it in 3D, drive it over a whole island, export it to any engine and mint it on Base.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="clonkbot"><meta property="og:title" content="clonkbot: robot studio for building onchain games"><meta property="og:description" content="Describe a robot, watch a crew of bots build it in 3D, drive it over a whole island, export it to any engine and mint it on Base."><meta property="og:image" content="https://clonkbot.one/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="clonkbot, a robot studio in the browser"><meta property="og:url" content="https://clonkbot.one/"><link rel="canonical" href="https://clonkbot.one/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f4ed">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/globals.css">
+<link rel="stylesheet" href="assets/home.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.200M3.800 7.200 8 3l4.200 4.200" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-frame" viewBox="0 0 16 16"><path d="M8 1.800 13.500 5v6L8 14.200 2.500 11V5zM2.500 5 8 8.200 13.500 5M8 8.200v6"/></symbol>
+<symbol id="i-paint" viewBox="0 0 16 16"><path d="M2.500 3h9v3.500h-9zM11.500 4.700H14v3.800H8v2M6.800 10.500h2.400V14H6.800z"/></symbol>
+<symbol id="i-motion" viewBox="0 0 16 16"><path d="M1.500 11c2.500 0 2.500-7 5-7s2.500 8 5 8c1.500 0 2-2 3-2"/></symbol>
+<symbol id="i-audio" viewBox="0 0 16 16"><path d="M2 6.500v3M5 4v8M8 2v12M11 5v6M14 6.800v2.400"/></symbol>
+<symbol id="i-cube" viewBox="0 0 16 16"><rect x="2.500" y="2.500" width="11" height="11" rx="2"/><path d="M6 6h4v4H6z"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M4.500 3v10l8-5z"/></symbol>
+<symbol id="i-link" viewBox="0 0 16 16"><path d="M6.500 9.500 9.500 6.500M7 4.500l1.500-1.500a3 3 0 0 1 4.300 4.300L11.300 8.800M9 11.500 7.500 13a3 3 0 0 1-4.300-4.300l1.500-1.500"/></symbol>
+<symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.200"/><path d="M8 1.800v2M8 12.200v2M1.800 8h2M12.200 8h2M3.600 3.600 5 5M11 11l1.400 1.400M12.400 3.600 11 5M5 11l-1.400 1.400"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M4 4V3a1 1 0 0 1 1-1h6M10.500 8.500h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500 14 14"/></symbol>
+</defs></svg>
+<header class="nav"><div class="wrap nav-in"><a class="logo" href="index.html" aria-label="clonkbot home"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M20.500 7 22 3.500" stroke="#17140f" stroke-width="1.800"/><circle cx="22.300" cy="3" r="2" fill="#17140f"/><rect x=".8" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="27.800" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="3" y="6.200" width="26" height="22" rx="5" fill="#f2b648"/><rect x="6.200" y="9.400" width="19.600" height="14.800" rx="3" fill="#17140f"/><path d="M9.500 15.200h1.700v-1.700h2.200v1.700h1.700v2h-1.700v0h-2.200v0H9.500zM16.900 15.200h1.700v-1.700h2.200v1.700h1.700v2h-5.600zM12 19.200h2v1.500h4v-1.500h2v1.700h-1.500v1.500h-5v-1.500H12z" fill="#fff3d6"/></svg><span class="wordmark">clonkbot</span></a><div class="nav-end"><nav class="nav-links" aria-label="Main"><a href="world/index.html">Island</a><a href="docs/index.html#changelog">Changelog</a><a href="docs/index.html">Docs</a></nav><a class="btn btn-primary btn-sm" href="app/index.html">Open workshop</a><button class="nav-burger" type="button" popovertarget="nav-menu" aria-label="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6.500h12M3 11.500h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><nav class="nav-menu" id="nav-menu" popover aria-label="Main"><a href="world/index.html">Island</a><a href="docs/index.html#changelog">Changelog</a><a href="docs/index.html">Docs</a></nav></div></div></header>
+<main id="top">
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <picture><source media="(max-width:900px)" srcset="assets/world/road-m.webp"><img class="hero-still" src="assets/world/road.webp" alt="" width="2560" height="1440" fetchpriority="high"></picture>
+    <img class="hero-cut" src="assets/render/hero-bolt.webp" alt="" width="1100" height="1167" loading="lazy"><noscript><style>.hero .hero-cut{display:block}</style></noscript>
+    <canvas class="hero-world"></canvas>
+    <canvas class="hero-glyphs"></canvas>
+    <div class="hero-haze"></div>
+  </div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1>Robot studio for building <span class="sw"><span class="on">onchain games</span><span>playable machines</span></span></h1>
+      <p class="sec-p">Describe a robot and a crew of agents handles the frame, paint, motion and voice. Then drive it over a whole island.</p>
+      <div class="hero-act"><a class="btn btn-primary" href="app/index.html">Open workshop</a><a class="btn btn-plain" href="world/index.html">Explore the island</a><a class="on-base" href="docs/index.html#base">Build on Base</a></div>
+    </div>
+    <button class="hero-next" type="button" aria-label="Show the next robot"></button>
+  </div>
+</section>
+
+<section id="studio" aria-label="Studio demo">
+<div class="wrap">
+<div class="studio-stage" id="studio-stage">
+  <p class="sr">An animated demo of the studio. A crew project already has a cream robot called bolt driving on a country road. The user asks for a red rescue bot, a blue courier and a flying medic. The four crew bots, Rivet, Dab, Servo and Chirp, split the work: frame, paint, motion and voice each appear as a card on the canvas, and arrows join them into a new playable build. A second request takes the courier to the beach with a mint hauler.</p>
+  <div class="studio-bg" aria-hidden="true"><img class="is-on" src="assets/world/road.webp" srcset="assets/world/road-m.webp 1280w, assets/world/road.webp 2560w" sizes="(max-width:900px) 900px, 1280px" alt="" width="2560" height="1440" decoding="async"></div>
+  <div class="studio-app">
+    <div class="studio-bar" aria-hidden="true"><span class="studio-dots"><i></i><i></i><i></i></span><span class="studio-title"><b>Road crew</b> &middot; clonkbot</span><span class="studio-label"><svg><use href="#i-play"/></svg>Studio demo</span></div>
+    <div class="studio-body">
+      <div class="studio-chat" aria-hidden="true">
+        <div class="studio-chat-head"><span>Road crew</span><span class="studio-crew"><i class="a-rivet"><svg class="ico"><use href="#i-frame"/></svg></i><i class="a-dab"><svg class="ico"><use href="#i-paint"/></svg></i><i class="a-servo"><svg class="ico"><use href="#i-motion"/></svg></i><i class="a-chirp"><svg class="ico"><use href="#i-audio"/></svg></i>crew of 4</span></div>
+        <div class="studio-log"><div class="studio-log-in"></div></div>
+        <div class="studio-composer"><p class="studio-input" data-hint="Ask for a change, or @ a card"></p><div class="studio-tools"><span class="studio-at">@ Add a card</span><span class="studio-send"><svg><use href="#i-send"/></svg></span></div></div>
+      </div>
+      <div class="studio-canvas">
+        <div class="studio-tabs"><span class="studio-tab" aria-hidden="true">Plan</span><span class="studio-tab is-on" aria-hidden="true">Canvas</span><span class="studio-tab" aria-hidden="true">Drive</span><span class="studio-zoom" aria-hidden="true">100%</span><a class="studio-btn" href="world/index.html#bolt-000100000" aria-label="Drive this robot on the island"><svg aria-hidden="true"><use href="#i-play"/></svg>Drive</a><a class="studio-btn is-main" href="app/index.html#bolt-000100000" aria-label="Open this robot in the workshop to stamp it on Base">Stamp</a></div>
+        <div class="studio-vp" aria-hidden="true"><img class="studio-still" src="assets/render/film-road.webp" alt="" width="1920" height="1080"><div class="studio-world"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="studio-note">A staged demo. The workshop builds one robot at a time. <a href="app/index.html">Open it</a></p>
+</div>
+</section>
+
+<section class="sec exp" id="explore" aria-labelledby="explore-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2 id="explore-h"><span class="h2-1">A whole island to drive on.</span> <span class="h2-2">Leave the road if you like</span></h2></div>
+      <p class="sec-p">Every robot you build can roam it. 4.3 km of wide roads and tracks tie nine places together, and other robots already live and work there.</p>
+    </div>
+    <div class="exp-film rise">
+      <img src="assets/render/film-island-m.webp" srcset="assets/render/film-island-m.webp 960w, assets/render/film-island.webp 1920w" sizes="(max-width:640px) 640px, 1160px" width="1920" height="1080" loading="lazy" alt="bolt, a cream and amber robot, driving along the island's ring road on a bright day"><video data-auto muted loop playsinline preload="none" width="1920" height="1080" data-src="assets/render/film-island.mp4" data-small="assets/render/film-island-m.mp4" aria-hidden="true" tabindex="-1"></video>
+      <a class="btn btn-primary exp-go" href="world/index.html"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Explore the island</a>
+    </div>
+    <div class="exp-tour rise">
+      <div class="exp-map" role="group" aria-label="Map of the island. Choose a place to see it.">
+        <img src="assets/render/island-map.webp" width="1120" height="1120" loading="lazy" alt="">
+        <button type="button" data-at="plaza" style="left:50.00%;top:50.00%" aria-pressed="true"><span>Workshop plaza</span></button>
+        <button type="button" data-at="meadow" style="left:27.68%;top:43.75%" aria-pressed="false"><span>Long meadow</span></button>
+        <button type="button" data-at="forest" style="left:23.21%;top:66.96%" aria-pressed="false"><span>Rustle woods</span></button>
+        <button type="button" data-at="garden" style="left:41.52%;top:64.73%" aria-pressed="false"><span>Clipped garden</span></button>
+        <button type="button" data-at="beach" style="left:53.57%;top:88.39%" aria-pressed="false"><span>South beach</span></button>
+        <button type="button" data-at="harbour" style="left:79.46%;top:79.46%" aria-pressed="false"><span>Tin harbour</span></button>
+        <button type="button" data-at="desert" style="left:78.57%;top:56.70%" aria-pressed="false"><span>Copper desert</span></button>
+        <button type="button" data-at="hill" style="left:69.20%;top:24.55%" aria-pressed="false"><span>Lookout hill</span></button>
+        <button type="button" data-at="lake" style="left:43.30%;top:25.89%" aria-pressed="false"><span>Mirror lake</span></button>
+        <i class="exp-me" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.500 20 20l-8-4.500L4 20z"/></svg></i>
+      </div>
+      <div class="exp-place">
+        <div class="exp-pic"><img class="is-on" src="assets/render/island-plaza-m.webp" srcset="assets/render/island-plaza-m.webp 960w, assets/render/island-plaza.webp 1920w" sizes="(max-width:900px) 94vw, 700px" width="1920" height="1080" loading="lazy" alt=""></div>
+        <div class="exp-say"><p class="exp-word" aria-live="polite"><b>Workshop plaza</b><span>Every drive starts here, right outside the workshop doors.</span></p><a class="btn btn-plain btn-sm" href="world/index.html?at=plaza">Drive here</a></div>
+        <button class="exp-hold" type="button" aria-label="Pause the tour" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M5.500 3.500v9M10.500 3.500v9"/><path class="p2" d="M5 3v10l8-5z"/></svg></button>
+      </div>
+    </div>
+    <div class="exp-crew rise">
+      <h3>You will have company</h3>
+      <p class="sec-p">Up to 21 locals dig, haul, sweep and water. Stop beside one to say hello. Some will show you the way, and a few want to race.</p>
+      <ul>
+        <li><img src="assets/render/local-harbour-m.webp" width="960" height="540" loading="lazy" alt="moss_hauler, a green robot on treads, carrying a crate along the quay"><b>moss_hauler</b><span>Moves crates in Tin harbour</span></li>
+        <li><img src="assets/render/local-desert-m.webp" width="960" height="540" loading="lazy" alt="night_drill, a black and amber robot, drilling at a dig"><b>night_drill</b><span>Digs in Copper desert</span></li>
+        <li><img src="assets/render/local-garden-m.webp" width="960" height="540" loading="lazy" alt="fern_pot, a mint robot on legs, watering a vegetable bed"><b>fern_pot</b><span>Waters the Clipped garden</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec feat" id="features" aria-labelledby="features-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2 id="features-h"><span class="h2-1">Build it, then</span> <span class="h2-2">give it something to do</span></h2></div>
+      <p class="sec-p">Five of these run in your browser alone. The other five use a contract on Base, and the site talks to Base only once you open one of them.</p>
+    </div>
+    <div class="feat-app rise">
+      <div class="feat-list">
+        <h3>In your browser</h3>
+        <ul>
+          <li data-f="trials"><button type="button" aria-pressed="true">Time trials<i aria-hidden="true"></i></button><p>Three courses with gates: a lap of the ring road, a dash through the dunes and a climb to the lookout. From your second run on, you race your own ghost. <a href="world/index.html">Try it on the island</a></p></li>
+          <li data-f="logbook"><button type="button" aria-pressed="false">Logbook<i aria-hidden="true"></i></button><p>Ten goals, 24 golden gears hidden over the island, and loose bolts along the roads. It also keeps a list of the robots you have met. <a href="world/index.html">Try it on the island</a></p></li>
+          <li data-f="photo"><button type="button" aria-pressed="false">Photo mode<i aria-hidden="true"></i></button><p>Stop anywhere, move the camera, pick a face and a pose, and save a PNG in Full HD or 4K, upright or wide. <a href="world/index.html">Try it on the island</a></p></li>
+          <li data-f="day"><button type="button" aria-pressed="false">Time of day<i aria-hidden="true"></i></button><p>Morning, noon or golden hour. The sun, the sky and the shadows change with one tap. <a href="world/index.html">Try it on the island</a></p></li>
+          <li data-f="fusion"><button type="button" aria-pressed="false">Fusion<i aria-hidden="true"></i></button><p>Pick two robots and get up to three new ones that take after both. About one in eight brings a surprise part. <a href="app/index.html">Try it in the workshop</a></p></li>
+        </ul>
+        <h3 class="feat-base">on Base</h3>
+        <ul>
+          <li data-f="mint"><button type="button" aria-pressed="false">Mint<i aria-hidden="true"></i></button><p>Each set of nine parts can be minted once, as an NFT. Its picture is drawn by the contract and lives in it. <a href="app/index.html">Try it in the workshop</a></p></li>
+          <li data-f="hangar"><button type="button" aria-pressed="false">Hangar<i aria-hidden="true"></i></button><p>Type an address or a Basename to see the robots it owns, and open any of them on your bench. <a href="app/index.html">Try it in the workshop</a></p></li>
+          <li data-f="board"><button type="button" aria-pressed="false">Leaderboard<i aria-hidden="true"></i></button><p>The 20 best times of the week on every course, new each Monday at 00:00 UTC. Times are reported by each player's browser. <a href="app/index.html">Try it in the workshop</a></p></li>
+          <li data-f="checkin"><button type="button" aria-pressed="false">Daily check-in<i aria-hidden="true"></i></button><p>One tap a day, counted in UTC. Miss a day and the streak starts again at one. <a href="app/index.html">Try it in the workshop</a></p></li>
+          <li data-f="beacons"><button type="button" aria-pressed="false">Beacons<i aria-hidden="true"></i></button><p>Leave a signpost where you stand. The words come from a fixed list, and drivers who switch beacons on see it. <a href="world/index.html">Try it on the island</a></p></li>
+        </ul>
+      </div>
+      <div class="feat-stage">
+        <div class="feat-shots" aria-hidden="true">
+          <div class="feat-wide"><img class="is-on" src="assets/shots/trials-w.webp" width="1280" height="800" loading="lazy" alt=""></div>
+          <div class="feat-phone"><div><img class="is-on" src="assets/shots/trials-p.webp" width="618" height="1140" loading="lazy" alt=""></div></div>
+        </div>
+        <div class="feat-say" hidden><p aria-live="polite"><b></b><span></span></p><a class="btn btn-plain btn-sm" href="world/index.html"></a></div>
+        <button class="feat-hold" type="button" aria-label="Pause the slides" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M5.500 3.500v9M10.500 3.500v9"/><path class="p2" d="M5 3v10l8-5z"/></svg></button>
+      </div>
+    </div>
+    <p class="feat-note">Every picture is a screenshot of this site. The ones for Base were taken with a local test copy of the contract, which is on Base only once somebody has sent the transaction that puts it there. <a href="docs/index.html#contract">About the contract</a></p>
+  </div>
+</section>
+
+<section class="sec" id="wallets">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2><span class="h2-1">Already have a wallet?</span> <span class="h2-2">Bring it.</span></h2>
+      </div>
+      <p class="sec-p">Use the one in your browser to mint a robot, check in or post a time on Base. clonkbot finds every wallet that announces itself by <span class="wallets-eip">EIP-6963</span>, so these three are only the start.</p>
+    </div>
+    <ul class="wallets-tiles rise">
+      <li class="panel"><span class="wallets-mark wallets-cb"><i></i></span><span><b>Base / Coinbase Wallet</b><small>Browser wallet</small></span></li>
+      <li class="panel"><span class="wallets-mark wallets-a"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9.500h16.500a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-15a3 3 0 0 1-3-3V8a2.500 2.500 0 0 1 2.500-2.500h13"/><path d="M26.500 15.500h-6a2.750 2.750 0 0 0 0 5.500h6"/><path d="M20.700 18.250h.01"/></svg></span><span><b>MetaMask</b><small>Browser wallet</small></span></li>
+      <li class="panel"><span class="wallets-mark wallets-b"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4.500" y="11" width="23" height="15.500" rx="3"/><path d="M8 11V8.500h16V11M11 8.500V6h10v2.500"/><path d="M4.500 17h7.200a4.400 4.400 0 0 0 8.600 0h7.200"/></svg></span><span><b>Rabby</b><small>Browser wallet</small></span></li>
+    </ul>
+    <p class="wallets-or">No wallet? You can still</p>
+    <ul class="wallets-pills">
+      <li class="pill"><svg class="ico k-mesh" aria-hidden="true"><use href="#i-frame"/></svg>Build a robot</li>
+      <li class="pill"><svg class="ico k-image" aria-hidden="true"><use href="#i-paint"/></svg>Paint it</li>
+      <li class="pill"><svg class="ico k-code" aria-hidden="true"><use href="#i-play"/></svg>Drive it over the island</li>
+      <li class="pill"><svg class="ico k-anim" aria-hidden="true"><use href="#i-cube"/></svg>Export the GLB</li>
+      <li class="pill"><svg class="ico k-build" aria-hidden="true"><use href="#i-gear"/></svg>Fuse two robots</li>
+      <li class="pill"><svg class="ico k-audio" aria-hidden="true"><use href="#i-audio"/></svg>Save its voice</li>
+      <li class="pill"><svg class="ico k-video" aria-hidden="true"><use href="#i-link"/></svg>Share the link</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <svg width="0" height="0" class="stack-sprite" aria-hidden="true" focusable="false"><defs>
+    <symbol id="stk-tube" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M4.500 6.500h7v4h-7zM8 4V2"/></symbol>
+    <symbol id="stk-dome" viewBox="0 0 16 16"><path d="M2.500 12a5.500 7 0 0 1 11 0zM5 9h6"/></symbol>
+    <symbol id="stk-visor" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.800"/><path d="M2.500 6.500h11v3h-11z"/></symbol>
+    <symbol id="stk-bucket" viewBox="0 0 16 16"><path d="M4.500 3h7l1.500 10H3zM5.800 6.500h4.400v3H5.800z"/></symbol>
+    <symbol id="stk-cyclops" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.800"/><circle cx="8" cy="8" r="2.300"/></symbol>
+    <symbol id="stk-barrel" viewBox="0 0 16 16"><path d="M5 2.500h6c2.600 3.500 2.600 7.500 0 11H5c-2.600-3.500-2.600-7.500 0-11zM3.200 8h9.600"/></symbol>
+    <symbol id="stk-crate" viewBox="0 0 16 16"><rect x="2.500" y="2.500" width="11" height="11" rx="1.500"/><path d="M5 2.500v11M11 2.500v11"/></symbol>
+    <symbol id="stk-capsule" viewBox="0 0 16 16"><rect x="4" y="1.800" width="8" height="12.400" rx="4"/><path d="M4 9h8"/></symbol>
+    <symbol id="stk-treads" viewBox="0 0 16 16"><rect x="1.500" y="5" width="13" height="6" rx="3"/><path d="M5 8h.01M8 8h.01M11 8h.01"/></symbol>
+    <symbol id="stk-legs" viewBox="0 0 16 16"><path d="M5 2v6l-1 5.500h3M11 2v6l-1 5.500h3"/></symbol>
+    <symbol id="stk-wheels" viewBox="0 0 16 16"><circle cx="4.500" cy="10" r="2.800"/><circle cx="11.500" cy="10" r="2.800"/><path d="M4.500 7 6 4h4l1.500 3"/></symbol>
+    <symbol id="stk-hover" viewBox="0 0 16 16"><ellipse cx="8" cy="6" rx="6" ry="2.500"/><path d="M5 11v2M8 11.500V14M11 11v2"/></symbol>
+    <symbol id="stk-claw" viewBox="0 0 16 16"><path d="M8 14V9.500M8 9.500C3 9 3 4 5.500 2L6 5.500M8 9.500c5-.5 5-5.500 2.500-7.500L10 5.500"/></symbol>
+    <symbol id="stk-hand" viewBox="0 0 16 16"><path d="M4 8V5M6.700 7V2.800M9.300 7V2.800M12 8V4.500M4 8c0 3.500 1.500 5.500 4 5.500s4-2 4-5.500"/></symbol>
+    <symbol id="stk-hammer" viewBox="0 0 16 16"><rect x="3" y="2.500" width="10" height="4.500" rx="1.200"/><path d="M8 7v7"/></symbol>
+    <symbol id="stk-drill" viewBox="0 0 16 16"><path d="M4 3h8L8 14.500zM5 6h6M6.200 9h3.600"/></symbol>
+    <symbol id="stk-wings" viewBox="0 0 16 16"><path d="M7 5 1.500 3c0 4 2 7 5.500 7zM9 5l5.500-2c0 4-2 7-5.500 7z"/></symbol>
+    <symbol id="stk-jetpack" viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="8" rx="2"/><rect x="9" y="2" width="4" height="8" rx="2"/><path d="M5 12v2M11 12v2"/></symbol>
+    <symbol id="stk-lightbar" viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="4" rx="1.500"/><path d="M8 7v4M5 4.500V3M11 4.500V3M3 13.500h10"/></symbol>
+    <symbol id="stk-horns" viewBox="0 0 16 16"><path d="M6.500 12C2.500 11.500 1.500 7 3 2.500c.5 3 2 4.500 4 5M9.500 12c4-.5 5-5 3.500-9.500-.5 3-2 4.500-4 5"/></symbol>
+    <symbol id="stk-dish" viewBox="0 0 16 16"><path d="M3 3c-1.500 5 4 10.500 9 9zM7.500 7.500 11 4M8 12.500V14"/></symbol>
+    <symbol id="stk-crown" viewBox="0 0 16 16"><path d="M2.500 12.500 2 4.500l3.500 3L8 3l2.500 4.500 3.500-3-.5 8z"/></symbol>
+  </defs></svg>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2><span class="h2-1"><em class="stack-zero"><span>0%</span><canvas aria-hidden="true"></canvas></em> markup</span> <span class="h2-2">on everything you do on Base</span></h2>
+      </div>
+      <p class="sec-p">Mint, check in, post a time, leave a beacon or stamp a build. You pay Base for the network gas and clonkbot adds nothing. The contract takes no fee and has no owner, and every export is free.</p>
+    </div>
+    <div class="stack-flow rise">
+      <ul class="stack-reel stack-in" tabindex="0" aria-label="Input: the parts bins">
+        <li class="stack-card k-build" data-part="0">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-cube"/></svg>Heads</h3>
+            <ul><li><svg class="ico" aria-hidden="true"><use href="#stk-tube"/></svg>Tube</li><li><svg class="ico" aria-hidden="true"><use href="#stk-dome"/></svg>Dome</li><li><svg class="ico" aria-hidden="true"><use href="#stk-visor"/></svg>Visor</li><li><svg class="ico" aria-hidden="true"><use href="#stk-bucket"/></svg>Bucket</li><li><svg class="ico" aria-hidden="true"><use href="#stk-cyclops"/></svg>Cyclops</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:238;--y:102;--s:0.8"><img src="assets/render/bolt.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+        <li class="stack-card k-mesh" data-part="1">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-frame"/></svg>Bodies</h3>
+            <ul><li><svg class="ico" aria-hidden="true"><use href="#stk-barrel"/></svg>Barrel</li><li><svg class="ico" aria-hidden="true"><use href="#stk-crate"/></svg>Crate</li><li><svg class="ico" aria-hidden="true"><use href="#stk-capsule"/></svg>Capsule</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:240;--y:200;--s:0.94"><img src="assets/render/moss_hauler.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+        <li class="stack-card k-anim" data-part="3">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>Drives</h3>
+            <ul><li><svg class="ico" aria-hidden="true"><use href="#stk-treads"/></svg>Treads</li><li><svg class="ico" aria-hidden="true"><use href="#stk-legs"/></svg>Legs</li><li><svg class="ico" aria-hidden="true"><use href="#stk-wheels"/></svg>Wheels</li><li><svg class="ico" aria-hidden="true"><use href="#stk-hover"/></svg>Hover</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:243;--y:264;--s:0.9"><img src="assets/render/scout_bot.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+        <li class="stack-card k-code" data-part="1">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-motion"/></svg>Arms</h3>
+            <ul><li><svg class="ico" aria-hidden="true"><use href="#stk-claw"/></svg>Claw</li><li><svg class="ico" aria-hidden="true"><use href="#stk-hand"/></svg>Hand</li><li><svg class="ico" aria-hidden="true"><use href="#stk-hammer"/></svg>Hammer</li><li><svg class="ico" aria-hidden="true"><use href="#stk-drill"/></svg>Drill</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:326;--y:160;--s:0.96"><img src="assets/render/night_drill.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+        <li class="stack-card k-video" data-part="5">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>Add-ons</h3>
+            <ul><li><svg class="ico" aria-hidden="true"><use href="#stk-wings"/></svg>Wings</li><li><svg class="ico" aria-hidden="true"><use href="#stk-jetpack"/></svg>Jetpack</li><li><svg class="ico" aria-hidden="true"><use href="#stk-lightbar"/></svg>Light bar</li><li><svg class="ico" aria-hidden="true"><use href="#stk-horns"/></svg>Horns</li><li><svg class="ico" aria-hidden="true"><use href="#stk-dish"/></svg>Dish</li><li><svg class="ico" aria-hidden="true"><use href="#stk-crown"/></svg>Crown</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:234;--y:82;--s:0.76"><img src="assets/render/ember_fox.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+        <li class="stack-card k-image" data-part="2">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-paint"/></svg>Paint</h3>
+            <ul><li><i style="background:#e9dfcb"></i>Cream</li><li><i style="background:#f0a62c"></i>Amber</li><li><i style="background:#cf3a2b"></i>Red</li><li><i style="background:#58b79c"></i>Mint</li><li><i style="background:#3f78d8"></i>Blue</li><li><i style="background:#8a63d8"></i>Violet</li><li><i style="background:#e283ad"></i>Pink</li><li><i style="background:#2b2a29"></i>Black</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:240;--y:170;--s:0.62"><img src="assets/render/rose_guard.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+        <li class="stack-card k-audio" data-part="4">
+          <div>
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg>Voice</h3>
+            <ul><li><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg>Chirp</li><li><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>Made in your browser</li><li><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Saves as WAV</li></ul>
+          </div>
+          <span class="stack-pic" style="--x:240;--y:92;--s:1.0"><img src="assets/render/sky_medic.webp" alt="" width="480" height="360" loading="lazy"></span>
+        </li>
+      </ul>
+      <div class="stack-wire" aria-hidden="true"><i></i></div>
+      <div class="stack-core">
+        <div class="stack-top"><span class="logo"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M20.500 7 22 3.500" stroke="#17140f" stroke-width="1.800"/><circle cx="22.300" cy="3" r="2" fill="#17140f"/><rect x=".8" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="27.800" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="3" y="6.200" width="26" height="22" rx="5" fill="#f2b648"/><rect x="6.200" y="9.400" width="19.600" height="14.800" rx="3" fill="#17140f"/><path d="M9.500 15.200h1.700v-1.700h2.200v1.700h1.700v2h-1.700v0h-2.200v0H9.500zM16.900 15.200h1.700v-1.700h2.200v1.700h1.700v2h-5.600zM12 19.200h2v1.500h4v-1.500h2v1.700h-1.500v1.500h-5v-1.500H12z" fill="#fff3d6"/></svg><span class="wordmark">clonkbot</span></span><button class="stack-hold" type="button" aria-label="Pause the diagram" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M5.500 3.500v9M10.500 3.500v9"/><path class="p2" d="M5 3v10l8-5z"/></svg></button></div>
+        <h3>Harness</h3>
+        <ul>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Plain-words parser</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-frame"/></svg>Frame builder</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-paint"/></svg>Paint shop</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-motion"/></svg>Motion rig</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg>Voice synth</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>Link memory</li>
+        </ul>
+      </div>
+      <div class="stack-wire" aria-hidden="true"><i></i></div>
+      <ul class="stack-reel stack-out" tabindex="0" aria-label="Output: engines and tools that open the GLB">
+        <li class="stack-tile"><span><img src="assets/marks/unity.svg" alt="" width="28" height="28" loading="lazy"></span><b>Unity</b></li>
+        <li class="stack-tile"><span><img src="assets/marks/godotengine.svg" alt="" width="28" height="28" loading="lazy"></span><b>Godot</b></li>
+        <li class="stack-tile"><span><img src="assets/marks/threedotjs.svg" alt="" width="28" height="28" loading="lazy"></span><b>Three.js</b></li>
+        <li class="stack-tile"><span><img src="assets/marks/unrealengine.svg" alt="" width="28" height="28" loading="lazy"></span><b>Unreal Engine</b></li>
+        <li class="stack-tile"><span><img src="assets/marks/robloxstudio.svg" alt="" width="28" height="28" loading="lazy"></span><b>Roblox Studio</b></li>
+        <li class="stack-tile"><span><img src="assets/marks/blender.svg" alt="" width="28" height="28" loading="lazy"></span><b>Blender</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="publish">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2><span class="h2-1">Your robot is yours.</span> <span class="h2-2">Take it anywhere.</span></h2></div>
+      <p class="sec-p">Your file, your link, your wallet. Export a GLB for any engine, share the build as a link, or mint it on Base so that it belongs to your address.</p>
+    </div>
+    <div class="publish-box rise" role="img" aria-label="An open tin and glass toolbox with a small sunlit world rising out of it: robots wave from a green hill inside a ring road, while a bolt, a musical note, code brackets and a cube float around it.">
+      <picture><source media="(max-width:640px)" srcset="assets/render/toolbox-m.webp" width="1170" height="1200"><img class="publish-still" src="assets/render/toolbox.webp" width="2320" height="1280" loading="lazy" alt=""></picture>
+      <canvas class="publish-live" aria-hidden="true"></canvas>
+    </div>
+    <div class="publish-dock rise" role="group" aria-label="Where games that use your exported robot can ship" aria-describedby="publish-note" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
+      <i class="publish-tile" aria-hidden="true"></i>
+      <ul class="publish-marks">
+        <li><img src="assets/marks/unity.svg" width="30" height="30" alt="" draggable="false"><span>Unity</span></li>
+        <li><img src="assets/marks/godotengine.svg" width="30" height="30" alt="" draggable="false"><span>Godot</span></li>
+        <li><img src="assets/marks/unrealengine.svg" width="30" height="30" alt="" draggable="false"><span>Unreal Engine</span></li>
+        <li><img src="assets/marks/html5.svg" width="30" height="30" alt="" draggable="false"><span>Web</span></li>
+        <li><img src="assets/marks/itchdotio.svg" width="30" height="30" alt="" draggable="false"><span>itch.io</span></li>
+        <li aria-current="true"><img src="assets/marks/steam.svg" width="30" height="30" alt="" draggable="false"><span>Steam</span></li>
+        <li><img src="assets/marks/roblox.svg" width="30" height="30" alt="" draggable="false"><span>Roblox</span></li>
+        <li><img src="assets/marks/appstore.svg" width="30" height="30" alt="" draggable="false"><span>App Store</span></li>
+        <li><img src="assets/marks/googleplay.svg" width="30" height="30" alt="" draggable="false"><span>Google Play</span></li>
+        <li><img src="assets/marks/epicgames.svg" width="30" height="30" alt="" draggable="false"><span>Epic Games Store</span></li>
+        <li><img src="assets/marks/playstation.svg" width="30" height="30" alt="" draggable="false"><span>PlayStation</span></li>
+        <li><img src="assets/marks/gogdotcom.svg" width="30" height="30" alt="" draggable="false"><span>GOG</span></li>
+        <li><img src="assets/marks/github.svg" width="30" height="30" alt="" draggable="false"><span>GitHub</span></li>
+      </ul>
+    </div>
+    <p class="publish-note" id="publish-note">Drop the exported model into your game, then ship the game wherever your engine can.</p>
+  </div>
+</section>
+
+<section class="sec lib" id="library" aria-labelledby="library-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2 id="library-h"><span class="h2-1">12 starter robots,</span><span class="h2-2">3.7 million ways to rebuild them</span></h2></div>
+      <p class="sec-p">Take a starter as it is, or drop one on the canvas and say what should change. Every part, paint and glow can be swapped.</p>
+    </div>
+    <div class="lib-app rise">
+      <div class="lib-chips" role="group" aria-label="Filter by kind">
+        <button class="lib-chip" type="button" aria-pressed="true" data-kind="">All</button>
+        <button class="lib-chip" type="button" aria-pressed="false" data-kind="Scouts">Scouts</button>
+        <button class="lib-chip" type="button" aria-pressed="false" data-kind="Fighters">Fighters</button>
+        <button class="lib-chip" type="button" aria-pressed="false" data-kind="Haulers">Haulers</button>
+        <button class="lib-chip" type="button" aria-pressed="false" data-kind="Flyers">Flyers</button>
+        <button class="lib-chip" type="button" aria-pressed="false" data-kind="Diggers">Diggers</button>
+      </div>
+      <div class="lib-search">
+        <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+        <span class="lib-field"><input type="search" id="lib-q" placeholder="Search 12 starters" aria-label="Search starter robots by name, kind, colour or part" autocomplete="off" spellcheck="false"><span class="lib-ghost" aria-hidden="true"></span></span>
+      </div>
+      <ul class="lib-shelf">
+        <li class="lib-tile" data-kind="Scouts" data-q="amber gold yellow black dome round barrel wheels hand wide"><a href="app/index.html#scout_bot-102104173" aria-label="scout_bot, Scouts, 119,104 triangles"><span class="lib-pic"><img src="assets/render/scout_bot.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">scout_bot.glb</span><span class="lib-meta">Scouts · 119,104 tris</span></a></li>
+        <li class="lib-tile" data-kind="Scouts" data-q="cream white amber tv tube barrel treads tank hand happy"><a href="app/index.html#bolt-000100000" aria-label="bolt, Scouts, 135,366 triangles"><span class="lib-pic"><img src="assets/render/bolt.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">bolt.glb</span><span class="lib-meta">Scouts · 135,366 tris</span></a></li>
+        <li class="lib-tile" data-kind="Haulers" data-q="mint green cream bucket crate cargo treads tank claw dish radar calm"><a href="app/index.html#moss_hauler-310051361" aria-label="moss_hauler, Haulers, 137,674 triangles"><span class="lib-pic"><img src="assets/render/moss_hauler.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">moss_hauler.glb</span><span class="lib-meta">Haulers · 137,674 tris</span></a></li>
+        <li class="lib-tile" data-kind="Fighters" data-q="red black visor capsule legs walker claw horns angry"><a href="app/index.html#ember_fox-221042270" aria-label="ember_fox, Fighters, 110,684 triangles"><span class="lib-pic"><img src="assets/render/ember_fox.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">ember_fox.glb</span><span class="lib-meta">Fighters · 110,684 tris</span></a></li>
+        <li class="lib-tile" data-kind="Flyers" data-q="cream white red tube capsule hover wings happy fly"><a href="app/index.html#sky_medic-023110032" aria-label="sky_medic, Flyers, 95,662 triangles"><span class="lib-pic"><img src="assets/render/sky_medic.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">sky_medic.glb</span><span class="lib-meta">Flyers · 95,662 tris</span></a></li>
+        <li class="lib-tile" data-kind="Diggers" data-q="black amber cyclops one eye crate treads tank drill calm"><a href="app/index.html#night_drill-410301704" aria-label="night_drill, Diggers, 140,824 triangles"><span class="lib-pic"><img src="assets/render/night_drill.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">night_drill.glb</span><span class="lib-meta">Diggers · 140,824 tris</span></a></li>
+        <li class="lib-tile" data-kind="Fighters" data-q="pink violet visor barrel legs walker hammer crown calm"><a href="app/index.html#rose_guard-201261611" aria-label="rose_guard, Fighters, 118,286 triangles"><span class="lib-pic"><img src="assets/render/rose_guard.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">rose_guard.glb</span><span class="lib-meta">Fighters · 118,286 tris</span></a></li>
+        <li class="lib-tile" data-kind="Haulers" data-q="blue cream bucket capsule wheels hand jetpack wink"><a href="app/index.html#blue_courier-322123460" aria-label="blue_courier, Haulers, 125,472 triangles"><span class="lib-pic"><img src="assets/render/blue_courier.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">blue_courier.glb</span><span class="lib-meta">Haulers · 125,472 tris</span></a></li>
+        <li class="lib-tile" data-kind="Scouts" data-q="violet purple mint tube crate legs walker hand dish radar wink"><a href="app/index.html#violet_dj-011153526" aria-label="violet_dj, Scouts, 112,512 triangles"><span class="lib-pic"><img src="assets/render/violet_dj.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">violet_dj.glb</span><span class="lib-meta">Scouts · 112,512 tris</span></a></li>
+        <li class="lib-tile" data-kind="Haulers" data-q="cream white blue dome crate wheels claw light bar lightbar wide"><a href="app/index.html#siren_unit-112034044" aria-label="siren_unit, Haulers, 121,396 triangles"><span class="lib-pic"><img src="assets/render/siren_unit.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">siren_unit.glb</span><span class="lib-meta">Haulers · 121,396 tris</span></a></li>
+        <li class="lib-tile" data-kind="Flyers" data-q="amber gold yellow red cyclops one eye barrel hover hammer crown angry fly"><a href="app/index.html#gold_king-403262135" aria-label="gold_king, Flyers, 107,722 triangles"><span class="lib-pic"><img src="assets/render/gold_king.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">gold_king.glb</span><span class="lib-meta">Flyers · 107,722 tris</span></a></li>
+        <li class="lib-tile" data-kind="Diggers" data-q="red cream bucket barrel legs walker drill light bar lightbar angry"><a href="app/index.html#pit_miner-301332262" aria-label="pit_miner, Diggers, 118,232 triangles"><span class="lib-pic"><img src="assets/render/pit_miner.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></span><span class="lib-name mono">pit_miner.glb</span><span class="lib-meta">Diggers · 118,232 tris</span></a></li>
+      </ul>
+      <p class="lib-none" hidden>No starter matches that. <a href="app/index.html">Describe it in the workshop</a> instead.</p>
+      <div class="lib-foot"><span class="mono" data-count>Showing 12 of 12</span><button class="lib-toggle" type="button" hidden>Pause demo</button></div>
+      <div class="lib-canvas">
+        <ol class="lib-seg" aria-label="How it works"><li class="lib-thumb" role="presentation"></li><li>1. Pick</li><li>2. Drop</li><li class="on">3. Add your twist</li></ol>
+        <div class="lib-stage" data-n="3">
+          <svg class="lib-wires" aria-hidden="true"><path/><path/></svg>
+          <div class="lib-card lib-c0"><div class="lib-shot"><img src="assets/render/scout_bot.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></div><p class="lib-cn mono">scout_bot.glb</p><p class="lib-cm"><span>Library</span><span>Free</span></p></div>
+          <div class="lib-card lib-c1"><div class="lib-shot"><img src="assets/render/rescue_bot.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></div><p class="lib-cn mono">rescue_bot.glb</p><p class="lib-cm"><span>Paint, add-on</span><span>by crew</span></p></div>
+          <div class="lib-card lib-c2"><div class="lib-shot"><img src="assets/render/sky_rescue.webp" width="960" height="720" alt="" loading="lazy" decoding="async"></div><p class="lib-cn mono">sky_rescue.glb</p><p class="lib-cm"><span>Drive, add-on</span><span>by crew</span></p></div>
+          <a class="btn btn-primary btn-sm lib-open" href="app/index.html" hidden>Open in the workshop</a>
+        </div>
+        <div class="lib-chat">
+          <div class="lib-log"><p class="lib-say">Give it wings and let it hover.</p><p class="lib-did"><i></i><span>sky_rescue.glb</span><span>101,534 tris</span></p></div>
+          <form class="lib-form" action="app/index.html"><span class="lib-at mono">@sky_rescue.glb</span><span class="lib-field"><input type="text" id="lib-say" placeholder="Add your twist" aria-label="Say what to change on this robot" autocomplete="off" maxlength="160"><span class="lib-ghost" aria-hidden="true"></span></span><button class="lib-send" type="submit" aria-label="Send"><span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-send"/></svg></span></button></form>
+        </div>
+        <p class="sr" role="status" data-live></p>
+      </div>
+      <div class="lib-over" aria-hidden="true"><div class="lib-fly"></div><div class="lib-bot"><svg viewBox="0 0 16 16"><path d="M2 1.500 13.500 7 8.300 8.600 6 13.800z"/></svg><span></span></div><div class="lib-you"><svg viewBox="0 0 16 16"><path d="M2 1.500 13.500 7 8.300 8.600 6 13.800z"/></svg><span>You</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="devices">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2><span class="h2-1">Your workshop fits in your pocket.</span> <span class="h2-2">Open it on any screen</span></h2></div>
+      <p class="sec-p">The whole build lives in its link. Start a robot on a laptop, send yourself the link, and carry on from a tablet or a phone browser. No account, nothing to install.</p>
+    </div>
+    <p class="sr">A laptop, a tablet and a phone each show the workshop with the same winged robot, sky_medic, hovering in the same garden at the same moment.</p>
+    <div class="devices-stage" aria-hidden="true">
+      <div class="devices-floor"></div>
+      <div class="devices-laptop devices-in"><div class="devices-lid"><div class="devices-screen">
+        <div class="devices-bar"><span class="devices-logo"><svg viewBox="0 0 32 32"><path d="M20 7.500 21.600 3" stroke="#17140f" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="2.800" r="2.300" fill="#f2b648"/><rect x="1" y="13" width="30" height="8" rx="1.600" fill="#17140f"/><rect x="3.500" y="7" width="25" height="20" rx="6" fill="#17140f"/><path d="M9 17.200c.5-2.600 3.600-2.600 4.100 0M18.900 17.200c.5-2.600 3.600-2.600 4.100 0M13 21.300c1.600 1.500 4.400 1.500 6 0" stroke="#f2b648" stroke-width="2.100" fill="none" stroke-linecap="round"/></svg>clonkbot</span><span class="devices-hash">#sky_medic-023110032</span><span class="devices-chip">Export</span><span class="devices-chip is-dark">Base</span></div>
+        <div class="devices-body"><div class="devices-chat"><p>A slim cream robot that hovers on red wings and waves hello</p><ul><li class="a-rivet"><i></i><b>Rivet</b><span>Slim frame, hover drive, wings</span></li><li class="a-dab"><i></i><b>Dab</b><span>Cream paint, red trim</span></li><li class="a-servo"><i></i><b>Servo</b><span>Wave, wing beat, hover</span></li><li class="a-chirp"><i></i><b>Chirp</b><span>A small happy chirp</span></li></ul><div class="devices-field"><span>Describe a change</span><i><svg class="ico"><use href="#i-send"/></svg></i></div></div><div class="devices-view" data-focus="0.62" data-small="0.5"><img src="assets/render/film-garden.webp" width="1920" height="1080" loading="lazy" alt=""><canvas></canvas><span class="devices-place"><i></i>Garden</span></div></div>
+        <div class="devices-foot"><span>sky_medic.glb</span><span>95,662 tris</span></div><div class="devices-open"><svg class="ico"><use href="#i-link"/></svg><b>#sky_medic-023110032</b></div>
+      </div></div><div class="devices-base"><i></i></div></div>
+      <div class="devices-tablet devices-in"><div class="devices-screen">
+        <div class="devices-bar"><span class="devices-logo"><svg viewBox="0 0 32 32"><path d="M20 7.500 21.600 3" stroke="#17140f" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="2.800" r="2.300" fill="#f2b648"/><rect x="1" y="13" width="30" height="8" rx="1.600" fill="#17140f"/><rect x="3.500" y="7" width="25" height="20" rx="6" fill="#17140f"/><path d="M9 17.200c.5-2.600 3.600-2.600 4.100 0M18.900 17.200c.5-2.600 3.600-2.600 4.100 0M13 21.300c1.600 1.500 4.400 1.500 6 0" stroke="#f2b648" stroke-width="2.100" fill="none" stroke-linecap="round"/></svg></span><b>sky_medic</b><span class="devices-chip">Export</span><span class="devices-chip is-dark">Base</span></div>
+        <div class="devices-body"><div class="devices-view" data-focus="0.505"><img src="assets/render/film-garden.webp" width="1920" height="1080" loading="lazy" alt=""><canvas></canvas><span class="devices-place"><i></i>Garden</span></div></div><div class="devices-field"><span>Describe a change</span><i><svg class="ico"><use href="#i-send"/></svg></i></div><div class="devices-open"><svg class="ico"><use href="#i-link"/></svg><b>#sky_medic-023110032</b></div>
+      </div></div>
+      <div class="devices-phone devices-in"><div class="devices-screen">
+        <div class="devices-status"><i></i></div><div class="devices-bar"><b>sky_medic</b><span class="devices-chip">More</span></div>
+        <div class="devices-body"><div class="devices-view" data-focus="0.51"><img src="assets/render/film-garden.webp" width="1920" height="1080" loading="lazy" alt=""><canvas></canvas><span class="devices-place"><i></i>Garden</span></div></div><div class="devices-swatches"><i></i><i></i><i></i><i></i><i></i></div><div class="devices-field"><span>Describe it</span><i><svg class="ico"><use href="#i-send"/></svg></i></div><div class="devices-home"></div><div class="devices-open"><svg class="ico"><use href="#i-link"/></svg><b>#sky_medic-023110032</b></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="open">
+  <div class="wrap">
+    <div class="devices-cta rise"><h2>Go build that robot.</h2><a class="btn btn-primary" href="app/index.html">Open workshop</a></div>
+    <div class="devices-film rise" data-focus="0.5" data-small="0.32" role="img" aria-label="Two robots, one blue on wheels and one mint green on treads, cross a sandy beach under a clear sky."><img src="assets/render/film-beach.webp" width="1920" height="1080" loading="lazy" alt=""><canvas></canvas></div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="faq-h">Got questions?</h2></div></div>
+    <div class="faq-card rise">
+      <div class="faq-stage">
+        <div class="faq-head" aria-hidden="true"><div class="faq-tilt"><img src="assets/render/head-glass.webp" width="720" height="667" alt="" loading="lazy" decoding="async"></div><i></i></div>
+        <div class="faq-log" role="log" aria-label="Questions and answers" tabindex="0" hidden></div>
+      </div>
+      <div class="faq-ask">
+        <div class="faq-row">
+          <div class="faq-chips" role="group" aria-label="Common questions"></div>
+          <div class="faq-more"><button class="faq-dots" type="button" aria-label="More" aria-expanded="false" aria-controls="faq-menu"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="4" cy="9" r="1.500"/><circle cx="9" cy="9" r="1.500"/><circle cx="14" cy="9" r="1.500"/></svg></button><div class="faq-menu" id="faq-menu" hidden><a href="docs/index.html">Docs</a><a href="app/index.html">Open workshop</a></div></div>
+        </div>
+        <form class="faq-form" action="docs/index.html"><input id="faq-q" type="text" placeholder="Ask me anything about clonkbot" aria-label="Ask me anything about clonkbot" autocomplete="off" maxlength="200" enterkeyhint="send"><button type="submit" aria-label="Send question"><span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-send"/></svg></span></button></form>
+      </div>
+      <!-- the one list of answers: the chat reads it, and it stands on its own without scripts. data-k: words that point here -->
+      <div class="faq-list">
+        <details data-k="free cost costs price pricing pay paid fee subscription money charge plan" open><summary>Is clonkbot free?</summary><p>Yes. The workshop, the island and the exports are free. Only what you write to Base costs anything, and there you pay just the network's gas.</p></details>
+        <details data-k="ai llm model gpt crew agent agents bots rivet dab servo chirp language prompt understand parser neural chatgpt claude openai"><summary>Is the crew an AI model?</summary><p>No. Rivet builds the frame, Dab paints, Servo rigs the motion and Chirp makes the voice. They are the studio's own rules, running in your browser. They read plain words and change the parts you name.</p></details>
+        <details data-k="export exports file files format formats glb png wav download save picture sound voice"><summary>What can I export?</summary><p>Three files: a GLB with the 3D model, a PNG picture and a WAV of the robot's voice.</p></details>
+        <details data-k="engine engines unity godot unreal roblox blender three threejs import game open glb"><summary>Which engines open the GLB?</summary><p>Godot, Three.js, Unreal Engine, Roblox Studio and Blender open it. Unity does too, once you add a glTF package.</p></details>
+        <details data-k="stamp stamping onchain chain blockchain transaction record prove"><summary>What is a stamp on Base?</summary><p>A transaction of 0 ETH from your wallet to your own address, with the build's code written in its data. It needs no contract, and as many people as like can stamp the same robot.</p></details>
+        <details data-k="mint minting nft token unique own owner collection hangar"><summary>What does minting a robot do?</summary><p>It makes the build an NFT that belongs to your address. Each set of nine parts can be minted once, whatever its name. The contract draws the picture itself, so nothing is stored on a server.</p></details>
+        <details data-k="contract address audit audited owner admin deploy deployed safe trust create2 base"><summary>Who runs the contract?</summary><p>Nobody. It has no owner, takes no fee and cannot be changed. It is not on Base until somebody sends the one transaction that puts it there, and the site offers that to the first visitor who needs it. No outside firm has audited it.</p></details>
+        <details data-k="gas stamp fee fees 0% percent markup pay eth commission cut stamps mint"><summary>What do I pay on Base?</summary><p>Only the gas that Base charges for the transaction. The amount sent is 0 ETH and clonkbot adds 0% on top. You see the estimate before you approve.</p></details>
+        <details data-k="wallet wallets metamask coinbase rabby connect eip 6963 extension"><summary>Which wallets work?</summary><p>Any browser wallet that announces itself by EIP-6963, such as Base Wallet, MetaMask or Rabby. You need one only to write to Base, not to build or drive.</p></details>
+        <details data-k="account sign signup login register email password install"><summary>Do I need an account?</summary><p>No. Open the workshop and start typing. There is no sign-up and nothing to install.</p></details>
+        <details data-k="saved save store stored upload uploaded private privacy data server link share cloud keep live"><summary>Where are my builds kept?</summary><p>In the link itself. Each robot is a short code at the end of the address, such as <span class="mono">#bolt-000100000</span>. Keep the link and you keep the robot. Nothing is uploaded unless you mint or stamp it yourself.</p></details>
+        <details data-k="load back hash restore recover find again transaction read"><summary>Can I load a stamped build back?</summary><p>Yes, and so can anyone else. Paste the transaction hash under Load a stamp in the workshop and it reads the build's code from Base.</p></details>
+        <details data-k="phone mobile tablet ipad iphone android desktop browser device devices laptop computer run"><summary>Does it work on a phone?</summary><p>Yes. The workshop and the island run in the browser on phones, tablets and desktops. On the island you steer with your left thumb.</p></details>
+        <details data-k="parts combinations robots many starter library heads bodies drives arms paint customise customize change different build make"><summary>How many robots can I make?</summary><p>3,763,200. That is every mix of 5 heads, 3 bodies, 4 drives, 4 arms, 7 add-on choices, 5 faces, 8 paints, 8 accents and 7 glows. There are 12 starter robots to begin from.</p></details>
+        <details data-k="island places place world worlds drive driving road roads beach meadow garden desert lake woods forest hill harbour explore map open big"><summary>Where can I drive?</summary><p>Over a whole island: a plaza, a meadow, woods, a garden, a lake, a hill, a desert, a beach and a harbour, joined by 4.3 km of roads and tracks. You can leave the road anywhere.</p></details>
+        <details data-k="locals local others other robots company alone multiplayer players visitors meet hello npc friends"><summary>Are there other robots on the island?</summary><p>Yes, 21 of them, and 14 on a phone. They work, drive and chat, and you can say hello, follow one or race one. Your own computer drives them, so they are not other visitors.</p></details>
+        <details data-k="race racing time trial trials ghost course courses leaderboard board score cheat lap"><summary>How do time trials work?</summary><p>There are three courses with gates to pass. From your second run on, your best one drives beside you as a ghost. You can post a time to the weekly board on Base. Times are reported by each player's browser, and the contract cannot check them.</p></details>
+        <details data-k="fusion fuse mix breed combine two parents child"><summary>What is Fusion?</summary><p>You pick two robots and get up to three new ones. Every part comes from one of the two, and about one in eight has a surprise part that neither has.</p></details>
+        <details data-k="photo photos picture 4k camera backdrop panorama poly haven scene background"><summary>Can I take photos?</summary><p>Yes. Photo mode on the island frees the camera and saves a PNG in Full HD or 4K. In the workshop, PNG export uses one of six real places as the backdrop, photographed by Poly Haven under CC0.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap foot-top"><a class="logo" href="index.html" aria-label="clonkbot home"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M20.500 7 22 3.500" stroke="#17140f" stroke-width="1.800"/><circle cx="22.300" cy="3" r="2" fill="#17140f"/><rect x=".8" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="27.800" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="3" y="6.200" width="26" height="22" rx="5" fill="#f2b648"/><rect x="6.200" y="9.400" width="19.600" height="14.800" rx="3" fill="#17140f"/><path d="M9.500 15.200h1.700v-1.700h2.200v1.700h1.700v2h-1.700v0h-2.200v0H9.500zM16.900 15.200h1.700v-1.700h2.200v1.700h1.700v2h-5.600zM12 19.200h2v1.500h4v-1.500h2v1.700h-1.500v1.500h-5v-1.500H12z" fill="#fff3d6"/></svg><span class="wordmark">clonkbot</span></a><nav class="foot-links" aria-label="Footer"><a href="app/index.html">Workshop</a><a href="world/index.html">Island</a><a href="about/index.html">About</a><a href="docs/index.html">Docs</a><a href="terms/index.html">Terms of Service</a><a href="privacy/index.html">Privacy Policy</a><a class="on-base" href="https://base.org" target="_blank" rel="noopener">Build on Base</a></nav></div></footer>
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/hero.js"></script>
+<script type="module" src="js/studio.js"></script>
+<script type="module" src="js/explore.js"></script>
+<script type="module" src="js/features.js"></script>
+<script type="module" src="js/stack.js"></script>
+<script type="module" src="js/publish.js"></script>
+<script type="module" src="js/library.js"></script>
+<script type="module" src="js/devices.js"></script>
+<script type="module" src="js/faq.js"></script>
+</body>
+</html>

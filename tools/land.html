@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- A bench for looking at the island: ?z=plaza&t=noon&small=1. Drag nothing, it only shows. window.go moves the camera. -->
+<meta charset="utf-8"><title>Island bench</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe9f0}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import * as map from '/js/open/map.js'; import { createLand } from '/js/open/land.js'; import { buildRobot, DEFAULT } from '/js/robot.js';
+const q = new URLSearchParams(location.search), small = q.has('small'), canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !q.has('noaa'), powerPreference: 'high-performance', preserveDrawingBuffer: true }); renderer.setPixelRatio(+(q.get('dpr') || 1)); renderer.setSize(innerWidth, innerHeight, false); renderer.info.autoReset = false;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 66 : 55, innerWidth / innerHeight, 0.2, 3200);
+const VIEWS = { plaza: [0, 14, 0], north: [0, -40, 0], meadow: [-150, 14, 1.4], forest: [-338, 120, 2.9], garden: [-60, 165, 1.5708], fountain: [-84, 172, 1.0], lake: [-62, -168, 0], jetty: [-62, -196, 0.5], hill: [290, -215, -0.7], summit: [222, -292, 0.75], desert: [205, 55, -1.7], dunes: [340, 0, 2.4], beach: [34, 432, 3.0], shore: [36, 490, 2.3], harbour: [330, 338, -2.35], ring: [-300, -125, 0.9], road: [150, 351, -1.6], cottage: [4, 88, 3.05], workshop: [-6, 0, 0.72] };
+window.err = []; addEventListener('error', (e) => err.push(e.message));
+const T0 = performance.now(), land = await createLand({ renderer, scene, camera, small, calm: q.has('calm'), onProgress: (p) => (window.progress = p) }); window.initMs = Math.round(performance.now() - T0);
+const bot = q.has('nobot') ? null : buildRobot(DEFAULT), root = bot?.group || bot?.root || bot?.object || bot; if (root?.isObject3D) { root.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(root); }
+const focus = new THREE.Vector3();
+window.go = (z, o = {}) => { const [x, zz, yaw] = o.at || VIEWS[z], y = Math.max(map.heightAt(x, zz), map.waterAt(x, zz) - 5), d = o.dist ?? 7, p = o.pitch ?? 0.26, a = yaw; focus.set(x, y, zz); if (root?.isObject3D) { root.position.copy(focus); root.rotation.y = a + Math.PI; } const cp = Math.cos(p); camera.position.set(x + Math.sin(a) * cp * d, y + 1.35 + Math.sin(p) * d, zz + Math.cos(a) * cp * d); camera.position.y = Math.max(camera.position.y, map.heightAt(camera.position.x, camera.position.z) + 0.55); if (o.eye) camera.position.set(...o.eye); camera.lookAt(...(o.look || [x, y + 1.85, zz])); };
+window.shot = async (z, t, o) => { if (t && land.time !== t) await land.setTime(t); go(z, o); renderer.info.reset(); land.update(0.016, focus, camera); renderer.render(scene, camera); const r = renderer.info.render; return { calls: r.calls, tris: r.triangles, programs: renderer.info.programs.length, textures: renderer.info.memory.textures }; };
+Object.assign(window, { land, scene, camera, renderer, THREE, map, VIEWS, focus }); window.ready = true;
+if (q.has('z') || !q.has('auto')) { await shot(q.get('z') || 'plaza', q.get('t')); let last = performance.now(); if (q.has('run')) renderer.setAnimationLoop((n) => { land.update((n - last) / 1000, focus, camera); last = n; renderer.render(scene, camera); }); }
+</script>

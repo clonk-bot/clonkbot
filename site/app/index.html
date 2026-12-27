@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clonkbot workshop: build a robot in your browser</title>
+<meta name="description" content="Describe a robot, change any part, fuse it with another robot, drive it around an island, export it as GLB, PNG or WAV and mint it on Base. Runs in the browser, no account.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="clonkbot"><meta property="og:title" content="clonkbot workshop: build a robot in your browser"><meta property="og:description" content="Describe a robot, change any part, fuse it with another robot, drive it around an island, export it as GLB, PNG or WAV and mint it on Base. Runs in the browser, no account."><meta property="og:image" content="https://clonkbot.one/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="clonkbot, a robot studio in the browser"><meta property="og:url" content="https://clonkbot.one/app/"><link rel="canonical" href="https://clonkbot.one/app/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f4ed">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/globals.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.200M3.800 7.200 8 3l4.200 4.200" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-frame" viewBox="0 0 16 16"><path d="M8 1.800 13.500 5v6L8 14.200 2.500 11V5zM2.500 5 8 8.200 13.500 5M8 8.200v6"/></symbol>
+<symbol id="i-paint" viewBox="0 0 16 16"><path d="M2.500 3h9v3.500h-9zM11.500 4.700H14v3.800H8v2M6.800 10.500h2.400V14H6.800z"/></symbol>
+<symbol id="i-motion" viewBox="0 0 16 16"><path d="M1.500 11c2.500 0 2.500-7 5-7s2.500 8 5 8c1.500 0 2-2 3-2"/></symbol>
+<symbol id="i-audio" viewBox="0 0 16 16"><path d="M2 6.500v3M5 4v8M8 2v12M11 5v6M14 6.800v2.400"/></symbol>
+<symbol id="i-cube" viewBox="0 0 16 16"><rect x="2.500" y="2.500" width="11" height="11" rx="2"/><path d="M6 6h4v4H6z"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M4.500 3v10l8-5z"/></symbol>
+<symbol id="i-link" viewBox="0 0 16 16"><path d="M6.500 9.500 9.500 6.500M7 4.500l1.500-1.500a3 3 0 0 1 4.300 4.300L11.300 8.800M9 11.500 7.500 13a3 3 0 0 1-4.300-4.300l1.500-1.500"/></symbol>
+<symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.200"/><path d="M8 1.800v2M8 12.200v2M1.800 8h2M12.200 8h2M3.600 3.600 5 5M11 11l1.400 1.400M12.400 3.600 11 5M5 11l-1.400 1.400"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M4 4V3a1 1 0 0 1 1-1h6M10.500 8.500h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500 14 14"/></symbol>
+</defs></svg>
+<noscript><div class="panel" style="position:fixed;z-index:99;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 40px));padding:28px;box-shadow:0 0 0 200vmax var(--bg);text-align:center"><h2 style="font-size:1.4rem">This page needs JavaScript</h2><p style="margin:12px 0 20px;color:var(--fg-2)">The 3D robots are built in your browser. Turn JavaScript on and reload the page.</p><a class="btn btn-plain" href="../docs/index.html">Read the docs</a></div></noscript>
+
+<!-- bare -->
+<h1 class="sr">clonkbot workshop</h1>
+<div class="ws" id="ws" data-panel="chat">
+  <header class="ws-top">
+    <a class="logo" href="../index.html" aria-label="clonkbot home"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M20.500 7 22 3.500" stroke="#17140f" stroke-width="1.800"/><circle cx="22.300" cy="3" r="2" fill="#17140f"/><rect x=".8" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="27.800" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="3" y="6.200" width="26" height="22" rx="5" fill="#f2b648"/><rect x="6.200" y="9.400" width="19.600" height="14.800" rx="3" fill="#17140f"/><path d="M9.500 15.200h1.700v-1.700h2.200v1.700h1.700v2h-1.700v0h-2.200v0H9.500zM16.900 15.200h1.700v-1.700h2.200v1.700h1.700v2h-5.600zM12 19.200h2v1.500h4v-1.500h2v1.700h-1.500v1.500h-5v-1.500H12z" fill="#fff3d6"/></svg><span class="wordmark">clonkbot</span></a>
+    <label class="ws-name"><span class="sr">Robot name</span><input id="name" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+    <div class="ws-hist">
+      <button class="ws-icon" id="undo" type="button" aria-label="Undo" title="Undo" disabled><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 3 2.500 6l3 3M2.500 6h7a4 4 0 0 1 0 8H7"/></svg></button>
+      <button class="ws-icon" id="redo" type="button" aria-label="Redo" title="Redo" disabled><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.500 3l3 3-3 3M13.500 6h-7a4 4 0 0 0 0 8H9"/></svg></button>
+    </div>
+    <button class="btn btn-plain btn-sm ws-wide" id="share" type="button"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>Share link</button>
+    <div class="ws-menu">
+      <button class="btn btn-plain btn-sm" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="ws-big">Export</span><span class="ws-tiny">More</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      <div class="ws-pop" id="menu" hidden>
+        <button type="button" data-do="glb"><svg class="ico" aria-hidden="true"><use href="#i-frame"/></svg><span><b>GLB</b><small>3D model with animations</small></span></button>
+        <button type="button" data-do="png"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4a1.500 1.500 0 0 1 1.500-1.500h9A1.500 1.500 0 0 1 14 4v8a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 2 12zM2.500 11.500 6 8l2.500 2.500L10.500 9l3 2.500M10.500 5.500h.01"/></svg><span><b>PNG</b><small>Picture, 1920 by 1080</small></span></button>
+        <button type="button" data-do="wav"><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg><span><b>WAV</b><small>Its voice</small></span></button>
+        <hr>
+        <button type="button" data-do="share" class="ws-slim"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span><b>Share link</b><small>The build lives in the link</small></span></button>
+        <button type="button" data-do="base" class="ws-slim"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span><b>Base</b><small>Mint, hangar, board, check-in</small></span></button>
+        <button type="button" data-do="load"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span><b>Load a stamp</b><small>Open a build stamped on Base</small></span></button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm ws-wide ws-wallet" id="base" type="button" aria-haspopup="dialog">Base</button>
+  </header>
+
+  <div class="ws-tabs" role="tablist" aria-label="Tools">
+    <button type="button" role="tab" id="t-chat" aria-controls="chat" data-panel="chat">Chat</button><button type="button" role="tab" id="t-parts" aria-controls="parts" data-panel="parts">Parts</button><button type="button" role="tab" id="t-places" aria-controls="places" data-panel="places">Places</button>
+  </div>
+
+  <section class="ws-chat" id="chat" aria-label="Chat with the crew">
+    <div class="ws-crew"><span>The crew</span><span class="ws-faces" aria-hidden="true"><i class="a-rivet">R</i><i class="a-dab">D</i><i class="a-servo">S</i><i class="a-chirp">C</i></span></div>
+    <div class="ws-log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Crew log"></div>
+    <div class="ws-try" id="try" aria-label="Example prompts"></div>
+    <form class="ws-say" id="say">
+      <label class="sr" for="prompt">Describe your robot</label>
+      <textarea id="prompt" rows="2" maxlength="240" enterkeyhint="send" placeholder="Describe a robot, or a change"></textarea>
+      <div><small>Built-in rules, not a language model</small><button type="submit" aria-label="Send"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+    </form>
+  </section>
+
+  <section class="ws-stage" id="stage" aria-label="Robot view">
+    <img class="ws-back" id="back" alt="">
+    <canvas id="view" tabindex="0" role="img" aria-label="Your robot in 3D. Left and right arrows turn it, up and down move it."></canvas>
+    <div class="ws-labels" id="labels" aria-hidden="true"></div>
+    <p class="ws-stat mono" id="stat"></p>
+    <div class="ws-act" id="act">
+      <a class="btn btn-primary" id="explore" href="../world/index.html"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800a4.300 4.300 0 0 1 4.300 4.300C12.300 9.300 8 14 8 14S3.700 9.300 3.700 6.100A4.300 4.300 0 0 1 8 1.800zM8 7.600a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3z"/></svg>Explore the island</a>
+      <button class="btn btn-plain" id="fuse" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v2.500C3 7 5 8 8 8s5-1 5-3.500V2M8 8v6M5.800 11.800 8 14l2.200-2.200"/></svg>Fuse</button>
+      <button class="btn btn-plain" id="hear" type="button"><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg><span>Voice</span></button>
+    </div>
+    <p class="ws-tip" id="tip">Drag to turn, scroll to move</p>
+  </section>
+
+  <section class="ws-places" id="places" aria-label="Places"></section>
+
+  <section class="ws-bin" id="parts" aria-label="Parts bin">
+    <div class="ws-bin-top"><div class="ws-keys" id="keys" role="tablist" aria-label="Part types"></div><button class="btn btn-plain btn-sm" id="shuffle" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.500h2.500l6 7H14M2 11.500h2.500l1.700-2M8.700 6.500l1.800-2H14M12 2.500l2 2-2 2M12 9.500l2 2-2 2"/></svg>Shuffle</button></div>
+    <div class="ws-opts" id="opts" role="tabpanel" aria-label="Options"></div>
+  </section>
+  <div class="ws-toast panel" id="toast" role="status" hidden></div>
+</div>
+<dialog class="ws-dialog" id="dialog" aria-labelledby="dlg-h"></dialog>
+
+<dialog class="ws-panel fuse" id="fusion"></dialog>
+<dialog class="ws-panel hub" id="hub"></dialog>
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

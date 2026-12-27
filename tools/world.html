@@ -1,0 +1,4 @@
+<!doctype html><style>body{margin:0}canvas{width:960px;height:540px;display:inline-block;vertical-align:top}</style><script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script><script type="module">
+import {createWorld,WORLDS} from '/js/world.js';import * as R from '/js/robot.js';let i=0;
+for(const id in WORLDS){const c=document.createElement('canvas');document.body.append(c);const w=createWorld(c,id,{preserve:true,dpr:1,small:false});await w.load(id);
+for(const [k,fx,z,ry] of [[i,.68,-6.2,-.35],[i+5,.3,-11,.5]]){const b=R.buildRobot(R.PRESETS[k%12]);b.animate(1.9,{look:0});b.root.position.set(w.at(fx,z),0,z);b.root.rotation.y=ry;const s=w.contact(2.6);s.position.x=b.root.position.x;s.position.z=z;w.scene.add(b.root,s)}w.render();i++}document.title='done'</script>

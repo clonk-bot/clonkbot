@@ -1,0 +1,40 @@
+<section class="sec faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="faq-h">Got questions?</h2></div></div>
+    <div class="faq-card rise">
+      <div class="faq-stage">
+        <div class="faq-head" aria-hidden="true"><div class="faq-tilt"><img src="assets/render/head-glass.webp" width="720" height="667" alt="" loading="lazy" decoding="async"></div><i></i></div>
+        <div class="faq-log" role="log" aria-label="Questions and answers" tabindex="0" hidden></div>
+      </div>
+      <div class="faq-ask">
+        <div class="faq-row">
+          <div class="faq-chips" role="group" aria-label="Common questions"></div>
+          <div class="faq-more"><button class="faq-dots" type="button" aria-label="More" aria-expanded="false" aria-controls="faq-menu"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="4" cy="9" r="1.500"/><circle cx="9" cy="9" r="1.500"/><circle cx="14" cy="9" r="1.500"/></svg></button><div class="faq-menu" id="faq-menu" hidden><a href="docs/index.html">Docs</a><a href="app/index.html">Open workshop</a></div></div>
+        </div>
+        <form class="faq-form" action="docs/index.html"><input id="faq-q" type="text" placeholder="Ask me anything about clonkbot" aria-label="Ask me anything about clonkbot" autocomplete="off" maxlength="200" enterkeyhint="send"><button type="submit" aria-label="Send question"><span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-send"/></svg></span></button></form>
+      </div>
+      <!-- the one list of answers: the chat reads it, and it stands on its own without scripts. data-k: words that point here -->
+      <div class="faq-list">
+        <details data-k="free cost costs price pricing pay paid fee subscription money charge plan" open><summary>Is clonkbot free?</summary><p>Yes. The workshop, the island and the exports are free. Only what you write to Base costs anything, and there you pay just the network's gas.</p></details>
+        <details data-k="ai llm model gpt crew agent agents bots rivet dab servo chirp language prompt understand parser neural chatgpt claude openai"><summary>Is the crew an AI model?</summary><p>No. Rivet builds the frame, Dab paints, Servo rigs the motion and Chirp makes the voice. They are the studio's own rules, running in your browser. They read plain words and change the parts you name.</p></details>
+        <details data-k="export exports file files format formats glb png wav download save picture sound voice"><summary>What can I export?</summary><p>Three files: a GLB with the 3D model, a PNG picture and a WAV of the robot's voice.</p></details>
+        <details data-k="engine engines unity godot unreal roblox blender three threejs import game open glb"><summary>Which engines open the GLB?</summary><p>Godot, Three.js, Unreal Engine, Roblox Studio and Blender open it. Unity does too, once you add a glTF package.</p></details>
+        <details data-k="stamp stamping onchain chain blockchain transaction record prove"><summary>What is a stamp on Base?</summary><p>A transaction of 0 ETH from your wallet to your own address, with the build's code written in its data. It needs no contract, and as many people as like can stamp the same robot.</p></details>
+        <details data-k="mint minting nft token unique own owner collection hangar"><summary>What does minting a robot do?</summary><p>It makes the build an NFT that belongs to your address. Each set of nine parts can be minted once, whatever its name. The contract draws the picture itself, so nothing is stored on a server.</p></details>
+        <details data-k="contract address audit audited owner admin deploy deployed safe trust create2 base"><summary>Who runs the contract?</summary><p>Nobody. It has no owner, takes no fee and cannot be changed. It is not on Base until somebody sends the one transaction that puts it there, and the site offers that to the first visitor who needs it. No outside firm has audited it.</p></details>
+        <details data-k="gas stamp fee fees 0% percent markup pay eth commission cut stamps mint"><summary>What do I pay on Base?</summary><p>Only the gas that Base charges for the transaction. The amount sent is 0 ETH and clonkbot adds 0% on top. You see the estimate before you approve.</p></details>
+        <details data-k="wallet wallets metamask coinbase rabby connect eip 6963 extension"><summary>Which wallets work?</summary><p>Any browser wallet that announces itself by EIP-6963, such as Base Wallet, MetaMask or Rabby. You need one only to write to Base, not to build or drive.</p></details>
+        <details data-k="account sign signup login register email password install"><summary>Do I need an account?</summary><p>No. Open the workshop and start typing. There is no sign-up and nothing to install.</p></details>
+        <details data-k="saved save store stored upload uploaded private privacy data server link share cloud keep live"><summary>Where are my builds kept?</summary><p>In the link itself. Each robot is a short code at the end of the address, such as <span class="mono">#bolt-000100000</span>. Keep the link and you keep the robot. Nothing is uploaded unless you mint or stamp it yourself.</p></details>
+        <details data-k="load back hash restore recover find again transaction read"><summary>Can I load a stamped build back?</summary><p>Yes, and so can anyone else. Paste the transaction hash under Load a stamp in the workshop and it reads the build's code from Base.</p></details>
+        <details data-k="phone mobile tablet ipad iphone android desktop browser device devices laptop computer run"><summary>Does it work on a phone?</summary><p>Yes. The workshop and the island run in the browser on phones, tablets and desktops. On the island you steer with your left thumb.</p></details>
+        <details data-k="parts combinations robots many starter library heads bodies drives arms paint customise customize change different build make"><summary>How many robots can I make?</summary><p>3,763,200. That is every mix of 5 heads, 3 bodies, 4 drives, 4 arms, 7 add-on choices, 5 faces, 8 paints, 8 accents and 7 glows. There are 12 starter robots to begin from.</p></details>
+        <details data-k="island places place world worlds drive driving road roads beach meadow garden desert lake woods forest hill harbour explore map open big"><summary>Where can I drive?</summary><p>Over a whole island: a plaza, a meadow, woods, a garden, a lake, a hill, a desert, a beach and a harbour, joined by {{road-km}} km of roads and tracks. You can leave the road anywhere.</p></details>
+        <details data-k="locals local others other robots company alone multiplayer players visitors meet hello npc friends"><summary>Are there other robots on the island?</summary><p>Yes, 21 of them, and 14 on a phone. They work, drive and chat, and you can say hello, follow one or race one. Your own computer drives them, so they are not other visitors.</p></details>
+        <details data-k="race racing time trial trials ghost course courses leaderboard board score cheat lap"><summary>How do time trials work?</summary><p>There are three courses with gates to pass. From your second run on, your best one drives beside you as a ghost. You can post a time to the weekly board on Base. Times are reported by each player's browser, and the contract cannot check them.</p></details>
+        <details data-k="fusion fuse mix breed combine two parents child"><summary>What is Fusion?</summary><p>You pick two robots and get up to three new ones. Every part comes from one of the two, and about one in eight has a surprise part that neither has.</p></details>
+        <details data-k="photo photos picture 4k camera backdrop panorama poly haven scene background"><summary>Can I take photos?</summary><p>Yes. Photo mode on the island frees the camera and saves a PNG in Full HD or 4K. In the workshop, PNG export uses one of six real places as the backdrop, photographed by Poly Haven under CC0.</p></details>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+{
+  "name": "clonkbot",
+  "version": "2.1.0",
+  "description": "Robot studio in the browser, built on Base",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "simple-icons": "^16.41.0",
+    "three": "^0.180.0"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | clonkbot</title>
+<meta name="description" content="clonkbot is a robot studio in the browser. Meet the crew, see how it works and who made the pieces it stands on.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="clonkbot"><meta property="og:title" content="About | clonkbot"><meta property="og:description" content="clonkbot is a robot studio in the browser. Meet the crew, see how it works and who made the pieces it stands on."><meta property="og:image" content="https://clonkbot.one/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="clonkbot, a robot studio in the browser"><meta property="og:url" content="https://clonkbot.one/about/"><link rel="canonical" href="https://clonkbot.one/about/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f4ed">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/globals.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.200M3.800 7.200 8 3l4.200 4.200" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-frame" viewBox="0 0 16 16"><path d="M8 1.800 13.500 5v6L8 14.200 2.500 11V5zM2.500 5 8 8.200 13.500 5M8 8.200v6"/></symbol>
+<symbol id="i-paint" viewBox="0 0 16 16"><path d="M2.500 3h9v3.500h-9zM11.500 4.700H14v3.800H8v2M6.800 10.500h2.400V14H6.800z"/></symbol>
+<symbol id="i-motion" viewBox="0 0 16 16"><path d="M1.500 11c2.500 0 2.500-7 5-7s2.500 8 5 8c1.500 0 2-2 3-2"/></symbol>
+<symbol id="i-audio" viewBox="0 0 16 16"><path d="M2 6.500v3M5 4v8M8 2v12M11 5v6M14 6.800v2.400"/></symbol>
+<symbol id="i-cube" viewBox="0 0 16 16"><rect x="2.500" y="2.500" width="11" height="11" rx="2"/><path d="M6 6h4v4H6z"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M4.500 3v10l8-5z"/></symbol>
+<symbol id="i-link" viewBox="0 0 16 16"><path d="M6.500 9.500 9.500 6.500M7 4.500l1.500-1.500a3 3 0 0 1 4.300 4.300L11.300 8.800M9 11.500 7.500 13a3 3 0 0 1-4.300-4.300l1.500-1.500"/></symbol>
+<symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.200"/><path d="M8 1.800v2M8 12.200v2M1.800 8h2M12.200 8h2M3.600 3.600 5 5M11 11l1.400 1.400M12.400 3.600 11 5M5 11l-1.400 1.400"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M4 4V3a1 1 0 0 1 1-1h6M10.500 8.500h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500 14 14"/></symbol>
+</defs></svg>
+<header class="nav"><div class="wrap nav-in"><a class="logo" href="../index.html" aria-label="clonkbot home"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M20.500 7 22 3.500" stroke="#17140f" stroke-width="1.800"/><circle cx="22.300" cy="3" r="2" fill="#17140f"/><rect x=".8" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="27.800" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="3" y="6.200" width="26" height="22" rx="5" fill="#f2b648"/><rect x="6.200" y="9.400" width="19.600" height="14.800" rx="3" fill="#17140f"/><path d="M9.500 15.200h1.700v-1.700h2.200v1.700h1.700v2h-1.700v0h-2.200v0H9.500zM16.900 15.200h1.700v-1.700h2.200v1.700h1.700v2h-5.600zM12 19.200h2v1.500h4v-1.500h2v1.700h-1.500v1.500h-5v-1.500H12z" fill="#fff3d6"/></svg><span class="wordmark">clonkbot</span></a><div class="nav-end"><nav class="nav-links" aria-label="Main"><a href="../world/index.html">Island</a><a href="../docs/index.html#changelog">Changelog</a><a href="../docs/index.html">Docs</a></nav><a class="btn btn-primary btn-sm" href="../app/index.html">Open workshop</a><button class="nav-burger" type="button" popovertarget="nav-menu" aria-label="Menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6.500h12M3 11.500h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><nav class="nav-menu" id="nav-menu" popover aria-label="Main"><a href="../world/index.html">Island</a><a href="../docs/index.html#changelog">Changelog</a><a href="../docs/index.html">Docs</a></nav></div></div></header>
+<style>
+.ab h1{font-size:clamp(2.1rem,1.4rem + 2.6vw,3.4rem);max-width:15em}
+.ab-top>p{max-width:36em;margin-top:20px;color:var(--fg-2);font-size:1.125rem;line-height:1.6}
+.ab-film{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:50% 62%;margin-top:clamp(32px,4vw,52px);border:1px solid var(--line);border-radius:var(--r-stage);background:var(--bg-3)}
+.ab h2{max-width:18em}
+.ab-sec{padding-top:clamp(64px,8vw,108px)}
+.ab-lede{max-width:38em;margin-top:14px;color:var(--fg-2);font-size:1.0625rem;line-height:1.6}
+.ab-crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
+.ab-crew li{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg-2)}
+.ab-crew img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.ab-crew div{padding:16px 18px 20px}
+.ab-crew h3{display:flex;align-items:center;gap:9px;font-size:1.125rem;font-weight:600}
+.ab-crew h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--a)}
+.ab-crew p{margin-top:6px;color:var(--fg-2);font-size:15px;line-height:1.55}
+.ab-how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center}
+.ab-how img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-stage)}
+.ab-how p{margin-top:14px;color:var(--fg-2);font-size:1.0625rem;line-height:1.65}
+.ab-how .btn{margin-top:24px}
+.ab-cred{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px;border-top:1px solid var(--line)}
+.ab-cred li{padding:18px 24px 18px 0;border-bottom:1px solid var(--line);color:var(--fg-2);font-size:15.5px;line-height:1.55}
+.ab-cred b{display:block;color:var(--fg);font-weight:600}
+.ab-cred a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--fg-3);text-underline-offset:.2em}
+@media (max-width:900px){.ab-crew{grid-template-columns:1fr 1fr}.ab-how{grid-template-columns:1fr}}
+@media (max-width:640px){.ab-film{aspect-ratio:4/3}.ab-crew{gap:12px}.ab-crew div{padding:12px 14px 16px}.ab-cred{grid-template-columns:1fr}.ab-cred li{padding-right:0}}
+</style>
+<main class="wrap page ab">
+<div class="ab-top">
+<h1>A robot studio that fits in a browser tab</h1>
+<p>clonkbot turns a plain sentence into a 3D robot. A crew of four bots puts it together in front of you, you take it for a drive over a whole island, and then it is yours to export, share or mint on Base.</p>
+<video class="ab-film" data-auto muted loop playsinline preload="none" width="1920" height="1080" poster="../assets/render/film-duo.webp" data-src="../assets/render/film-duo.mp4" aria-label="Robots rolling down a country road on a sunny day"></video>
+</div>
+<section class="ab-sec">
+<h2 class="rise">Meet the crew</h2>
+<p class="ab-lede rise">Rivet, Dab, Servo and Chirp are clonkbot's own built-in rules, one set for each job. They run on your device and always read the same words the same way.</p>
+<ul class="ab-crew rise">
+<li class="a-rivet"><img src="../assets/render/pit_miner.webp" width="960" height="720" loading="lazy" alt="Pit miner, a red robot with drill arms and a light bar"><div><h3>Rivet</h3><p>Builds the frame. Fits the head, the body and the add-on.</p></div></li>
+<li class="a-dab"><img src="../assets/render/rose_guard.webp" width="960" height="720" loading="lazy" alt="Rose guard, a pink robot with hammer arms and a crown"><div><h3>Dab</h3><p>Paints it. Looks after the paint, the trim, the glow and the look on its face.</p></div></li>
+<li class="a-servo"><img src="../assets/render/blue_courier.webp" width="960" height="720" loading="lazy" alt="Blue courier, a blue robot on four wheels, waving"><div><h3>Servo</h3><p>Rigs the motion. Fits the drive and the arms, and gets them moving.</p></div></li>
+<li class="a-chirp"><img src="../assets/render/violet_dj.webp" width="960" height="720" loading="lazy" alt="Violet DJ, a violet robot with a winking face"><div><h3>Chirp</h3><p>Makes the voice, a short run of beeps that belongs to that robot.</p></div></li>
+</ul>
+</section>
+<section class="ab-sec ab-how">
+<img class="rise" src="../assets/render/island-lake-m.webp" width="960" height="540" loading="lazy" alt="A golden robot on a wooden jetty over a blue lake">
+<div class="rise">
+<h2>How it works</h2>
+<p>Every robot is a short recipe: a name and nine choices from a shared parts bin. There are 3,763,200 ways to fill it in. The page builds the 3D model from that recipe as you watch, so there is no file to download first and nothing to upload.</p>
+<p>The island is one open world, about a kilometre across. It is drawn on your device from scanned plants, rocks and ground. Other robots live there and go about their work; your own computer drives them. Behind the bench stand photographs of real places, and the same panorama supplies the light.</p>
+<p>A recipe is small enough to live in a link, or in a contract on Base that draws the robot's picture by itself. That is how a build can be shared, kept and loaded again without an account.</p>
+<a class="btn btn-primary" href="../app/index.html">Open workshop</a> <a class="btn btn-plain" href="../world/index.html">Explore the island</a>
+</div>
+</section>
+<section class="ab-sec" id="credits">
+<h2 class="rise">Built with good things</h2>
+<p class="ab-lede rise">clonkbot stands on work that other people chose to share.</p>
+<ul class="ab-cred">
+<li><b>Panoramas, plants, rocks and ground</b><a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, released under CC0.</li>
+<li><b>Surfaces of robots, crates and tools</b><a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, released under CC0.</li>
+<li><b>3D engine</b><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>, under the MIT licence.</li>
+<li><b>Base connection</b><a href="https://viem.sh" target="_blank" rel="noopener">viem</a>, under the MIT licence.</li>
+<li><b>Contract library</b><a href="https://www.openzeppelin.com/solidity-contracts" target="_blank" rel="noopener">OpenZeppelin Contracts</a>, under the MIT licence.</li>
+<li><b>Fonts</b>Hanken Grotesk, Geist Mono and Nunito, under the SIL Open Font License.</li>
+<li><b>Brand marks</b><a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a>, released under CC0. The marks themselves belong to their owners.</li>
+</ul>
+</section>
+</main>
+<footer><div class="wrap foot-top"><a class="logo" href="../index.html" aria-label="clonkbot home"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M20.500 7 22 3.500" stroke="#17140f" stroke-width="1.800"/><circle cx="22.300" cy="3" r="2" fill="#17140f"/><rect x=".8" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="27.800" y="12.500" width="3.400" height="8.500" rx="1.300" fill="#17140f"/><rect x="3" y="6.200" width="26" height="22" rx="5" fill="#f2b648"/><rect x="6.200" y="9.400" width="19.600" height="14.800" rx="3" fill="#17140f"/><path d="M9.500 15.200h1.700v-1.700h2.200v1.700h1.700v2h-1.700v0h-2.200v0H9.500zM16.900 15.200h1.700v-1.700h2.200v1.700h1.700v2h-5.600zM12 19.200h2v1.500h4v-1.500h2v1.700h-1.500v1.500h-5v-1.500H12z" fill="#fff3d6"/></svg><span class="wordmark">clonkbot</span></a><nav class="foot-links" aria-label="Footer"><a href="../app/index.html">Workshop</a><a href="../world/index.html">Island</a><a href="../about/index.html">About</a><a href="../docs/index.html">Docs</a><a href="../terms/index.html">Terms of Service</a><a href="../privacy/index.html">Privacy Policy</a><a class="on-base" href="https://base.org" target="_blank" rel="noopener">Build on Base</a></nav></div></footer>
+<script type="module" src="../js/site.js"></script>
+</body>
+</html>
