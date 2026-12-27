@@ -22,12 +22,12 @@ document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover, 
 /* ---------- words ---------- */
 const KEY_NAME = { starters: 'Starters', head: 'Head', body: 'Body', drive: 'Drive', arms: 'Arms', addon: 'Add-on', face: 'Face', paint: 'Paint', accent: 'Accent', glow: 'Glow' };
 const LABEL = {
-  tube: 'TV', dome: 'Dome', visor: 'Visor', bucket: 'Bucket', cyclops: 'One eye', frog: 'Frog', barrel: 'Barrel', crate: 'Crate', capsule: 'Capsule', treads: 'Treads', legs: 'Legs', wheels: 'Wheels', hover: 'Hover',
+  tube: 'TV', dome: 'Dome', visor: 'Visor', bucket: 'Bucket', cyclops: 'One eye', frog: 'Frog', retro: 'Retro', barrel: 'Barrel', crate: 'Crate', capsule: 'Capsule', treads: 'Treads', legs: 'Legs', wheels: 'Wheels', hover: 'Hover',
   claw: 'Claws', hand: 'Hands', hammer: 'Hammers', drill: 'Drills', none: 'None', wings: 'Wings', jetpack: 'Jetpack', lightbar: 'Light bar', horns: 'Horns', dish: 'Radar dish', crown: 'Crown',
 };
 const label = (v) => LABEL[v] || v[0].toUpperCase() + v.slice(1), low = (v) => (v === 'tube' ? 'TV' : v === 'cyclops' ? 'one-eyed' : label(v).toLowerCase());
 const CREW = { rivet: 'Rivet', dab: 'Dab', servo: 'Servo', chirp: 'Chirp' }, WHO = { head: 'rivet', body: 'rivet', addon: 'rivet', name: 'rivet', drive: 'servo', arms: 'servo', face: 'dab', paint: 'dab', accent: 'dab', glow: 'dab' };
-const MOVES = { treads: 'It rolls on treads now', legs: 'It walks on legs now', wheels: 'It rolls on wheels now', hover: 'It hovers over the ground now', frog: 'It rolls on the frog treads now' };
+const MOVES = { treads: 'It rolls on treads now', legs: 'It walks on legs now', wheels: 'It rolls on wheels now', hover: 'It hovers over the ground now', frog: 'It rolls on the frog treads now', retro: 'It rolls on the retro treads now' };
 const PLACES = { road: 'Road', meadow: 'Meadow', beach: 'Beach', garden: 'Garden', desert: 'Desert', park: 'Park' };
 const PLACE_WORDS = { road: 'road|street|highway', meadow: 'meadow|field', beach: 'beach|sea|seaside|ocean|shore', garden: 'garden', desert: 'desert', park: 'park' };
 const EXAMPLES = ['A red tank robot with horns and blue eyes', 'Make it fly with wings', 'A pink helper on wheels, winking', 'Take it to the beach', 'Fuse it with ember_fox'];
@@ -39,7 +39,7 @@ function sentence(who, keys, from, to) {
   if (who === 'rivet') {
     const fit = []; if (has('head')) fit.push(`the ${low(to.head)} head`); if (has('body')) fit.push(`the ${low(to.body)} body`); if (has('addon') && to.addon !== 'none') fit.push(`the ${low(to.addon)}`);
     if (fit.length) out.push(`Bolted on ${list(fit)}.`); if (has('addon') && from.addon !== 'none') out.push(`Took off the ${low(from.addon)}.`); if (has('name')) out.push(`The name plate reads ${to.name}.`);
-  } else if (who === 'servo') { if (has('drive')) out.push(MOVES[to.drive] + '.'); if (has('arms')) out.push(to.arms === 'frog' ? 'It has the frog arms now.' : `The arms end in ${low(to.arms)}.`); }
+  } else if (who === 'servo') { if (has('drive')) out.push(MOVES[to.drive] + '.'); if (has('arms')) out.push(to.arms === 'frog' || to.arms === 'retro' ? `It has the ${to.arms} arms now.` : `The arms end in ${low(to.arms)}.`); }
   else if (who === 'dab') { const c = []; if (has('paint')) c.push(`${to.paint} paint`); if (has('accent')) c.push(`${to.accent} accents`); if (has('glow')) c.push(`${to.glow} lights`); if (c.length) out.push(list(c).replace(/^./, (x) => x.toUpperCase()) + '.'); if (has('face')) out.push(`The face looks ${to.face === 'wink' ? 'cheeky, with a wink' : to.face === 'wide' ? 'wide awake' : to.face}.`); }
   return out.join(' ');
 }
@@ -322,7 +322,7 @@ async function makeGlb(recipe) {
     return new THREE.AnimationClip(name, dur, tracks);
   }
   /* one round of the drive clip ends with every wheel, foot and cleat where another one began */
-  const round = { treads: 45 / 34 / 0.36, wheels: (4 * Math.PI) / 3.4, legs: (6 * Math.PI) / 5, hover: 4, frog: 45 / 34 / 0.36 }[recipe.drive], pace = 1.7, long = round / pace;
+  const round = { treads: 45 / 34 / 0.36, wheels: (4 * Math.PI) / 3.4, legs: (6 * Math.PI) / 5, hover: 4, frog: 45 / 34 / 0.36, retro: 45 / 34 / 0.36 }[recipe.drive], pace = 1.7, long = round / pace;
   const clips = [clip('Idle', 4, (t) => b.animate(t + 10, { wave: 0, look: Math.sin((t / 4) * 6.283) * 0.2 })), clip('Wave', 3, (t) => b.animate(t + 10, { wave: 1, look: 0 })), clip('Drive', long, (t) => b.animate(t + 10, { speed: pace, dist: t * pace + round, wave: 0, look: 0 }))];
   b.animate(0, { wave: 0, look: 0 }); place(); const names = {}; root.traverse((o) => { o.userData = {}; const n = o.name || (o.isMesh ? 'part' : 'group'); names[n] = (names[n] || 0) + 1; o.name = names[n] > 1 ? `${n}_${names[n]}` : n; });
   try { return new Blob([await new GLTFExporter().parseAsync(root, { binary: true, animations: clips, onlyVisible: true })], { type: 'model/gltf-binary' }); } finally { b.dispose(); }

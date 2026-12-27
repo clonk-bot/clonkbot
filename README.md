@@ -43,7 +43,7 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 
 | | |
 | --- | --- |
-| Different robots | 9,408,000, from nine choices |
+| Different robots | 19,756,800, from nine choices |
 | Island | 9 places, 4.3 km of roads and tracks |
 | Locals | 22 on a computer, 15 on a phone |
 | Runs on | Phones, tablets and computers, in the browser |
@@ -51,7 +51,7 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | Needs | Nothing to install. A username is enough to play with others |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.3.0. It is served at [clonkbot.one](https://clonkbot.one).
+This is version 2.4.0. It is served at [clonkbot.one](https://clonkbot.one).
 
 ## See it move
 
@@ -98,19 +98,19 @@ The crew is a set of rules that runs on the page. It is not a language model. Th
 
 | Choice | Options |
 | --- | --- |
-| Head | tube, dome, visor, bucket, cyclops, frog |
-| Body | barrel, crate, capsule, frog |
-| Drive | treads, legs, wheels, hover, frog |
-| Arms | claw, hand, hammer, drill, frog |
+| Head | tube, dome, visor, bucket, cyclops, frog, retro |
+| Body | barrel, crate, capsule, frog, retro |
+| Drive | treads, legs, wheels, hover, frog, retro |
+| Arms | claw, hand, hammer, drill, frog, retro |
 | Add-on | none, wings, jetpack, lightbar, horns, dish, crown |
 | Face | happy, calm, angry, wink, wide |
 | Paint | cream, amber, red, mint, blue, violet, pink, black |
 | Accent | amber, violet, mint, red, blue, pink, cream, black |
 | Glow | amber, white, mint, blue, red, violet, pink |
 
-Any part fits any other. A finished robot has between 86,000 and 158,000 triangles, with panel gaps, bolts, hoses, hinges and a face behind glass. Paint is worn at the edges and dust sits in the seams.
+Any part fits any other. A finished robot has between 84,000 and 181,000 triangles, with panel gaps, bolts, hoses, hinges and a face behind glass. Paint is worn at the edges and dust sits in the seams.
 
-The four frog parts came after the contract on Base, which cannot be changed. A robot with one of them can be shared, exported and driven, but not minted. The other 3,763,200 can be.
+The four frog parts and the four retro parts came after the contract on Base, which cannot be changed. A robot with one of them can be shared, exported and driven, but not minted. The other 3,763,200 can be.
 
 ### Starter robots
 
@@ -135,6 +135,7 @@ The four frog parts came after the contract on Base, which cannot be changed. A 
 </tr>
 <tr>
 <td align="center"><img src="site/assets/render/pixel_frog.webp" alt="pixel_frog"><br><code>pixel_frog</code></td>
+<td align="center"><img src="site/assets/render/retro_bot.webp" alt="retro_bot"><br><code>retro_bot</code></td>
 </tr>
 </table>
 

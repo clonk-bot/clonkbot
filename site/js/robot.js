@@ -30,12 +30,12 @@ export const PARTS = {
 };
 /* Parts that came after the contract on Base, which only knows the ones above. They come behind the others, so that no older code
    changes. A robot with one of them can be built, shared and driven, and cannot be minted. */
-const NEWER = { head: ['frog'], body: ['frog'], drive: ['frog'], arms: ['frog'] };
+const NEWER = { head: ['frog', 'retro'], body: ['frog', 'retro'], drive: ['frog', 'retro'], arms: ['frog', 'retro'] };
 export const KEYS = ['head', 'body', 'drive', 'arms', 'addon', 'face', 'paint', 'accent', 'glow'];
 export const BIN = Object.fromEntries(KEYS.map((k) => [k, [...PARTS[k], ...(NEWER[k] || [])]]));
 export const COMBINATIONS = KEYS.reduce((n, k) => n * BIN[k].length, 1);
-/* the frog's treads drive like any others */
-export const wheels = (drive) => (drive === 'frog' ? 'treads' : drive);
+/* the frog's treads and the retro ones drive like any others */
+export const wheels = (drive) => (drive === 'frog' || drive === 'retro' ? 'treads' : drive);
 export const mintable = (r) => KEYS.every((k) => PARTS[k].includes(r[k]));
 
 const PAINT = {
@@ -64,10 +64,13 @@ export const PRESETS = [
   P('pit_miner', 'bucket', 'barrel', 'legs', 'drill', 'lightbar', 'angry', 'red', 'cream', 'mint', 'Diggers'),
 ];
 
-/* the starters in the workshop: those above, and the one made of newer parts */
-export const STARTERS = [...PRESETS, P('pixel_frog', 'frog', 'frog', 'frog', 'frog', 'none', 'happy', 'cream', 'mint', 'white', 'Scouts')];
+/* the starters in the workshop: those above, which also race for the computer, and two more */
+export const STARTERS = [...PRESETS, P('pixel_frog', 'frog', 'frog', 'frog', 'frog', 'none', 'happy', 'cream', 'mint', 'white', 'Scouts'),
+  P('retro_bot', 'retro', 'retro', 'retro', 'retro', 'none', 'happy', 'cream', 'violet', 'white', 'Scouts')];
 /* the frog's green is a leaf green, so its parts mix mint that way */
 const FROG_GREEN = '#37a03c', froggy = (r) => KEYS.some((k) => r[k] === 'frog');
+/* only the newer parts use the extra coats */
+const extra = (r) => !mintable(r);
 
 /* ---------- recipes as text ---------- */
 const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); /* "José" is "jose" on a name plate */
@@ -89,10 +92,10 @@ export function decode(s) {
 
 /* ---------- plain words to a recipe ---------- */
 const WORDS = {
-  head: { tube: 'tv|television|crt|monitor|screen|tube', dome: 'dome|round head|helmet|astronaut', visor: 'visor|knight|ninja', bucket: 'bucket|tin can|can head', cyclops: 'cyclops|one eye|one-eyed|single eye|lens', frog: 'frog (?:head|face)' },
-  body: { barrel: 'barrel|round body|chubby', crate: 'crate|box|boxy|square|cargo|heavy', capsule: 'capsule|slim|sleek|pill', frog: 'frog body' },
-  drive: { treads: 'treads?|tracks?|tank|crawler', legs: 'legs?|walk(?:s|er|ing)?|biped|feet', wheels: 'wheels?|roll(?:s|er|ing)?|car|fast|racer', hover: 'hover(?:s|ing)?|float(?:s|ing)?|levitat\\w+|fly(?:ing)?|flies', frog: 'frog (?:treads?|tracks?|drive)' },
-  arms: { claw: 'claws?|pincers?|grabbers?', hand: 'hands?|wav(?:e|es|ing)|fingers?|friendly', hammer: 'hammers?|smash\\w*|fists?', drill: 'drills?|dig(?:s|ger|ging)?|min(?:er|ing)', frog: 'frog (?:arms?|hands?)' },
+  head: { tube: 'tv|television|crt|monitor|screen|tube', dome: 'dome|round head|helmet|astronaut', visor: 'visor|knight|ninja', bucket: 'bucket|tin can|can head', cyclops: 'cyclops|one eye|one-eyed|single eye|lens', frog: 'frog (?:head|face)', retro: 'retro (?:head|face|tv|television|screen)' },
+  body: { barrel: 'barrel|round body|chubby', crate: 'crate|box|boxy|square|cargo|heavy', capsule: 'capsule|slim|sleek|pill', frog: 'frog body', retro: 'retro body' },
+  drive: { treads: 'treads?|tracks?|tank|crawler', legs: 'legs?|walk(?:s|er|ing)?|biped|feet', wheels: 'wheels?|roll(?:s|er|ing)?|car|fast|racer', hover: 'hover(?:s|ing)?|float(?:s|ing)?|levitat\\w+|fly(?:ing)?|flies', frog: 'frog (?:treads?|tracks?|drive)', retro: 'retro (?:treads?|tracks?|drive)' },
+  arms: { claw: 'claws?|pincers?|grabbers?', hand: 'hands?|wav(?:e|es|ing)|fingers?|friendly', hammer: 'hammers?|smash\\w*|fists?', drill: 'drills?|dig(?:s|ger|ging)?|min(?:er|ing)', frog: 'frog (?:arms?|hands?)', retro: 'retro (?:arms?|hands?)' },
   addon: { wings: 'wings?|angel|bird', jetpack: 'jet ?packs?|jets?|rockets?|thrusters?', lightbar: 'light ?bar|sirens?|rescue|police|ambulance|beacon', horns: 'horns?|devil|bull|demon|viking', dish: 'dish|radar|antenna dish|satellite|dj', crown: 'crown|king|queen|royal' },
   face: { happy: 'happy|smil(?:e|es|ing)|cheerful|friendly|cute', calm: 'calm|sleepy|chill|relaxed', angry: 'angry|mad|fierce|evil|mean|battle', wink: 'wink(?:s|ing)?|cheeky|playful', wide: 'wide|surprised|curious|shocked' },
 };
@@ -100,8 +103,9 @@ const COLOURS = { cream: 'cream|white|ivory|beige', amber: 'amber|gold(?:en)?|ye
 const has = (t, re) => new RegExp('(?:^|[^a-z])(?:' + re + ')(?![a-z])', 'i').exec(t);
 
 /* Words that take something away or rule it out. What follows them must not be read as a wish. */
+const RETRO = 'retro(?! +(?:head|face|tv|television|screen|body|treads?|tracks?|drive|arms?|hands?)(?![a-z]))';
 const FROG = 'frogs?(?! +(?:head|face|body|treads?|tracks?|drive|arms?|hands?)(?![a-z]))';
-const ANY = [...Object.values(WORDS).flatMap((g) => Object.values(g)), ...Object.values(COLOURS), 'frogs?', 'add-?ons?', 'extras?'].join('|'), ADDON = Object.values(WORDS.addon).join('|') + '|add-?ons?|extras?';
+const ANY = [...Object.values(WORDS).flatMap((g) => Object.values(g)), ...Object.values(COLOURS), 'frogs?', 'retro', 'add-?ons?', 'extras?'].join('|'), ADDON = Object.values(WORDS.addon).join('|') + '|add-?ons?|extras?';
 const THE = '(?:(?:the|a|an|any|its|his|her|their|those|these|that|more|both) +)*', ONE = '(?:(?:' + Object.values(COLOURS).join('|') + ') +)*(?:' + ANY + ')(?![a-z])', ONES = ONE + '(?: *(?:,? *(?:or|and|nor)) +(?:the +|any +|its +)?' + ONE + ')*';
 const OFF = new RegExp('(?<![a-z])(?:(?:no|remove|delete|without|lose|ditch|scrap|drop|get rid of|take (?:off|away)) +' + THE + '(?:(?!with|and|or|but|add|give)[a-z]+ +)?(' + ONES + ')|take +' + THE + '(' + ONES + ') +(?:off|away)(?![a-z]))', 'g');
 const NOT = new RegExp("(?<![a-z])(?:not|never|instead of|rather than|(?:don['\u2019]?t|do not)(?: +(?:want|add|use|need|like|make it|give it|paint it|put on))?) +" + THE + ONES, 'g');
@@ -120,6 +124,7 @@ export function parsePrompt(text, from = DEFAULT) {
   if (off) r.addon = 'none';
   /* "a frog with wheels": all of the frog, except for what is named beside it */
   const frog = has(parts, FROG); if (frog) { for (const k of ['head', 'body', 'drive', 'arms']) r[k] = 'frog'; r.paint = 'cream'; r.accent = 'mint'; }
+  else if (has(parts, RETRO)) { for (const k of ['head', 'body', 'drive', 'arms']) r[k] = 'retro'; r.paint = 'cream'; r.accent = 'violet'; }
   for (const k in WORDS) {
     let best = 1e9;
     for (const v in WORDS[k]) { const m = has(parts, WORDS[k][v]); if (m && m.index < best) { best = m.index; r[k] = v; } }
@@ -152,6 +157,22 @@ const FACES = {
   wink: ['..##..............', '.####.............', '.####......######.', '.####......######.', '..##..............', '..................', '.....#......#.....', '......#....##.....', '.......####.......'],
   wide: ['..####......####..', '.##..##....##..##.', '.##..##....##..##.', '.##..##....##..##.', '..####......####..', '..................', '........##........', '.......#..#.......', '........##........'],
 };
+/* the retro head has a finer screen of its own: 44 x 29 pixels, eyes cut from one block and a crooked smile */
+const EYE = {
+  open: ['...######..', '..########.', '.##########', '###########', '##..#######', '#....######', '.....######', '.....######', '....#######', '..#########', '.##########', '###########', '.##########'],
+  half: ['...........', '...........', '...........', '...........', '...........', '...........', '###########', '###########', '....#######', '..#########', '.##########', '###########', '.##########'],
+  shut: ['...........', '...........', '...........', '...........', '...........', '...........', '...........', '###########', '###########', '...........', '...........', '...........', '...........'],
+  round: ['...#####...', '.#########.', '.#########.', '###########', '####...####', '###.....###', '###.....###', '###.....###', '####...####', '###########', '.#########.', '.#########.', '...#####...'],
+  cross: ['##.........', '#####......', '########...', '##########.', '###########', '.##########', '...########', '....#######', '....#######', '...########', '..#########', '..#########', '...#######.'],
+};
+const flip = (rows) => rows.map((r) => [...r].reverse().join(''));
+const SMILE = { happy: ['.......##', '.....####', '######...', '#####....'], calm: ['.........', '.........', '########.', '.........'], angry: ['..#####..', '.##...##.', '.#.....#.', '.........'], wink: ['##.....##', '.##...##.', '..#####..', '.........'], wide: ['..#####..', '..##.##..', '..##.##..', '..#####..'] };
+const LOOKS = { happy: [EYE.open, EYE.open], calm: [EYE.half, EYE.half], angry: [EYE.cross, flip(EYE.cross)], wink: [EYE.open, EYE.shut], wide: [EYE.round, EYE.round] };
+function drawRetro(g, W, H, face, hex, blink, look) {
+  const s = W / 44, x0 = Math.round((look || 0) * 2) * s, y0 = (H - s * 29) / 2, dot = (x, y) => g.fillRect(x0 + x * s, y0 + y * s, s + 0.4, s + 0.4); g.fillStyle = '#26123d'; g.fillRect(0, 0, W, H); g.fillStyle = '#2d1748'; for (let y = 0; y < H; y += s) g.fillRect(0, y, W, s * 0.5);
+  g.fillStyle = hex; const put = (rows, x, y) => rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') dot(x + i, y + j); });
+  LOOKS[face].forEach((e, i) => put(blink ? EYE.shut : e, i ? 27 : 6, 6)); put(SMILE[face], 18, 19);
+}
 /* lit dots on a dark panel, with the unlit ones just visible between them, as on a real matrix display */
 function drawFace(g, W, H, face, hex, blink, look) {
   const s = W / 23.2, d = s * 0.8, x0 = (W - s * 18) / 2 + Math.round((look || 0) * 2) * s * 0.5, y0 = (H - s * 9) / 2; g.fillStyle = '#070706'; g.fillRect(0, 0, W, H);
@@ -159,9 +180,9 @@ function drawFace(g, W, H, face, hex, blink, look) {
   const rows = FACES[face]; for (const [soft, a] of [[s * 0.14, 0.12], [0, 1]]) { g.globalAlpha = a; g.fillStyle = hex; rows.forEach((row, y) => { for (let x = 0; x < 18; x++) if (row[x] === '#' && !(blink && y < 5 && y !== 2)) g.fillRect(x0 + x * s - soft, y0 + y * s - soft + (blink && y === 2 ? d * 0.3 : 0), d + soft * 2, (blink && y === 2 ? d * 0.4 : d) + soft * 2); }); } g.globalAlpha = 1;
 }
 function faceScreen(r, small) {
-  const c = document.createElement('canvas'); c.width = small ? 144 : 320; c.height = small ? 104 : 232; const g = c.getContext('2d'), hex = GLOW[r.glow];
+  const retro = r.head === 'retro', c = document.createElement('canvas'); c.width = small ? 144 : retro ? 456 : 320; c.height = small ? 104 : retro ? 300 : 232; const g = c.getContext('2d'), hex = GLOW[r.glow];
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = glass(t);
-  let last = ''; const set = (face, blink, look) => { const k = face + blink + Math.round((look || 0) * 2); if (k === last) return; last = k; drawFace(g, c.width, c.height, face, hex, blink, look); t.needsUpdate = true; };
+  let last = ''; const set = (face, blink, look) => { const k = face + blink + Math.round((look || 0) * 2); if (k === last) return; last = k; (retro ? drawRetro : drawFace)(g, c.width, c.height, face, hex, blink, look); t.needsUpdate = true; };
   set(r.face, false, 0);
   return { m, set, dispose() { t.dispose(); m.dispose(); } };
 }
@@ -183,8 +204,8 @@ function split(p, near) {
   return (p.meshes ??= (() => { const b = baked(p, near, true); return !b ? [] : b.groups.map(({ k, i, n, v0, v1 }) => { const g = new THREE.BufferGeometry(), c = v1 - v0, N = b.N.slice(v0 * 3, v1 * 3), P = b.P.slice(v0 * 3, v1 * 3), W = b.W.slice(v0 * 4, v1 * 4), uv = new Float32Array(c * 2); for (let j = 0; j < c; j++) { const x = Math.abs(N[j * 3]), y = Math.abs(N[j * 3 + 1]), z = Math.abs(N[j * 3 + 2]), o = j * 3; uv[j * 2] = 1.35 * (x > y && x > z ? P[o + 2] : P[o]); uv[j * 2 + 1] = 1.35 * (y >= x && y > z ? P[o + 2] : P[o + 1]); }
     g.setAttribute('position', attr(P, 3)); g.setAttribute('normal', attr(N, 3)); g.setAttribute('uv', attr(uv, 2)); g.setAttribute('color', attr(tint(W, c, k < 2), 4, true)); g.setAttribute('aW', attr(W, 4, true)); g.setIndex(attr(b.I.slice(i, i + n).map((v) => v - v0), 1)); return { k, g }; }); })());
 }
-function linkMesh(level, mats) {
-  const g = memo('link' + level, () => { const p = link(level); p.up = 0.1; const s = split(p, [])[0].g; return s; }), m = new THREE.InstancedMesh(g, level ? mats : mats[7], LINKS); m.name = 'cleats'; m.castShadow = level === 0; m.receiveShadow = true; placeCleats(m, 0); return m;
+function linkMesh(level, mats, rubber = false) {
+  const g = memo('link' + level + rubber, () => { const p = link(level, rubber); p.up = rubber ? 1 : 0.1; /* rubber stays dark, steel gets dusty */ const s = split(p, [])[0].g; return s; }), m = new THREE.InstancedMesh(g, level ? mats : mats[rubber ? 5 : 7], LINKS); m.name = 'cleats'; m.castShadow = level === 0; m.receiveShadow = true; placeCleats(m, 0); return m;
 }
 /* burning gas in daylight: a thin cone that fades to nothing */
 const flameShape = () => memo('flame', () => { const P = [], C = [], I = [], n = 16; for (const [r0, len] of [[0.085, 0.3], [0.05, 0.2]]) for (let j = 0; j <= 4; j++) for (let i = 0; i < n; i++) { const u = j / 4, a = (i / n) * Math.PI * 2, r = r0 * (1 - u * u * 0.85); P.push(Math.sin(a) * r, -u * len, Math.cos(a) * r); C.push(1, 1, 1, 0.5 * (1 - u) ** 1.4); if (j) { const k = P.length / 3 - 1 - i, q = k + ((i + 1) % n); I.push(k + i - n, k + i, q - n, q - n, k + i, q); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', attr(new Float32Array(P), 3)); g.setAttribute('color', attr(new Float32Array(C), 4)); g.setIndex(I); g.computeVertexNormals(); return g; });
@@ -205,21 +226,25 @@ const REACH = {
   treads: { claw: [0.12, 0.08], hand: [0.21, 0.06], hammer: [0.15, 0.12], drill: [0.135, 0.12], frog: [0.21, 0.06] },
   wheels: { claw: [0.01, -0.03], hand: [-0.03, -0.07], hammer: [0.04, 0.015], frog: [-0.03, -0.07] }, hover: { claw: [-0.02, -0.04], hand: [0.066, -0.09], hammer: [-0.01, -0.03], frog: [0.066, -0.09] },
 };
-REACH.frog = REACH.treads;
-/* the frog's head is taller, wider and deeper than the others: what is worn on a head sits this much further out */
-const ON_FROG = { lightbar: [0, 0.4, 0], crown: [0, 0.41, 0], horns: [0, 0.4, 0], dish: [0, 1.07, 0.35] /* on top, or it would turn into the head */ };
+for (const k in REACH) REACH[k].retro = REACH[k].hand;
+REACH.frog = REACH.treads; REACH.retro = { ...REACH.treads, retro: [0.3, 0.12] };
+/* the frog's head and the retro one are taller, wider and deeper than the others: what is worn on a head sits this much further out */
+const ON = {
+  frog: { lightbar: [0, 0.4, 0], crown: [0, 0.41, 0], horns: [0, 0.4, 0], dish: [0, 1.07, 0.35] /* on top, or it would turn into the head */ },
+  retro: { lightbar: [0, 0.13, 0], crown: [0, 0.13, 0], horns: [0, 0.13, 0], dish: [-0.1, 0.81, 0.35] },
+};
 
 /* ---------- the robot ----------
    Stands on y = 0, faces +z, about 2.6 units tall. animate(t, { speed, turn, wave, look }) poses it for time t (seconds). */
 export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
-  const r = clean(recipe), frog = froggy(r), dye = (k) => (frog && r[k] === 'mint' ? FROG_GREEN : PAINT[r[k]]), level = LEVEL[detail] ?? 0, S = faceScreen(r, level === 2), root = new THREE.Group(), own = [S]; root.name = r.name;
+  const r = clean(recipe), frog = froggy(r), more = extra(r), dye = (k) => (frog && r[k] === 'mint' ? FROG_GREEN : PAINT[r[k]]), level = LEVEL[detail] ?? 0, S = faceScreen(r, level === 2), root = new THREE.Group(), own = [S]; root.name = r.name;
   const lift = node(root, 'lift'), drive = node(lift, 'drive'), torso = node(lift, 'torso', 0, 1.3, 0), head = node(torso, 'head', 0, 0.56, 0), wide = r.body === 'crate' ? 0.66 : r.body === 'capsule' ? 0.56 : 0.62;
-  const M = level ? allCoats(dye('paint'), dye('accent'), GLOW[r.glow], level === 2, frog) : coats(dye('paint'), dye('accent'), GLOW[r.glow], frog), joints = [], list = [];
+  const M = level ? allCoats(dye('paint'), dye('accent'), GLOW[r.glow], level === 2, more) : coats(dye('paint'), dye('accent'), GLOW[r.glow], more), joints = [], list = [];
   /* hangs a part and everything that turns on it under a node */
   function hang(to, p, near) {
     if (!level) for (const { k, g } of split(p, near)) { const m = new THREE.Mesh(g, M[k]); m.name = ''; m.castShadow = m.receiveShadow = true; to.add(m); }
     else { const b = baked(p, near, false); if (b) { list.push([b, joints.push(to) - 1]); if (loose) to.add(new THREE.Mesh(looseShape(b), M)); } }
-    if (p.data.track && level < 2) to.add(linkMesh(level, M));
+    if (p.data.track && level < 2) to.add(linkMesh(level, M, p.data.rubber));
     for (const c of p.kids) { const n = node(to, c.name, ...c.at); n.rotation.set(...c.turn); Object.assign(n.userData, c.data); hang(n, c, near.map((q) => [q[0] - c.at[0], q[1] - c.at[1], q[2] - c.at[2], q[3], q[4], q[5]])); }
   }
   const BELLY = [0, 0, 0, 0.56, 0.5, 0.44], brow = r.head === 'cyclops' ? r.face : '';
@@ -227,7 +252,7 @@ export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
   if (!level) { const t = plateText(r), m = new THREE.Mesh(memo('pt', () => new THREE.PlaneGeometry(0.196, 0.0735)), t.m), [y, z] = PLATE[r.body]; m.position.set(0.055, y, z); m.rotation.y = Math.PI; m.name = 'label'; m.receiveShadow = true; torso.add(m); own.push(t); }
   hang(head, make('head', r.head, level, brow)[0], [[0, -0.56, 0, 0.56, 0.5, 0.44]]);
   if (SCREEN[r.head]) { const m = new THREE.Mesh(screenShape(r.head, level), S.m); m.name = 'screen'; m.position.set(0, SCREEN[r.head][2], SCREEN[r.head][3]); m.receiveShadow = true; head.add(m); }
-  if (r.addon !== 'none') { const [b, h] = make('addon', r.addon, level); const at = r.head === 'frog' && ON_FROG[r.addon], hat = at ? node(head, 'hat', ...at) : head; hang(at && r.addon === 'dish' ? hat : torso, b, []); hang(hat, h, []); }
+  if (r.addon !== 'none') { const [b, h] = make('addon', r.addon, level); const at = ON[r.head]?.[r.addon], hat = at ? node(head, 'hat', ...at) : head; hang(at && r.addon === 'dish' ? hat : torso, b, []); hang(hat, h, []); }
   root.traverse((o) => { if (o.name === 'flame') { const m = new THREE.Mesh(flameShape(), flame(GLOW[r.glow])); m.name = 'burn'; o.add(m); } });
   const [L, R] = make('arms', r.arms, level).map((p, i) => { const s = i ? 1 : -1, a = node(torso, p.name, s * wide, 0.22, 0); hang(a, p, [[-s * wide, -0.22, 0, ...BELLY.slice(3)]]); return a; });
   if (level && !loose) own.push(weld(root, list, joints, M, r.name));

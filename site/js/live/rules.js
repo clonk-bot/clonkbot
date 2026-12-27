@@ -34,9 +34,9 @@ export function tips(name, free) { const base = String(name).replace(/[^A-Za-z0-
 
 /* ---------- robots ---------- */
 /* a build code with the robot's name replaced by the player's, or null when it is not a build code */
-const CHOICES = [6, 4, 5, 5, 7, 5, 8, 8, 7];
+const CHOICES = [7, 5, 6, 6, 7, 5, 8, 8, 7];
 export function cleanBuild(code, name) { const m = /^[a-z0-9_]{1,24}-(\d{9})$/.exec(typeof code === 'string' ? code : ''); if (!m || [...m[1]].some((d, i) => +d >= CHOICES[i])) return null; return (String(name || 'robot').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'robot') + '-' + m[1]; }
-export const DRIVES = ['treads', 'legs', 'wheels', 'hover', 'treads']; /* the last is the frog's */
+export const DRIVES = ['treads', 'legs', 'wheels', 'hover', 'treads', 'treads']; /* the last two are the frog's and the retro ones */
 export const driveOf = (build) => DRIVES[+String(build).split('-')[1]?.[2]] || 'treads';
 /* the starter robots drive for the computer: name and build code */
 export const BOTS = ['bolt-000100000', 'ember_fox-221042270', 'moss_hauler-310051361', 'sky_medic-023110032', 'night_drill-410301704', 'scout_bot-102104173', 'rose_guard-201261611', 'blue_courier-322123460', 'violet_dj-011153526', 'siren_unit-112034044', 'gold_king-403262135', 'pit_miner-301332262'].map((build) => ({ name: build.split('-')[0], build }));

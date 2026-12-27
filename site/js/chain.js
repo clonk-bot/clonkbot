@@ -161,7 +161,7 @@ export function createChain(dialog, { say = () => {}, onState } = {}) {
     });
   }
   const final = (t) => Object.assign(new Plain(t), { final: true });
-  const build = (code) => { const r = decode(code), m = r && /^([a-z0-9_]{1,24})-(\d{9})$/.exec(String(code).trim()); if (!m) throw final('That is not a clonkbot build.'); if (!mintable(r)) throw final('This robot has a frog part. The contract on Base was finished before those parts and cannot be changed, so it does not know them.'); return { name: m[1], digits: m[2] }; };
+  const build = (code) => { const r = decode(code), m = r && /^([a-z0-9_]{1,24})-(\d{9})$/.exec(String(code).trim()); if (!m) throw final('That is not a clonkbot build.'); if (!mintable(r)) throw final('This robot has a frog or retro part. The contract on Base was finished before those parts and cannot be changed, so it does not know them.'); return { name: m[1], digits: m[2] }; };
   return {
     get address() { return wallet()?.address ?? null; }, disconnectLocal: signOut, saveKey, get hosted() { return !!wallet()?.hosted; },
     connect: () => new Promise((resolve) => { if (wallet()) return resolve(wallet().address); D.start(() => resolve(null)); D.pick(() => { D.sent(); resolve(wallet().address); D.close(); }); }),

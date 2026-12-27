@@ -75,6 +75,7 @@ html:not(.dx-js) .doc+.doc{margin-top:96px}
 /* the parts bin: close-ups cut from the turntable stills */
 .dx-bin{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;margin:14px 0 4px;padding:0;list-style:none}
 .dx-bin.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dx-bin.seven{grid-template-columns:repeat(7,minmax(0,1fr))}
 .dx-bin li{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
 .dx-bin .cut{display:block;aspect-ratio:1;overflow:hidden;background:var(--bg-3) no-repeat;background-size:var(--s,300%) auto;background-position:var(--p,50% 50%)}
 .dx-bin b{display:block;padding:8px 12px 10px;font-size:14px;line-height:1.35}
@@ -151,7 +152,7 @@ html:not(.dx-js) .doc+.doc{margin-top:96px}
   .dx-arrow::after{right:-3.5px;top:auto;bottom:1px;transform:rotate(135deg)}
   .dx-tx{padding:18px 16px}
   .dx-digits{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .dx-bin,.dx-bin.six{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+  .dx-bin,.dx-bin.six,.dx-bin.seven{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
   .dx-tab td,.dx-tab th{padding:10px 13px}
   .dx-step{grid-template-columns:1fr}.dx-step .next{grid-column:auto}
   .dx-cards:is(.two,.pair){grid-template-columns:1fr 1fr}

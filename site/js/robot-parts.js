@@ -155,10 +155,10 @@ function chest(b, y, z) {
   for (let i = 0; i < 3; i++) b.add('brass', Bx(0.12, 0.024, 0.02, 0.005), -0.085, y + 0.07 - i * 0.052, z + 0.034); if (q === 0) for (const s of [-1, 1]) { b.add('alu', Cy(0.014, 0.017, 0.022, 14, 0.003), -0.085 + s * 0.034, y - 0.096, z + 0.034, HP); b.add('red', Ba(0.0085, 10), 0.052 + s * 0.022, y - 0.096, z + 0.028); }
 }
 /* pressed panels on a round body whose radius at height y is R(y): each has a gap around it and a bolt in every corner */
-function shells(b, R, y0, y1, n, turn, kind, { lift = 0, only, deep = 0.028, r = 0.04, rows = 3, gap = 0.016, fix = true } = {}) {
+function shells(b, R, y0, y1, n, turn, kind, { lift = 0, only, deep = 0.028, r = 0.04, rows = 3, gap = 0.016, fix = true, fill = at(3, 1) } = {}) {
   if (q === 2) { b.add(kind, memo(`sl${y0},${y1}`, () => lathe([0, 0.33, 0.67, 1].map((u) => { const y = y0 - 0.012 + (y1 - y0 + 0.024) * u; return [R(y), y]; }), 14))); return; }
   const ym = (y0 + y1) / 2, Rm = R(ym); for (let i = 0; i < n; i++) { if (only && !only.includes(i)) continue; const a0 = turn + (i / n) * TAU, w = (TAU / n) * Rm - gap;
-    b.add(kind, memo(`sh${kind}${y0},${y1},${n},${lift},${Rm}`, () => panel(w, y1 - y0, r, round([[0.004, -deep], [0, -deep], [0, lift], [0.03, lift]], 0.007, at(2, 1, 1)), { cs: at(4, 2, 1), sx: at(9, 5), sy: at(rows * 2 - 1, rows), fill: at(3, 1), back: false, shape: (x, y, z) => { const t = x / Rm, k = R(ym + y) + z; return [Math.sin(t) * k, ym + y, Math.cos(t) * k]; } })), 0, 0, 0, 0, a0, 0);
+    b.add(kind, memo(`sh${kind}${y0},${y1},${n},${lift},${Rm}`, () => panel(w, y1 - y0, r, round([[0.004, -deep], [0, -deep], [0, lift], [0.03, lift]], 0.007, at(2, 1, 1)), { cs: at(4, 2, 1), sx: at(9, 5), sy: at(rows * 2 - 1, rows), fill, back: false, shape: (x, y, z) => { const t = x / Rm, k = R(ym + y) + z; return [Math.sin(t) * k, ym + y, Math.cos(t) * k]; } })), 0, 0, 0, 0, a0, 0);
     if (fix && q < 2) for (const sx of [-1, 1]) for (const y of q ? [y1 - 0.045] : [y0 + 0.045, y1 - 0.045]) { const t = a0 + (sx * (w / 2 - 0.045)) / Rm, k = R(y) + lift - 0.001, e = (R(y - 0.02) - R(y + 0.02)) / 0.04; bolt(b, Math.sin(t) * k, y, Math.cos(t) * k, Math.sin(t), e, Math.cos(t), 0.0125); } }
 }
 const spline = (pts) => { const c = new THREE.SplineCurve(pts.map((p) => new THREE.Vector2(p[0], p[1]))), T = c.getPoints(80); return (y) => { if (y <= T[0].y) return T[0].x; for (let i = 1; i < T.length; i++) if (T[i].y >= y) { const a = T[i - 1], b = T[i]; return a.x + (b.x - a.x) * ((y - a.y) / (b.y - a.y || 1)); } return T.at(-1).x; }; };
@@ -214,10 +214,10 @@ export const TRACK = (() => {
 })();
 export const LINKS = 34;
 /* one link of the track: a cast shoe with a bar that bites, two pin bosses and a guide horn. Its outside is -y. */
-export function link(level) {
+export function link(level, rubber) {
   const was = q; q = level; care(level); const p = new Part('link', 0, 0, 0, 0.12), w = 0.4; p.add('track', q ? cube(w, 0.02, 0.066, 0.3) : box(w, 0.018, 0.066, 0.004, 0.3), 0, -0.004, 0); p.add('track', q ? cube(w * 0.96, 0.026, 0.02, 0.7) : box(w * 0.96, 0.026, 0.02, 0.005, 0.7), 0, -0.012, 0.012);
   if (q === 0) { for (const s of [-1, 1]) { p.add('track', cube(0.055, 0.024, 0.076, 0.4), s * 0.12, 0.008, 0); p.add('track', Bx(0.04, 0.032, 0.05, 0.006), s * 0.178, -0.004, 0); p.add('track', facet(lathe([[0.012, -0.01], [0.012, 0.008], [0, 0.01]], 6), 0.4), s * 0.204, 0.004, 0.028, 0, 0, -s * HP); } p.add('track', cube(0.03, 0.05, 0.034, 0.4), 0, 0.028, 0); }
-  q = was; care(was); return p;
+  if (rubber) p.list.forEach((i) => { i.k = 5; }); q = was; care(was); return p;
 }
 /* a wheel that a track runs on, along x: rim, spokes with holes between them, hub and nuts */
 function roller(w, R, wide, kind, s, spokes = 5) {
@@ -411,12 +411,15 @@ BODIES.frog = (b) => {
 };
 /* the usual treads and arms, in its colours and with covers of its own */
 const dye = (p, to) => { for (const i of p.list) if (to[i.k] !== undefined) i.k = to[i.k]; for (const c of p.kids) dye(c, to); };
-DRIVES.frog = (d) => {
-  DRIVES.treads(d); dye(d, { 1: 3 }); d.list.forEach((i) => { if (i.k === 3) i.k = 14; });
+function over() {
   /* the cover follows the track from behind the top wheel down to the front one */
   const N = TRACK.length - 1, way = []; for (let i = 0; i <= N; i++) way.push([-TRACK[i].x, TRACK[i].y]); let top = 0; way.forEach((p, i) => { if (p[1] > way[top][1]) top = i; }); const dir = way[(top + 3) % N][0] > way[top][0] ? 1 : -1, len = [0]; const path = [way[top]]; for (let i = 1; len.at(-1) < 0.62; i++) { const p = way[(top + dir * i + N * 4) % N], o = path.at(-1); path.push(p); len.push(len.at(-1) + Math.hypot(p[0] - o[0], p[1] - o[1])); }
   const spot = (s) => { if (s <= 0) { const m = spot(-s + 1e-6); return s === 0 ? [path[0], [0, 1]] : [[2 * path[0][0] - m[0][0], m[0][1]], [-m[1][0], m[1][1]]]; } let i = 1; while (i < len.length - 1 && len[i] < s) i++; const f = Math.min(1, (s - len[i - 1]) / (len[i] - len[i - 1] || 1)), a = path[i - 1], c = path[i], g = [c[0] - a[0], c[1] - a[1]], l = Math.hypot(...g) || 1; return [[a[0] + g[0] * f, a[1] + g[1] * f], [-g[1] / l, g[0] / l].map((v) => v * (g[0] < 0 ? -1 : 1))]; };
   const bend = (mid) => (x, y, z) => { const [p, n] = spot(mid + y), a = spot(mid + y - 0.03)[1], c = spot(mid + y + 0.03)[1], m = [a[0] + c[0] + n[0], a[1] + c[1] + n[1]], l = Math.hypot(...m) || 1, u = 0.05 + z; return [-x, p[1] + m[1] / l * u, p[0] + m[0] / l * u]; };
+  return bend;
+}
+DRIVES.frog = (d) => {
+  DRIVES.treads(d); dye(d, { 1: 3 }); d.list.forEach((i) => { if (i.k === 3) i.k = 14; }); const bend = over();
   for (const t of d.kids) { if (t.name !== 'tread') continue; t.list = t.list.filter((i) => i.m[13] < 0.36); for (const i of t.list) if (i.k === 3) i.k = 0;
     t.add('paint', memo('fc0', () => panel(0.47, 0.86, 0.07, round([[0.05, -0.005], [0.012, -0.03], [0, -0.03], [0, 0.028, 0.02], [0.03, 0.05, 0.02], [0.05, 0.05]], 0.01, at(3, 1, 1)), { cs: at(5, 2, 1), sy: at(20, 12, 7), sx: 2, fill: at(3, 2, 1), shape: bend(0.09) })));
     t.add('accent', memo('fc1', () => panel(0.27, 0.25, 0.05, round([[0, 0.03], [0, 0.062], [0.02, 0.068]], 0.008, at(3, 1, 1)), { cs: at(5, 2, 1), sy: at(8, 5, 3), fill: at(3, 2, 1), back: false, shape: bend(0.3) }))); for (const x of [-0.105, 0.105]) for (const y of [-0.095, 0.095]) { const p = bend(0.3)(x, y, 0.066), o = bend(0.3)(x, y, 0.166); bolt(t, ...p, o[0] - p[0], o[1] - p[1], o[2] - p[2], 0.0125, 'brass'); }
@@ -436,16 +439,91 @@ function frogArm(s) {
   if (q < 2) { for (const z of [-0.06, 0.06]) for (const y of [-0.125, 0.025]) bolt(a, X + s * 0.2, y, z, s, 0, 0, 0.0115, 'brass'); bolt(a, X + s * 0.05, -0.2, 0.15, 0, 0, 1, 0.0135, 'brass'); } return a;
 }
 
+/* ---------- the retro set: an old television with soft corners, on a round body ---------- */
+HEADS.retro = (h) => {
+  /* the shell swells between its corners and tightens towards the glass */
+  const W = 1.38, H = 1.02, Y = 0.54, puff = (x, y, z) => { const k = Math.min(1, Math.max(0, (0.4 - z) / 0.42)), u = (2 * x) / W, v = (2 * y) / H; return [x * (1 + 0.045 * k * (1 - v * v)), y * (1 + 0.05 * k * (1 - u * u)), z - (z < -0.3 ? 0.05 * (1 - u * u) * (1 - v * v) : 0)]; };
+  h.add('dark', Bl(1.16, 0.8, 0.74, 0.16, 0.02), 0, Y, -0.03);
+  h.add('accent', memo('rt0', () => panel(W, H, 0.25, round([[0.03, 0.0], [0, 0.0], [0, 0.2, 0.05], [0.028, 0.34, 0.08], [0.07, 0.405, 0.04], [0.105, 0.41], [0.115, 0.33]], 0.012, at(4, 2, 1)), { cs: at(10, 5, 3), sx: at(8, 4, 2), sy: at(8, 4, 2), back: false, front: false, shape: puff })), 0, Y, 0);
+  h.add('accent', memo('rt1', () => panel(W, H, 0.25, round([[0.3, -0.5], [0.17, -0.5, 0.1], [0.05, -0.4, 0.12], [0.004, -0.2, 0.08], [0, -0.012], [0.03, -0.012]], 0.012, at(5, 2, 1)), { cs: at(10, 5, 3), sx: at(8, 4, 2), sy: at(8, 4, 2), fill: at(3, 2, 1), front: false, shape: puff })), 0, Y, 0);
+  h.add('brass', memo('rt6', () => panel(1.165, 0.805, 0.16, round([[0, -0.05], [0, 0.026], [0.018, 0.034], [0.044, 0.026], [0.054, -0.02]], 0.008, at(2, 1, 1)), { cs: at(8, 4, 3), back: false, front: false, e: 0.2 })), 0, Y, 0.405);
+  for (const s of [-1, 1]) {
+    /* the dials: a cream cup and a turned brass knob */
+    const x = s * 0.7, y = 0.52, z = -0.1; h.aim('dark', Cy(0.24, 0.24, 0.1, 40), s * 0.67, y, z, s, 0, 0);
+    h.aim('paint', La('rt2', [[0, 0], [0.265, 0], [0.275, 0.02], [0.262, 0.08, 0.02], [0.205, 0.135, 0.02], [0, 0.135]], 56, 0.014), x, y, z, s, 0, 0);
+    h.aim('brass', La('rt3', [[0, 0.12], [0.182, 0.12], [0.188, 0.15], [0.18, 0.165], [0.165, 0.17], [0.158, 0.2], [0.14, 0.225, 0.012], [0.11, 0.24], [0.1, 0.228], [0.08, 0.228], [0.072, 0.25], [0.032, 0.262], [0.026, 0.25], [0, 0.25]], 52, 0.005), x, y, z, s, 0, 0);
+    if (q === 0) for (let i = 0; i < 4; i++) { const a = -0.24 + i * 0.16, p = [x + s * 0.108, y + Math.sin(a) * 0.234, z + Math.cos(a) * 0.234]; h.add('dark', Bx(0.05, 0.014, 0.018, 0.003), ...p, -a, s * -0.85, 0); }
+    /* a brass plate with a switch and a knob, and three cooling slots below it */
+    const px = s * 0.708, pz = 0.255; h.aim('brass', memo('rt4', () => panel(0.088, 0.3, 0.042, round([[0, -0.03], [0, 0.012], [0.01, 0.016]], 0.004, at(2, 1, 1)), { cs: at(6, 3, 1), back: false, shape: (a, b, c) => [a, c, -b] })), px, 0.62, pz, s, 0, 0, s * HP);
+    if (q < 2) { h.aim('dark', Cy(0.026, 0.028, 0.022, 20, 0.004), px + s * 0.02, 0.69, pz, s, 0, 0); h.aim('metal', La('rt5', [[0, 0], [0.032, 0], [0.032, 0.022], [0.024, 0.032], [0.01, 0.034], [0, 0.03]], 22, 0.004), px + s * 0.012, 0.565, pz, s, 0, 0); }
+    if (q < 2) for (let i = 0; i < 3; i++) h.add('dark', Bl(0.03, 0.09, 0.016, 0.007, 0.004), s * 0.704, 0.25, 0.1 + i * 0.045, -0.16, 0, 0);
+    if (q < 2) for (const [yy, zz] of [[0.9, 0.2], [0.9, -0.26], [0.2, -0.26]]) bolt(h, s * 0.69, yy, zz, s, 0, 0, 0.013, 'brass');
+  }
+  const a = h.node('antenna', -0.4, 1.045, -0.1); a.add('brass', La('fa0', [[0, 0], [0.066, 0], [0.066, 0.035], [0.05, 0.045], [0.05, 0.08], [0.036, 0.09], [0, 0.09]], 24, 0.006)); a.add('metal', Cy(0.014, 0.02, 0.24, 12, 0.002), -0.025, 0.19, 0, 0, 0, 0.2); a.add('metal', Cy(0.032, 0.036, 0.03, 16, 0.004), -0.047, 0.295, 0, 0, 0, 0.2); a.add('accent', Ba(0.088, 28), -0.064, 0.38, 0);
+  vent(h, 0, 0.6, -0.545, 0.6, 0.26, 6, Math.PI, 'accent'); if (q < 2) for (const x of [-0.42, 0.42]) for (const y of [0.24, 0.84]) bolt(h, x, y, -0.508, 0, 0, -1, 0.014, 'brass');
+};
+/* its body: an egg in cream plates, with a small level meter on the chest */
+BODIES.retro = (b) => {
+  const R = spline([[0.2, -0.54], [0.36, -0.47], [0.5, -0.3], [0.575, -0.06], [0.57, 0.14], [0.49, 0.33], [0.36, 0.45], [0.25, 0.49]]), skin = [], m = at(18, 11, 7); for (let i = 0; i <= m; i++) { const y = -0.535 + (i / m) * 1.02; skin.push([Math.max(0.16, R(y) - 0.03), y, 0]); }
+  b.add('dark', memo('rb0', () => lathe([[0, -0.535], ...skin, [0, 0.485]], at(44, 26, 14))));
+  const o = { gap: 0.009, r: 0.018, deep: 0.02, fix: false, rows: 6, fill: at(9, 5) }; shells(b, R, -0.1, 0.44, 4, 0, 'paint', o); shells(b, R, -0.485, -0.109, 4, 0, 'paint', { ...o, rows: 4 });
+  const on = (dx, dy, lift = 0) => (x, y, z) => { const t = (x + dx) / 0.57, k = R(y + dy) + z + lift; return [Math.sin(t) * k, y + dy, Math.cos(t) * k]; }, set = (key, kind, w, h, r, x, y, up, back = 0) => { b.add(kind, memo(key, () => panel(w, h, r, round([[0, -0.012], [0, up], [0.012, up + 0.004]], 0.005, at(2, 1, 1)), { cs: at(5, 2, 1), sx: at(8, 4, 2), sy: at(8, 4, 2), fill: at(3, 2, 1), back: false, shape: on(x, y), e: 0.16 })), 0, 0, 0, 0, back, 0); };
+  const pin = (x, y, r = 0.0125, up = 0) => { const [X, , Z] = on(x, y, up)(0, 0, 0), e = (R(y - 0.02) - R(y + 0.02)) / 0.04; bolt(b, X, y, Z, X, e * 0.5, Z, r, 'brass'); };
+  /* the meter: a dark glass with three bars, and two slots beside it */
+  set('rb1', 'brass', 0.25, 0.235, 0.045, 0.1, 0.2, 0.008); set('rb2', 'plum', 0.22, 0.205, 0.034, 0.1, 0.2, 0.013);
+  for (let i = 0; i < 3; i++) { const h = 0.036 + i * 0.036; set('rb3' + i, 'glow', 0.032, h, 0.003, 0.054 + i * 0.047, 0.148 + h / 2, 0.02); }
+  if (q < 2) for (const x of [-0.1, -0.062]) set('rb4' + x, 'dark', 0.018, 0.09, 0.008, x, 0.225, 0.006);
+  /* the violet plate over the belly, one more on each flank and the slot under it */
+  set('rb5', 'brass', 0.5, 0.232, 0.05, 0.02, -0.155, 0.01); set('rb6', 'accent', 0.474, 0.206, 0.04, 0.02, -0.155, 0.017);
+  for (const s of [-1, 1]) set('rb7' + s, 'accent', 0.2, 0.2, 0.04, s * 0.72, -0.2, 0.012);
+  if (q < 2) { set('rb8', 'brass', 0.176, 0.07, 0.034, 0.02, -0.345, 0.01); set('rb9', 'dark', 0.142, 0.038, 0.018, 0.02, -0.345, 0.016); }
+  for (const [x, y] of [[-0.3, 0.3], [0.36, 0.3], [-0.38, 0.02], [0.38, 0.02], [-0.38, -0.3], [0.38, -0.3], [-0.22, -0.42], [0.24, -0.42]]) pin(x, y);
+  b.add('metal', La('fb5', [[0, -0.55], [0.3, -0.55], [0.36, -0.52], [0.36, -0.49], [0, -0.49]], 40, 0.01)); mount(b, 0.62, 0.22, 0.4); if (q < 2) for (const s of [-1, 1]) b.aim('rubber', gaiter(0.16, 0.15, 0.1, 3, 'r'), s * 0.44, 0.22, 0, s, 0, 0);
+  pack(b, 0.12, -0.585); neck(b);
+};
+/* its treads: a cream cover from the back over the top and down the front, and a plate on the inner side */
+DRIVES.retro = (d) => {
+  DRIVES.treads(d); dye(d, { 1: 3 }); d.list.forEach((i) => { if (i.k === 3) i.k = 2; }); const bend = over();
+  for (const t of d.kids) { if (t.name !== 'tread') continue; const s = Math.sign(t.at[0]); t.data.rubber = true; t.list = t.list.filter((i) => i.m[13] < 0.36); for (const i of t.list) if (i.k === 3) i.k = 0;
+    t.add('paint', memo('rc0', () => panel(0.5, 1.06, 0.1, round([[0.05, -0.01], [0.012, -0.045], [0, -0.045], [0, 0.03, 0.03], [0.045, 0.058, 0.03], [0.07, 0.06]], 0.012, at(4, 1, 1)), { cs: at(8, 3, 2), sy: at(24, 14, 8), sx: 2, fill: at(3, 2, 1), shape: bend(0.13) })));
+    t.add('brass', memo('rc1', () => panel(0.31, 0.29, 0.06, round([[0, 0.03], [0, 0.063], [0.01, 0.066]], 0.005, at(2, 1, 1)), { cs: at(6, 2, 1), sy: at(8, 5, 3), fill: at(3, 2, 1), back: false, shape: bend(0.42) }))); t.add('accent', memo('rc2', () => panel(0.284, 0.264, 0.05, round([[0, 0.04], [0, 0.071], [0.014, 0.076]], 0.006, at(2, 1, 1)), { cs: at(6, 2, 1), sy: at(8, 5, 3), fill: at(3, 2, 1), back: false, shape: bend(0.42), e: 0.16 })));
+    t.add('accent', memo('rc3', () => panel(0.22, 0.17, 0.045, round([[0, 0.04], [0, 0.066], [0.014, 0.07]], 0.006, at(2, 1, 1)), { cs: at(5, 2, 1), sy: at(8, 5, 3), fill: at(3, 2, 1), back: false, shape: bend(-0.2), e: 0.16 })));
+    for (const x of [-0.19, 0.19]) for (const y of [-0.32, 0.08]) { const p = bend(0.13)(x, y, 0.056), o = bend(0.13)(x, y, 0.156); bolt(t, ...p, o[0] - p[0], o[1] - p[1], o[2] - p[2], 0.0135, 'brass'); }
+    if (q < 2) { t.add('paint', Bl(0.05, 0.27, 0.34, 0.07, 0.016), -s * 0.215, 0.0, -0.17); for (const [y, z] of [[0.08, -0.29], [0.08, -0.05], [-0.08, -0.05]]) bolt(t, -s * 0.24, y, z, -s, 0, 0, 0.016, 'brass'); t.aim('dark', Cy(0.036, 0.036, 0.012, 22, 0.004), -s * 0.24, -0.075, -0.28, -s, 0, 0); }
+  }
+};
+/* its arms: turned shells with a plate let into each, and round fingertips */
+const pod = (key, prof) => memo(key, () => lathe(round(prof, 0.02, at(3, 1, 1)), at(40, 20, 12)));
+const slip = (key, w, h, R, up) => memo(key, () => panel(w, h, 0.034, round([[0, -0.02], [0, up], [0.012, up + 0.004]], 0.005, at(2, 1, 1)), { cs: at(5, 2, 1), sx: at(8, 4, 2), sy: at(8, 4, 2), fill: at(5, 3, 1), e: 0.16, back: false, shape: (x, y, z) => { const k = R(y) + z, t = x / R(0); return [Math.sin(t) * k, y, Math.cos(t) * k]; } }));
+ENDS.retro = (e) => {
+  e.add('dark', Cy(0.082, 0.086, 0.05, 24), 0, -0.01, 0); e.add('paint', memo('rh0', () => panel(0.25, 0.2, 0.075, round([[0.06, -0.08], [0.025, -0.075], [0, -0.045], [0, 0.045], [0.025, 0.075], [0.06, 0.08]], 0.02, at(3, 1, 1)), { cs: at(8, 3, 1), fill: at(2, 1, 1), e: 0.25, shape: (x, y, z) => [x * (1 + y * 0.9), y, z] })), 0, -0.12, 0);
+  for (const z of [-1, 1]) if (q < 2 || z > 0) e.add('accent', Bl(0.145, 0.105, 0.02, 0.03, 0.008), 0, -0.115, z * 0.081);
+  const digit = (x, y, turn, k) => { const f = e.node('finger', x, y, 0, {}, [0, 0, turn]); if (q < 2) { f.add('dark', Cy(0.034, 0.034, 0.074, 16, 0.006), 0, -0.018, 0); f.add('rubber', gaiter(0.03, 0.03, 0.03, 2, 'd'), 0, -0.058, 0); }
+    f.add('paint', La('rh1', [[0, -0.115], [0.041, -0.115], [0.046, -0.1], [0.044, -0.055], [0.038, -0.045], [0, -0.045]], 22, 0.007, { e: 0.2 }), 0, 0, 0, 0, 0, 0, [1, k, 1]);
+    f.add('accent', memo('rh2', () => { const n = at(8, 5, 2), P = [[0, -0.2]]; for (let i = 1; i <= n; i++) { const t = (i / n) * HP; P.push([Math.sin(t) * 0.05, -0.15 - Math.cos(t) * 0.05]); } P.push([0.048, -0.122], [0.04, -0.114], [0, -0.114]); return lathe(P, at(22, 12, 7), { e: 0.1 }); }), 0, 0.115 * (1 - k), 0); };
+  for (let i = 0; i < 3; i++) digit((i - 1) * 0.09, -0.2, (i - 1) * 0.3, i === 1 ? 1.08 : 1); digit(0.125, -0.115, 1.05, 0.92);
+};
+function retroArm(s) {
+  const a = arm(s, 'retro'), X = s * 0.06, f = a.kids.find((k) => k.name === 'fore'); a.list.forEach((i) => { if (i.k === 1) i.k = 4; }); a.list = a.list.filter((i) => i.g !== kept.get(q + 'sh1'));
+  const U = spline([[0.09, -0.19], [0.15, -0.13], [0.178, -0.02], [0.165, 0.09], [0.1, 0.165]]), F = spline([[0.1, -0.16], [0.128, -0.12], [0.146, 0], [0.13, 0.1], [0.095, 0.15]]), n = at(12, 7, 4), run = (S, h) => Array.from({ length: n + 1 }, (_, i) => { const y = -h + (2 * h * i) / n; return [S(y), y, 0]; });
+  a.add('paint', memo('ra0', () => lathe([[0, -0.19], ...run(U, 0.175), [0, 0.175]], at(44, 22, 12), { e: 0.3 })), X + s * 0.05, -0.05, 0);
+  for (const [t, k] of [[0, 0], [s * HP, 1]]) a.add('accent', slip('ra1', 0.17, 0.18, U, 0.006), X + s * 0.05, -0.05, 0, 0, t + s * 0.0 * k, 0); if (q < 2) for (const t of [s * 0.78, s * 2.35]) bolt(a, X + s * 0.05 + Math.sin(t) * 0.158, -0.155, Math.cos(t) * 0.158, Math.sin(t), -0.3, Math.cos(t), 0.0135, 'brass');
+  /* the forearm loses its flat panels and gets a turned shell */
+  f.list = f.list.filter((i) => i.k !== 0 && i.k !== 1 && !(Math.abs(i.m[14]) > 0.115 && i.m[13] < -0.1 && i.m[13] > -0.3));
+  f.add('paint', memo('ra2', () => lathe([[0, -0.16], ...run(F, 0.15), [0, 0.15]], at(44, 22, 12), { e: 0.3 })), 0, -0.21, 0); for (const t of [0, s * HP]) f.add('accent', slip('ra3', 0.14, 0.17, F, 0.006), 0, -0.21, 0, 0, t, 0);
+  if (q < 2) for (const t of [s * 0.8, s * 2.4]) bolt(f, Math.sin(t) * 0.134, -0.31, Math.cos(t) * 0.134, Math.sin(t), -0.3, Math.cos(t), 0.0125, 'brass'); return a;
+}
+
 /* ---------- finished, and kept: colours never change a shape ---------- */
 const parts = new Map();
 /* level 0, 1 or 2; key is part and variant. Gives a list of Parts, in the order they are bolted on. */
 export function make(key, variant, level, face) {
   const id = [key, variant, level, face].join(); if (parts.has(id)) return parts.get(id); q = level; care(level); const p = new Part(''); let out;
   if (key === 'head') { p.up = 1.86; HEADS[variant](p, face); out = [p]; } else if (key === 'body') { p.up = 1.3; BODIES[variant](p); out = [p]; } else if (key === 'drive') { DRIVES[variant](p); out = [p]; }
-  else if (key === 'arms') out = [-1, 1].map((s) => (variant === 'frog' ? frogArm(s) : arm(s, variant))); else { const h = new Part('', 0, 0, 0, 1.86); p.up = 1.3; ADDONS[variant](p, h); out = [p, h]; }
+  else if (key === 'arms') out = [-1, 1].map((s) => (variant === 'frog' ? frogArm(s) : variant === 'retro' ? retroArm(s) : arm(s, variant))); else { const h = new Part('', 0, 0, 0, 1.86); p.up = 1.3; ADDONS[variant](p, h); out = [p, h]; }
   parts.set(id, out); return out;
 }
 /* the screen of each head: width, height, where it sits and how far its glass bulges */
-export const SCREEN = { tube: [0.86, 0.6, 0.48, 0.412, 0.05], dome: [0.78, 0.5, 0.5, 0.545, 0.045], visor: [0.86, 0.3, 0.54, 0.478, 0.035], bucket: [0.64, 0.4, 0.5, 0.55, 0.035] };
+export const SCREEN = { tube: [0.86, 0.6, 0.48, 0.412, 0.05], dome: [0.78, 0.5, 0.5, 0.545, 0.045], visor: [0.86, 0.3, 0.54, 0.478, 0.035], bucket: [0.64, 0.4, 0.5, 0.55, 0.035], retro: [1.05, 0.69, 0.54, 0.397, 0.055] };
 /* where the maker's plate sits on the back of each body: height and depth */
-export const PLATE = { barrel: [0.012, -0.6465], crate: [0.092, -0.5015], capsule: [0.012, -0.4915], frog: [0.012, -0.5915] };
+export const PLATE = { barrel: [0.012, -0.6465], crate: [0.092, -0.5015], capsule: [0.012, -0.4915], frog: [0.012, -0.5915], retro: [0.012, -0.6465] };
