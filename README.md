@@ -282,7 +282,7 @@ Stop anywhere, move the camera, choose one of five faces and a pose, and save a 
 
 Every transaction has a value of 0 ETH. Connect a wallet you have, or get one with an email address. You approve each transaction in your own wallet and pay the network's gas; clonkbot adds nothing. It never asks for token approvals, a recovery phrase or a private key.
 
-**The contract is not on Base yet.** Anyone can put it there with one transaction. Until then these features offer that step first, except stamps, which work without it.
+The contract has been on Base since 27 December 2026: [see it on basescan.org](https://basescan.org/address/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af). Stamps work without it.
 
 ## How it works
 
@@ -405,7 +405,8 @@ If you add a Content Security Policy, allow `connect-src 'self' https://mainnet.
 
 | | |
 | --- | --- |
-| Address | `0x156b278A776fb809Aac7ECa0A4bc17E2364D99af` |
+| Address | [`0x156b278A776fb809Aac7ECa0A4bc17E2364D99af`](https://basescan.org/address/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af) |
+| On Base since | 27 December 2026 |
 | Token | ERC-721 with the enumerable extension, name `clonkbot`, symbol `CLONK` |
 | Compiler | solc 0.8.28, settings in `contracts/build.mjs` |
 | Library | OpenZeppelin Contracts 5.4.0 |
@@ -421,7 +422,7 @@ If you add a Content Security Policy, allow `connect-src 'self' https://mainnet.
 | `robotsOf`, `robot`, `picture`, `tokenURI` | Read robots and their pictures |
 | `boardNow`, `board`, `streakOf`, `beacons` | Read everything else |
 
-The address follows from the code, so it is known before the contract exists. Any change to the contract, to `art.mjs` or to the parts and colours in `site/js/robot.js` that it draws gives a new address, and the site then talks to that one.
+The address follows from the code, so nobody could have put different code there. Any change to the contract, to `art.mjs` or to the parts and colours in `site/js/robot.js` that it draws gives a new address, and the site then talks to that one.
 
 ### Build and test it
 

@@ -481,7 +481,7 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <h1 tabindex="-1">Base features</h1>
 <p class="lead">Five things that live in a contract on Base, chain 8453.</p>
 <p>They are in the <b>Base</b> panel of the workshop, under <b>More</b> and then <b>Base</b> on a phone. The leaderboard and the beacons are in the menu on the island too. Until you open one of them, no page of this site talks to the network.</p>
-<p class="dx-note">The contract is not on Base until somebody sends the one transaction that puts it there. Until then the panel says so, and offers that step to whoever needs the contract first. <a href="#contract-deploy">Putting it on Base</a></p>
+<p class="dx-note">The contract has been on Base since 27 December 2026. <a href="https://basescan.org/address/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af" target="_blank" rel="noopener">See it on basescan.org</a></p>
 <h2 id="base-mint">Mint</h2>
 <p>Minting makes a build an NFT that belongs to your address. Each set of nine parts can be minted once, whatever its name, so there are at most 3,763,200 of them. The panel tells you whether yours is still free.</p>
 <p>The picture is an SVG that the contract draws from the parts and colours. The name, the picture and the list of parts are all in the contract, so nothing depends on this site or on a file server.</p>
@@ -513,10 +513,10 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <tr><td>Upgrades</td><td>None. What is deployed stays as it is.</td></tr>
 <tr><td>Outside audit</td><td>None. It has its own tests, but no outside firm has reviewed it.</td></tr>
 </tbody></table></div>
-<h2 id="contract-deploy">Putting it on Base</h2>
-<p>The address is known before the contract exists. It follows from the code itself through CREATE2, so it is the same whoever sends the transaction, and nobody can put different code there.</p>
-<p>The contract is not on Base until somebody sends that one transaction. When it is missing, the dialog of any Base feature offers <b>Put it on Base</b> first and then carries on with what you wanted to do. It is needed once, for everybody, and gives you no special rights.</p>
-<p>It uses about 5 million gas, because the whole contract is written to the network. On 24 December 2026 that came to roughly 0.00003 ETH. The dialog shows the current estimate before you decide.</p>
+<h2 id="contract-deploy">How it got on Base</h2>
+<p>The address follows from the code itself through CREATE2. It is the same whoever sends the transaction, and nobody could have put different code there.</p>
+<p>The one transaction that creates it was sent on 27 December 2026. It was needed once, for everybody, and gave the sender no special rights. If you run your own copy of clonkbot with a changed contract, the dialog of any Base feature offers <b>Put it on Base</b> first.</p>
+<p>It uses about 5 million gas, because the whole contract is written to the network. In December 2026 that came to roughly 0.00003 ETH.</p>
 <div class="dx-tab"><table><tbody>
 <tr><td>Sent to</td><td><code>0x4e59b44847b379578588920cA78FbF26c0B4956C</code>, the standard CREATE2 deployer</td></tr>
 <tr><td>Salt</td><td><code>keccak256("clonkbot:1")</code></td></tr>
@@ -861,7 +861,7 @@ renderer.setAnimationLoop(() => {
 <h3>Not enough ETH for the fee</h3>
 <p>Gas is paid in ETH on Base. ETH that you hold on another network does not count, even at the same address.</p>
 <h3>It wants me to put the contract on Base</h3>
-<p>The contract is not there until somebody sends the one transaction that creates it. You can be that person, or close the dialog and come back later. <a href="#contract-deploy">Putting it on Base</a> explains it.</p>
+<p>The contract is already there, so this means that the page could not see it. Close the dialog, reload the page and try again. On your own copy with a changed contract it is a normal first step. <a href="#contract-deploy">How it got on Base</a></p>
 <h3>This exact build is already minted</h3>
 <p>Somebody owns those nine parts. Change one of them, even only the glow, and it is a different robot. A new name alone does not help.</p>
 <h3>The network could not work out a fee</h3>
@@ -877,7 +877,7 @@ renderer.setAnimationLoop(() => {
 <p class="lead">What is in each release.</p>
 <h2 id="changelog-2-1-1">2.1.1</h2>
 <p><time datetime="2026-12-27">27 December 2026 (UTC)</time>. Phone wallets, email wallets and a fuller menu.</p>
-<ul class="list"><li>Connect a phone wallet or an email address, not only a browser extension. <a href="#wallets">Wallets</a></li><li>The menu leads to every part of the site, and is there on wide screens too.</li><li>clonkbot is online at clonkbot.one, and on X as @clonk_bot.</li></ul>
+<ul class="list"><li>Connect a phone wallet or an email address, not only a browser extension. <a href="#wallets">Wallets</a></li><li>The menu leads to every part of the site, and is there on wide screens too.</li><li>The contract is on Base, so minting, times, check-ins and beacons are open to everyone. <a href="#contract">The contract</a></li><li>Copy your address from the Base panel.</li><li>clonkbot is online at clonkbot.one, and on X as @clonk_bot.</li></ul>
 <h2 id="changelog-2-1-0">2.1.0</h2>
 <p><time datetime="2026-12-26">26 December 2026 (UTC)</time>. Robots built like machines, a busier island, and company on the road.</p>
 <figure><img class="dx-pic" src="../assets/render/local-desert.webp" width="1920" height="1080" loading="lazy" alt="A black and amber robot drilling at a dig in the desert"></figure>
