@@ -1,7 +1,7 @@
 /* Fusion: two robots in, up to three new ones out. Pure rules, no page and no 3D here, and the same seed always gives
    the same children. Every part comes from one of the two parents, except that about one child in eight gets one
    surprise part that neither parent has. */
-import { PARTS, KEYS, clean, encode } from './robot.js';
+import { PARTS, BIN, KEYS, clean, encode } from './robot.js';
 
 export const SURPRISE = 1 / 8, LITTER = 3;
 
@@ -11,7 +11,7 @@ export function random(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2
 
 /* the parts two robots do not share */
 export const differ = (a, b) => KEYS.filter((k) => a[k] !== b[k]);
-const parts = (r) => KEYS.map((k) => PARTS[k].indexOf(r[k])).join('');
+const parts = (r) => KEYS.map((k) => BIN[k].indexOf(r[k])).join('');
 
 /* ---------- a name from two names ---------- */
 const words = (n) => n.split('_').filter(Boolean);

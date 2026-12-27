@@ -43,7 +43,7 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 
 | | |
 | --- | --- |
-| Different robots | 3,763,200, from nine choices |
+| Different robots | 9,408,000, from nine choices |
 | Island | 9 places, 4.3 km of roads and tracks |
 | Locals | 22 on a computer, 15 on a phone |
 | Runs on | Phones, tablets and computers, in the browser |
@@ -51,7 +51,7 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | Needs | Nothing to install. A username is enough to play with others |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.2.1. It is served at [clonkbot.one](https://clonkbot.one).
+This is version 2.3.0. It is served at [clonkbot.one](https://clonkbot.one).
 
 ## See it move
 
@@ -98,10 +98,10 @@ The crew is a set of rules that runs on the page. It is not a language model. Th
 
 | Choice | Options |
 | --- | --- |
-| Head | tube, dome, visor, bucket, cyclops |
-| Body | barrel, crate, capsule |
-| Drive | treads, legs, wheels, hover |
-| Arms | claw, hand, hammer, drill |
+| Head | tube, dome, visor, bucket, cyclops, frog |
+| Body | barrel, crate, capsule, frog |
+| Drive | treads, legs, wheels, hover, frog |
+| Arms | claw, hand, hammer, drill, frog |
 | Add-on | none, wings, jetpack, lightbar, horns, dish, crown |
 | Face | happy, calm, angry, wink, wide |
 | Paint | cream, amber, red, mint, blue, violet, pink, black |
@@ -109,6 +109,8 @@ The crew is a set of rules that runs on the page. It is not a language model. Th
 | Glow | amber, white, mint, blue, red, violet, pink |
 
 Any part fits any other. A finished robot has between 86,000 and 158,000 triangles, with panel gaps, bolts, hoses, hinges and a face behind glass. Paint is worn at the edges and dust sits in the seams.
+
+The four frog parts came after the contract on Base, which cannot be changed. A robot with one of them can be shared, exported and driven, but not minted. The other 3,763,200 can be.
 
 ### Starter robots
 
@@ -130,6 +132,9 @@ Any part fits any other. A finished robot has between 86,000 and 158,000 triangl
 <td align="center"><img src="site/assets/render/gold_king.webp" alt="gold_king"><br><code>gold_king</code></td>
 <td align="center"><img src="site/assets/render/pit_miner.webp" alt="pit_miner"><br><code>pit_miner</code></td>
 <td align="center"><img src="site/assets/render/siren_unit.webp" alt="siren_unit"><br><code>siren_unit</code></td>
+</tr>
+<tr>
+<td align="center"><img src="site/assets/render/pixel_frog.webp" alt="pixel_frog"><br><code>pixel_frog</code></td>
 </tr>
 </table>
 
@@ -209,7 +214,7 @@ A link can open the island at a place of your choice: `world/index.html?at=beach
 
 22 robots live and work on the island, 15 on a phone. They welcome visitors, carry crates, dig, water the beds, sweep, fish, patrol and chat. The computer drives them. They are not other visitors.
 
-Stop beside one to say hello. It puts its work down, turns to you and answers in its own voice. Two of them can lead you somewhere, one to a hidden golden gear and one to the jetty. Three of them will race you. You can take their builds to the workshop as a starting point, except that of pixel_frog in the plaza. Its head and body are its own and are not in the parts bin, so it cannot be built or minted.
+Stop beside one to say hello. It puts its work down, turns to you and answers in its own voice. Two of them can lead you somewhere, one to a hidden golden gear and one to the jetty. Three of them will race you. You can take their builds to the workshop as a starting point.
 
 ### Time trials
 

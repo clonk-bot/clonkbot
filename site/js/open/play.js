@@ -1,7 +1,7 @@
 /* The game on the island: one robot, the things to find and race through, and the camera behind it all.
    It knows nothing of buttons or panels: world.js tells it what the driver wants and hears what happened. */
 import * as THREE from 'three';
-import { decode, studioLights } from '../robot.js';
+import { decode, wheels, studioLights } from '../robot.js';
 import * as map from './map.js';
 import { createBody, idle, TICK, clamp, mix, wrap, deckAt, FASTEST } from './play-drive.js';
 import { COURSES, GEARS, BOLTS, BOLT_REST, GOALS, RATE, bestRun, keepRun, packPath, openPath } from './play-data.js';
@@ -25,7 +25,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   const bump = (x, z, r) => { const a = G.land ? G.land.solids(x, z, r) : []; let out = a; for (const f of feet) if (Math.abs(f.x - x) < r + 1 && Math.abs(f.z - z) < r + 1) { if (out === a) out = [...a]; out.push(f); } if (beacons) { const p = posts.solids(x, z, r); if (p.length) out = [...out, ...p]; } return out; };
   /* the locals are solid for the robot, but the camera looks past them */
   const solid = (x, z, r) => { const a = bump(x, z, r), b = G.crew ? G.crew.solids(x, z, r) : a; return b === a || !b.length ? a : [...a, ...b]; };
-  const heard = [], body = createBody(recipe.drive, { solids: solid, tell: (name, v) => heard.push([name, v]) });
+  const heard = [], drive = wheels(recipe.drive), body = createBody(drive, { solids: solid, tell: (name, v) => heard.push([name, v]) });
   bot = roadRobot(recipe, small); const low = recipe.drive === 'hover' ? 0.07 : 0, /* a hover robot floats, but only a hand above the ground */ pose = { pitch: 0, roll: 0, squash: 0, drop: 0, rise: 0, wave: 0, honk: 0, still: 0, turn: 0, up: new THREE.Vector3(0, 1, 0) }, look = { wave: null, face: null, look: null };
   const nrm = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), UP = new THREE.Vector3(0, 1, 0);
 
@@ -88,7 +88,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   G.follow = (L, o) => { G.talk = null; return G.crew.lead(L, o); };
   /* a sprint beside a local: both start on one line, and whoever crosses the finish first has won */
   G.sprint = (L) => {
-    G.leave(true); G.talk = null; const D = G.crew.sprint(L, L.def.race, recipe.drive); G.teleport(D.start.x, D.start.z, D.start.ry); body.held = true; body.boost = 1;
+    G.leave(true); G.talk = null; const D = G.crew.sprint(L, L.def.race, drive); G.teleport(D.start.x, D.start.z, D.start.ry); body.held = true; body.boost = 1;
     D.set = gateSet({ gates: [D.start, D.end], half: D.half }); scene.add(D.set.group); D.state = 'count'; D.wait = 3 * 60 + 20; D.t = 0; D.mine = D.its = null; G.duel = D; G.near = null; say('near', null); say('sprint', D); return D;
   };
   G.quit = (quiet) => { const D = G.duel; if (!D) return; body.held = false; scene.remove(D.set.group); D.set.dispose(); G.crew.rest(D.L); G.crew.fresh(D.L); G.duel = null; if (!quiet) say('left'); };
@@ -138,11 +138,11 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
     const p = prev || body; now.x = mix(p.x, body.x, a); now.y = mix(p.y, body.y, a); now.z = mix(p.z, body.z, a); const ry = p.ry + wrap(body.ry - p.ry) * a, k = (r) => 1 - Math.exp(-r * dt), v = Math.hypot(body.vx, body.vz);
     /* springs: the body follows the ground a moment late, dips when it lands and leans into bends */
     if (G.warp || body.air) pose.drop = now.y; else { const d = now.y - pose.drop; pose.drop += d * k(26); pose.drop = Math.max(pose.drop, now.y - 0.05); pose.drop = Math.min(pose.drop, now.y + 0.06); } G.warp = false;
-    if (body.air) nrm.set(-body.gx * 0.35, 1, -body.gz * 0.35); else nrm.set(-body.gx, 1, -body.gz); nrm.normalize(); if (recipe.drive === 'legs') nrm.lerp(UP, 0.55).normalize(); pose.up.lerp(nrm, k(body.air ? 3 : 11)).normalize();
-    const acc2 = clamp((body.u - pose.rise) / Math.max(dt, 0.004), -22, 22); pose.rise = body.u; const lean = calm ? 0.4 : 1, soft = recipe.drive === 'hover' ? 1.7 : recipe.drive === 'treads' ? 0.6 : 1;
+    if (body.air) nrm.set(-body.gx * 0.35, 1, -body.gz * 0.35); else nrm.set(-body.gx, 1, -body.gz); nrm.normalize(); if (drive === 'legs') nrm.lerp(UP, 0.55).normalize(); pose.up.lerp(nrm, k(body.air ? 3 : 11)).normalize();
+    const acc2 = clamp((body.u - pose.rise) / Math.max(dt, 0.004), -22, 22); pose.rise = body.u; const lean = calm ? 0.4 : 1, soft = drive === 'hover' ? 1.7 : drive === 'treads' ? 0.6 : 1;
     pose.pitch += (clamp(-acc2 * 0.0075, -0.14, 0.12) * soft * lean + (body.air ? clamp(-body.vy * 0.03, -0.2, 0.22) : 0) - pose.pitch) * k(7); pose.roll += (clamp(body.yr * v * 0.0085, -0.3, 0.3) * soft * lean - pose.roll) * k(7); pose.squash *= Math.exp(-7 * dt); pose.turn += (body.yr / 2 - pose.turn) * k(8);
     pose.still = v < 0.3 ? pose.still + dt : 0; pose.honk = Math.max(0, pose.honk - dt); const w = look.wave ?? (pose.honk > 0 || (pose.still > 5 && pose.still % 14 < 3.5) || G.mode === 'intro' && !G.rolling ? 1 : 0); pose.wave += (w - pose.wave) * k(6);
-    const h = bot.holder; h.position.set(now.x, pose.drop - low, now.z); q1.setFromUnitVectors(UP, pose.up); q2.setFromAxisAngle(UP, ry); h.quaternion.copy(q1).multiply(q2); bot.tilt.rotation.set(-pose.pitch, 0, -pose.roll); const lift = Math.max(0, now.y - (body.air ? body.floorAt(now.x, now.z) : now.y)); G.land?.foot(now.x, now.y - lift, now.z, ry, FOOT.indexOf(recipe.drive), body.wet || body.depth > 0.05 ? 0 : (recipe.drive === 'hover' ? 0.75 : 1) * Math.max(0, 1 - lift / 2.4), recipe.drive === 'hover' || lift > 0.12 ? 0 : recipe.drive === 'legs' ? clamp(1 - v, 0, 1) : 1); const s = pose.squash * (calm ? 0.05 : 0.16) * Math.cos((1 - pose.squash) * 5); bot.tilt.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
+    const h = bot.holder; h.position.set(now.x, pose.drop - low, now.z); q1.setFromUnitVectors(UP, pose.up); q2.setFromAxisAngle(UP, ry); h.quaternion.copy(q1).multiply(q2); bot.tilt.rotation.set(-pose.pitch, 0, -pose.roll); const lift = Math.max(0, now.y - (body.air ? body.floorAt(now.x, now.z) : now.y)); G.land?.foot(now.x, now.y - lift, now.z, ry, FOOT.indexOf(drive), body.wet || body.depth > 0.05 ? 0 : (drive === 'hover' ? 0.75 : 1) * Math.max(0, 1 - lift / 2.4), drive === 'hover' || lift > 0.12 ? 0 : drive === 'legs' ? clamp(1 - v, 0, 1) : 1); const s = pose.squash * (calm ? 0.05 : 0.16) * Math.cos((1 - pose.squash) * 5); bot.tilt.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
     limbs(bot, G.time, body.held ? 0 : v, body.dist, pose.turn, pose.wave, { face: look.face || (body.wet || body.airTime > 0.7 && body.air ? 'wide' : null), look: look.look ? 0.001 : undefined }); return ry;
   }
   G.look = look; G.honk = () => { pose.honk = 1.6; G.room?.honk(); return G.crew && G.mode === 'drive' ? G.crew.horn() : null; };

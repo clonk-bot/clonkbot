@@ -1,7 +1,7 @@
 /* The Base panel: mint a build, look into a hangar, read the weekly board, check in. Nothing here talks to the network
    until the panel is opened; chain.js itself is fetched only then. Names and texts that come from the chain are written
    as plain text, never as markup, and builds are used only after they decode. */
-import { clean, encode, decode } from './robot.js';
+import { clean, encode, decode, mintable } from './robot.js';
 import { COURSES } from './open/map.js';
 import { portrait } from './portraits.js';
 
@@ -97,8 +97,9 @@ export function createHub(dialog, { getRecipe, onOpen, say, stamp, write, load =
   const VIEW = {
     robot() {
       const r = getRecipe(), state = el('div', { className: 'hub-state' }), mint = btn('Mint this build', () => send((c) => c.mint(encode(getRecipe()))), true); mint.id = 'hub-mint'; mint.disabled = true;
-      body.append(el('div', { className: 'hub-hero' }, portrait(r), el('div', {}, el('h3', { textContent: r.name }), el('p', { className: 'mono', textContent: encode(r) }), state)), row(mint), p('Each set of nine parts can be minted once, whatever its name. You pay only the network fee, and the picture is drawn by the contract itself.', 'quiet'),
+      body.append(el('div', { className: 'hub-hero' }, portrait(r), el('div', {}, el('h3', { textContent: r.name }), el('p', { className: 'mono', textContent: encode(r) }), state)), row(mint), mintable(r) ? p('Each set of nine parts can be minted once, whatever its name. You pay only the network fee, and the picture is drawn by the contract itself.', 'quiet') : '',
         el('div', { className: 'hub-more' }, el('h3', { textContent: 'Or keep a note of it' }), p('A stamp writes the build into a transaction to yourself. As many people as like can stamp the same robot.'), row(btn('Stamp this build', () => stamp.open()), btn('Load a stamp', () => stamp.load()))));
+      if (!mintable(r)) { mint.hidden = true; state.append(p('This one cannot be minted. The contract on Base was finished before the frog parts and does not know them. You can still share it, stamp it and drive it.', 'quiet')); return; }
       fill(state, 'Checking whether it is free', async (m) => {
         const live = await m.contractLive(), owner = live ? await m.ownerOfBuild(digits(r)) : null; if (!ADDRESS.test(owner)) { mint.disabled = false; return [p('Still free. Nobody has minted these parts.', 'good'), live ? null : p(NOT_YET, 'quiet')]; }
         mint.textContent = 'Already minted'; const e = p('', 'taken'); e.append(me && owner.toLowerCase() === me.toLowerCase() ? 'You own this one.' : 'Taken. It belongs to ', me && owner.toLowerCase() === me.toLowerCase() ? '' : person(owner)); return [e, row(btn('Open that hangar', () => { who = owner; go('hangar'); }), el('a', { className: 'btn btn-plain', href: `${SCAN}/nft/${ADDRESS.test(m.CONTRACT) ? m.CONTRACT : ''}/${Number(digits(r))}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'See it on basescan.org' }))];

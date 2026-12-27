@@ -1,6 +1,6 @@
 /* The fusion bench: pick two parents, watch their parts fly together, choose one of up to three children. */
 import * as THREE from 'three';
-import { KEYS, PRESETS, HEX, clean, encode, buildRobot } from './robot.js';
+import { KEYS, STARTERS, HEX, clean, encode, buildRobot } from './robot.js';
 import { fuse, differ } from './fusion.js';
 import { findBuild } from './commands.js';
 import { SHAPES, pieces, borrow, giveBack, daylight, portrait } from './portraits.js';
@@ -111,7 +111,7 @@ export function createFusion(dialog, { getRecipe, getRecent, onTake, names, hang
   }
   function fill(list) {
     const grid = (rs, tag) => { const g = el('div', { className: 'shot-grid' }, ...rs.map((r) => { const c = card(r, () => choose(r), tag?.(r)); c.build = clean(r); c.dataset.keep = 'c-' + encode(r); return c; })); return g; };
-    if (source === 'starters') list.append(grid(PRESETS));
+    if (source === 'starters') list.append(grid(STARTERS));
     else if (source === 'recent') { const now = getRecipe(), rs = [now, ...getRecent().filter((r) => !same(r, now))]; list.append(grid(rs, (r) => (same(r, now) ? 'On the bench' : ''))); if (rs.length < 2) list.append(el('p', { className: 'quiet', textContent: 'Builds you make in this browser show up here, up to 24 of them.' })); }
     else if (source === 'hangar') list.append(hangar((r) => choose(r)));
     else { const i = el('input', { value: link, placeholder: 'bolt-000100000', autocomplete: 'off', spellcheck: false, maxLength: 300, id: 'fuse-link' }), bad = el('p', { className: 'bad', hidden: true }); bad.setAttribute('role', 'alert'); i.autocapitalize = 'off';
@@ -133,7 +133,7 @@ export function createFusion(dialog, { getRecipe, getRecent, onTake, names, hang
   }
   /* opens with the bench robot as the first parent unless one is given */
   async function open(want = {}, from = document.activeElement) {
-    a = clean(want.a || getRecipe()); const others = [...getRecent(), ...PRESETS].map(clean).filter((r) => differ(a, r).length > 1); b = clean(want.b || (b && differ(a, b).length > 1 ? b : others.find((r) => r.name !== a.name) || PRESETS[1])); slot = 'b'; source = 'starters'; opener = from; said.textContent = ''; run++;
+    a = clean(want.a || getRecipe()); const others = [...getRecent(), ...STARTERS].map(clean).filter((r) => differ(a, r).length > 1); b = clean(want.b || (b && differ(a, b).length > 1 ? b : others.find((r) => r.name !== a.name) || STARTERS[1])); slot = 'b'; source = 'starters'; opener = from; said.textContent = ''; run++;
     side.replaceChildren(); paintPick(); if (!dialog.open) dialog.showModal(); onToggle(true); $go()?.focus({ preventScroll: true }); wait.textContent = 'Setting up the bench'; wait.hidden = false;
     if (!stage) try { loading ||= createStage(view); const s = await loading; loading = null; if (!dialog.open) return s.dispose(); if (stage) return; stage = s; s.onLost(() => { stage?.dispose(); stage = null; wait.textContent = 'The 3D view stopped, but fusion still works.'; wait.hidden = false; }); wait.hidden = true; if (step === 'done') s.show(kids[pick]); else s.parents(a, b); }
     catch (e) { loading = null; console.warn('fusion stage', e); wait.textContent = 'No 3D view in this browser, but fusion still works.'; }

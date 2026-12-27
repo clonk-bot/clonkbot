@@ -4,6 +4,7 @@
    lead   it shows the way                 race   it sprints                           park   it watches a time trial from the side */
 import * as map from './map.js';
 import { deckAt, DRIVES, clamp, mix, wrap } from './play-drive.js';
+import { wheels } from '../robot.js';
 export const BODY = 0.55, SIGHT = 200, FULL = 1.9; /* radius, how far a local is awake, height */
 const YOU = 0.62, TAU = Math.PI * 2;
 /* how each drive moves at work: turning speed, pushing off, braking */
@@ -60,7 +61,7 @@ export function createMinds({ defs, solids: land, spots = [], me, keep = [], cal
   const laps = new Map(), lap = (ring) => { const k = String(ring); if (!laps.has(k)) laps.set(k, createLap(ring[0], ring[1] || 1)); return laps.get(k); };
 
   for (const def of defs) {
-    const kind = def.recipe.drive, L = { id: def.id, def, recipe: def.recipe, kind, M: MOVE[kind], x: 0, y: 0, z: 0, ry: 0, v: 0, yr: 0, dist: 0, spin: 0, mode: def.ring ? 'road' : 'work', far: false, d: 1e9, step: 0, t: 0, phase: 0, act: 'look', actT: 0, busy: 0, path: null, pi: 0, goal: null, jam: 0, lost: 0, shunt: 0, s: 0, right: 0, wantRight: 0, stopT: 0, rest: 25 + list.length * 7 % 40, talk: 0, wave: 0, greet: 0, heed: 0, gaze: 0, lean: 0, leanX: 0, leanZ: 0, px: 0, pz: 0, bumpT: 0, said: list.length, crates: null, hold: -1, aim: null, trailT: 0, moved: 0, tale: 0, pay: true };
+    const kind = wheels(def.recipe.drive), L = { id: def.id, def, recipe: def.recipe, kind, M: MOVE[kind], x: 0, y: 0, z: 0, ry: 0, v: 0, yr: 0, dist: 0, spin: 0, mode: def.ring ? 'road' : 'work', far: false, d: 1e9, step: 0, t: 0, phase: 0, act: 'look', actT: 0, busy: 0, path: null, pi: 0, goal: null, jam: 0, lost: 0, shunt: 0, s: 0, right: 0, wantRight: 0, stopT: 0, rest: 25 + list.length * 7 % 40, talk: 0, wave: 0, greet: 0, heed: 0, gaze: 0, lean: 0, leanX: 0, leanZ: 0, px: 0, pz: 0, bumpT: 0, said: list.length, crates: null, hold: -1, aim: null, trailT: 0, moved: 0, tale: 0, pay: true };
     if (def.ring) { L.lap = lap(def.ring); L.s = def.start * L.lap.total; const p = L.lap.at(L.s); L.x = p.x; L.z = p.z; L.ry = p.ry; }
     else {
       const a = typeof def.at === 'string' ? spot(def.at) : { x: def.at[0], z: def.at[1] }, p = G.near(a?.x ?? 0, a?.z ?? 0, 0.7, clearOf) || [a?.x ?? 0, a?.z ?? 0]; L.x = p[0]; L.z = p[1]; L.ry = a?.ry ?? 0; L.home = p;

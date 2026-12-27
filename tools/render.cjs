@@ -12,7 +12,7 @@ const busy=[];(async()=>{const b=await chromium.launch({args:['--use-gl=angle','
 for(const job of process.argv.slice(2)){const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',job,e.message));await p.goto('http://localhost:4173/tools/render.html');await p.waitForFunction(()=>document.title=='ready');
  const [k,n]=job.split(':');let N,fps,crf,still=.32;
  if(k==='film'){N=120;fps=24;crf=21;await p.evaluate(([i,c])=>film(i,c,1920,1080),FILMS[n]);still=.8}
- else{N=72;fps=24;crf=22;const t=await p.evaluate(async([n,v,w])=>{const R=await import('/js/robot.js');const r=v?{...R.PRESETS.find(x=>x.name===v[0]),...v[1],name:n}:R.PRESETS.find(x=>x.name===n);return turn(r,960,720,w)},[n,VAR[n],k==='wire']);console.log(n,t)}
+ else{N=72;fps=24;crf=22;const t=await p.evaluate(async([n,v,w])=>{const R=await import('/js/robot.js');const r=v?{...R.PRESETS.find(x=>x.name===v[0]),...v[1],name:n}:R.STARTERS.find(x=>x.name===n);return turn(r,960,720,w)},[n,VAR[n],k==='wire']);console.log(n,t)}
  const get=async(u,q)=>Buffer.from((await p.evaluate(([u,q])=>shot(u,q),[u,q])).split(',')[1],'base64');const name=(k==='wire'?n+'-wire':k==='film'?'film-'+n:n);
  fs.writeFileSync('/tmp/'+name+'.jpg',await get(k==='film'?still:.05,.98));await new Promise(r=>spawn('ffmpeg',['-v','error','-y','-i','/tmp/'+name+'.jpg','-quality','86',OUT+name+'.webp']).on('close',r));
  if(k!=='wire'){const T=fs.mkdtempSync('/tmp/render-');for(let i=0;i<N;i++)fs.writeFileSync(path.join(T,String(i).padStart(4,'0')+'.jpg'),await get(i/N,.97));

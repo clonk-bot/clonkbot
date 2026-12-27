@@ -28,8 +28,15 @@ export const PARTS = {
   accent: ['amber', 'violet', 'mint', 'red', 'blue', 'pink', 'cream', 'black'],
   glow: ['amber', 'white', 'mint', 'blue', 'red', 'violet', 'pink'],
 };
+/* Parts that came after the contract on Base, which only knows the ones above. They come behind the others, so that no older code
+   changes. A robot with one of them can be built, shared and driven, and cannot be minted. */
+const NEWER = { head: ['frog'], body: ['frog'], drive: ['frog'], arms: ['frog'] };
 export const KEYS = ['head', 'body', 'drive', 'arms', 'addon', 'face', 'paint', 'accent', 'glow'];
-export const COMBINATIONS = KEYS.reduce((n, k) => n * PARTS[k].length, 1);
+export const BIN = Object.fromEntries(KEYS.map((k) => [k, [...PARTS[k], ...(NEWER[k] || [])]]));
+export const COMBINATIONS = KEYS.reduce((n, k) => n * BIN[k].length, 1);
+/* the frog's treads drive like any others */
+export const wheels = (drive) => (drive === 'frog' ? 'treads' : drive);
+export const mintable = (r) => KEYS.every((k) => PARTS[k].includes(r[k]));
 
 const PAINT = {
   cream: '#e9dfcb', amber: '#f0a62c', red: '#cf3a2b', mint: '#58b79c', blue: '#3f78d8',
@@ -57,34 +64,35 @@ export const PRESETS = [
   P('pit_miner', 'bucket', 'barrel', 'legs', 'drill', 'lightbar', 'angry', 'red', 'cream', 'mint', 'Diggers'),
 ];
 
-/* Guests: robots with a head and a body of their own. They live on the island and are not in the parts bin, so they have no
-   build number and cannot be minted. Everything else (drive, arms, voice) goes by the recipe they come with. */
-const GUESTS = { frog: { head: 'frog', body: 'frog', drive: 'frog', arms: 'frog', paint: '#e9dabb', accent: '#37a03c' } };
+/* the starters in the workshop: those above, and the one made of newer parts */
+export const STARTERS = [...PRESETS, P('pixel_frog', 'frog', 'frog', 'frog', 'frog', 'none', 'happy', 'cream', 'mint', 'white', 'Scouts')];
+/* the frog's green is a leaf green, so its parts mix mint that way */
+const FROG_GREEN = '#37a03c', froggy = (r) => KEYS.some((k) => r[k] === 'frog');
 
 /* ---------- recipes as text ---------- */
 const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); /* "José" is "jose" on a name plate */
 export function clean(r) {
   const out = {};
-  for (const k of KEYS) out[k] = PARTS[k].includes(r?.[k]) ? r[k] : DEFAULT[k];
+  for (const k of KEYS) out[k] = BIN[k].includes(r?.[k]) ? r[k] : DEFAULT[k];
   out.name = plain(r?.name || DEFAULT.name).replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || DEFAULT.name;
   return out;
 }
 /* "bolt-0010000010": the name, then one digit per part in KEYS order */
-export function encode(r) { r = clean(r); return r.name + '-' + KEYS.map((k) => PARTS[k].indexOf(r[k])).join(''); }
+export function encode(r) { r = clean(r); return r.name + '-' + KEYS.map((k) => BIN[k].indexOf(r[k])).join(''); }
 export function decode(s) {
   const m = /^([a-z0-9_]{1,24})-(\d{9})$/.exec(String(s || '').trim());
   if (!m) return null;
   const r = { name: m[1] };
-  for (let i = 0; i < KEYS.length; i++) { const v = PARTS[KEYS[i]][+m[2][i]]; if (!v) return null; r[KEYS[i]] = v; }
+  for (let i = 0; i < KEYS.length; i++) { const v = BIN[KEYS[i]][+m[2][i]]; if (!v) return null; r[KEYS[i]] = v; }
   return clean(r);
 }
 
 /* ---------- plain words to a recipe ---------- */
 const WORDS = {
-  head: { tube: 'tv|television|crt|monitor|screen|tube', dome: 'dome|round head|helmet|astronaut', visor: 'visor|knight|ninja', bucket: 'bucket|tin can|can head', cyclops: 'cyclops|one eye|one-eyed|single eye|lens' },
-  body: { barrel: 'barrel|round body|chubby', crate: 'crate|box|boxy|square|cargo|heavy', capsule: 'capsule|slim|sleek|pill' },
-  drive: { treads: 'treads?|tracks?|tank|crawler', legs: 'legs?|walk(?:s|er|ing)?|biped|feet', wheels: 'wheels?|roll(?:s|er|ing)?|car|fast|racer', hover: 'hover(?:s|ing)?|float(?:s|ing)?|levitat\\w+|fly(?:ing)?|flies' },
-  arms: { claw: 'claws?|pincers?|grabbers?', hand: 'hands?|wav(?:e|es|ing)|fingers?|friendly', hammer: 'hammers?|smash\\w*|fists?', drill: 'drills?|dig(?:s|ger|ging)?|min(?:er|ing)' },
+  head: { tube: 'tv|television|crt|monitor|screen|tube', dome: 'dome|round head|helmet|astronaut', visor: 'visor|knight|ninja', bucket: 'bucket|tin can|can head', cyclops: 'cyclops|one eye|one-eyed|single eye|lens', frog: 'frog (?:head|face)' },
+  body: { barrel: 'barrel|round body|chubby', crate: 'crate|box|boxy|square|cargo|heavy', capsule: 'capsule|slim|sleek|pill', frog: 'frog body' },
+  drive: { treads: 'treads?|tracks?|tank|crawler', legs: 'legs?|walk(?:s|er|ing)?|biped|feet', wheels: 'wheels?|roll(?:s|er|ing)?|car|fast|racer', hover: 'hover(?:s|ing)?|float(?:s|ing)?|levitat\\w+|fly(?:ing)?|flies', frog: 'frog (?:treads?|tracks?|drive)' },
+  arms: { claw: 'claws?|pincers?|grabbers?', hand: 'hands?|wav(?:e|es|ing)|fingers?|friendly', hammer: 'hammers?|smash\\w*|fists?', drill: 'drills?|dig(?:s|ger|ging)?|min(?:er|ing)', frog: 'frog (?:arms?|hands?)' },
   addon: { wings: 'wings?|angel|bird', jetpack: 'jet ?packs?|jets?|rockets?|thrusters?', lightbar: 'light ?bar|sirens?|rescue|police|ambulance|beacon', horns: 'horns?|devil|bull|demon|viking', dish: 'dish|radar|antenna dish|satellite|dj', crown: 'crown|king|queen|royal' },
   face: { happy: 'happy|smil(?:e|es|ing)|cheerful|friendly|cute', calm: 'calm|sleepy|chill|relaxed', angry: 'angry|mad|fierce|evil|mean|battle', wink: 'wink(?:s|ing)?|cheeky|playful', wide: 'wide|surprised|curious|shocked' },
 };
@@ -92,7 +100,8 @@ const COLOURS = { cream: 'cream|white|ivory|beige', amber: 'amber|gold(?:en)?|ye
 const has = (t, re) => new RegExp('(?:^|[^a-z])(?:' + re + ')(?![a-z])', 'i').exec(t);
 
 /* Words that take something away or rule it out. What follows them must not be read as a wish. */
-const ANY = [...Object.values(WORDS).flatMap((g) => Object.values(g)), ...Object.values(COLOURS), 'add-?ons?', 'extras?'].join('|'), ADDON = Object.values(WORDS.addon).join('|') + '|add-?ons?|extras?';
+const FROG = 'frogs?(?! +(?:head|face|body|treads?|tracks?|drive|arms?|hands?)(?![a-z]))';
+const ANY = [...Object.values(WORDS).flatMap((g) => Object.values(g)), ...Object.values(COLOURS), 'frogs?', 'add-?ons?', 'extras?'].join('|'), ADDON = Object.values(WORDS.addon).join('|') + '|add-?ons?|extras?';
 const THE = '(?:(?:the|a|an|any|its|his|her|their|those|these|that|more|both) +)*', ONE = '(?:(?:' + Object.values(COLOURS).join('|') + ') +)*(?:' + ANY + ')(?![a-z])', ONES = ONE + '(?: *(?:,? *(?:or|and|nor)) +(?:the +|any +|its +)?' + ONE + ')*';
 const OFF = new RegExp('(?<![a-z])(?:(?:no|remove|delete|without|lose|ditch|scrap|drop|get rid of|take (?:off|away)) +' + THE + '(?:(?!with|and|or|but|add|give)[a-z]+ +)?(' + ONES + ')|take +' + THE + '(' + ONES + ') +(?:off|away)(?![a-z]))', 'g');
 const NOT = new RegExp("(?<![a-z])(?:not|never|instead of|rather than|(?:don['\u2019]?t|do not)(?: +(?:want|add|use|need|like|make it|give it|paint it|put on))?) +" + THE + ONES, 'g');
@@ -109,6 +118,8 @@ export function parsePrompt(text, from = DEFAULT) {
   /* "swap the wings for a jetpack": only what comes after "for" is a wish */
   let parts = t; const swap = /\b(?:swap|replace|exchange|trade|switch|change)\b([^,.;]{1,40}?) (?:for|with|to|into) /g; parts = t.replace(swap, gap); t = t.replace(swap, (m) => m.replace(INK, gap));
   if (off) r.addon = 'none';
+  /* "a frog with wheels": all of the frog, except for what is named beside it */
+  const frog = has(parts, FROG); if (frog) { for (const k of ['head', 'body', 'drive', 'arms']) r[k] = 'frog'; r.paint = 'cream'; r.accent = 'mint'; }
   for (const k in WORDS) {
     let best = 1e9;
     for (const v in WORDS[k]) { const m = has(parts, WORDS[k][v]); if (m && m.index < best) { best = m.index; r[k] = v; } }
@@ -124,6 +135,7 @@ export function parsePrompt(text, from = DEFAULT) {
     else if (after(EYES)) glow(c); else if (after(TRIM)) r.accent = c;
     else if (!painted || after('body|paint|(?:make|turn|paint|colou?r) (?:it|him|her|them|everything|the (?:ro)?bot)')) { r.paint = c; painted = true; } else r.accent = c;
   }
+  if (frog && r.paint === 'mint' && r.accent === 'mint') r.paint = 'cream'; /* "a green frog" is what it is already */
   if (r.paint === r.accent) r.accent = r.paint === 'amber' ? 'black' : 'amber';
   if (named) r.name = named;
   const out = clean(r);
@@ -156,7 +168,7 @@ function faceScreen(r, small) {
 /* the maker's plate, with the nine digits of this very build */
 function plateText(r) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 192; const g = c.getContext('2d'); g.fillStyle = '#b9b6ad'; g.fillRect(0, 0, 512, 192); g.fillStyle = '#23221f'; g.fillRect(14, 14, 484, 62); g.fillStyle = '#c9c6bd'; g.font = '700 46px Hanken, "Helvetica Neue", Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('clonkbot', 34, 47);
-  g.fillStyle = '#23221f'; g.font = '600 24px ui-monospace, Menlo, Consolas, monospace'; g.fillText('BUILD No.', 34, 104); g.font = '700 44px ui-monospace, Menlo, Consolas, monospace'; g.fillText(KEYS.map((k) => PARTS[k].indexOf(r[k])).join(''), 34, 146); g.strokeStyle = '#23221f'; g.lineWidth = 3; g.strokeRect(14, 14, 484, 164); g.beginPath(); g.moveTo(386, 76); g.lineTo(386, 178); g.stroke(); g.font = '600 24px ui-monospace, Menlo, Consolas, monospace'; g.fillText('BASE', 408, 104); g.font = '700 34px ui-monospace, Menlo, Consolas, monospace'; g.fillText('8453', 402, 146);
+  g.fillStyle = '#23221f'; g.font = '600 24px ui-monospace, Menlo, Consolas, monospace'; g.fillText('BUILD No.', 34, 104); g.font = '700 44px ui-monospace, Menlo, Consolas, monospace'; g.fillText(KEYS.map((k) => BIN[k].indexOf(r[k])).join(''), 34, 146); g.strokeStyle = '#23221f'; g.lineWidth = 3; g.strokeRect(14, 14, 484, 164); g.beginPath(); g.moveTo(386, 76); g.lineTo(386, 178); g.stroke(); g.font = '600 24px ui-monospace, Menlo, Consolas, monospace'; g.fillText('BASE', 408, 104); g.font = '700 34px ui-monospace, Menlo, Consolas, monospace'; g.fillText('8453', 402, 146);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.35 }); return { m, dispose() { t.dispose(); m.dispose(); } };
 }
 
@@ -190,16 +202,19 @@ function placeCleats(mesh, d) {
 
 /* how far a tool would reach into the tracks, wheels or skirt below it when the arm hangs straight: [left, right] */
 const REACH = {
-  treads: { claw: [0.12, 0.08], hand: [0.21, 0.06], hammer: [0.15, 0.12], drill: [0.135, 0.12] },
-  wheels: { claw: [0.01, -0.03], hand: [-0.03, -0.07], hammer: [0.04, 0.015] }, hover: { claw: [-0.02, -0.04], hand: [0.066, -0.09], hammer: [-0.01, -0.03] },
+  treads: { claw: [0.12, 0.08], hand: [0.21, 0.06], hammer: [0.15, 0.12], drill: [0.135, 0.12], frog: [0.21, 0.06] },
+  wheels: { claw: [0.01, -0.03], hand: [-0.03, -0.07], hammer: [0.04, 0.015], frog: [-0.03, -0.07] }, hover: { claw: [-0.02, -0.04], hand: [0.066, -0.09], hammer: [-0.01, -0.03], frog: [0.066, -0.09] },
 };
+REACH.frog = REACH.treads;
+/* the frog's head is taller, wider and deeper than the others: what is worn on a head sits this much further out */
+const ON_FROG = { lightbar: [0, 0.4, 0], crown: [0, 0.41, 0], horns: [0, 0.4, 0], dish: [0, 1.07, 0.35] /* on top, or it would turn into the head */ };
 
 /* ---------- the robot ----------
    Stands on y = 0, faces +z, about 2.6 units tall. animate(t, { speed, turn, wave, look }) poses it for time t (seconds). */
 export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
-  const r = clean(recipe), guest = GUESTS[recipe?.guest], v = guest || r, dye = (k) => guest?.[k] || PAINT[r[k]], level = LEVEL[detail] ?? 0, S = faceScreen(r, level === 2), root = new THREE.Group(), own = [S]; root.name = r.name;
+  const r = clean(recipe), frog = froggy(r), dye = (k) => (frog && r[k] === 'mint' ? FROG_GREEN : PAINT[r[k]]), level = LEVEL[detail] ?? 0, S = faceScreen(r, level === 2), root = new THREE.Group(), own = [S]; root.name = r.name;
   const lift = node(root, 'lift'), drive = node(lift, 'drive'), torso = node(lift, 'torso', 0, 1.3, 0), head = node(torso, 'head', 0, 0.56, 0), wide = r.body === 'crate' ? 0.66 : r.body === 'capsule' ? 0.56 : 0.62;
-  const M = level ? allCoats(dye('paint'), dye('accent'), GLOW[r.glow], level === 2, !!guest) : coats(dye('paint'), dye('accent'), GLOW[r.glow], !!guest), joints = [], list = [];
+  const M = level ? allCoats(dye('paint'), dye('accent'), GLOW[r.glow], level === 2, frog) : coats(dye('paint'), dye('accent'), GLOW[r.glow], frog), joints = [], list = [];
   /* hangs a part and everything that turns on it under a node */
   function hang(to, p, near) {
     if (!level) for (const { k, g } of split(p, near)) { const m = new THREE.Mesh(g, M[k]); m.name = ''; m.castShadow = m.receiveShadow = true; to.add(m); }
@@ -208,13 +223,13 @@ export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
     for (const c of p.kids) { const n = node(to, c.name, ...c.at); n.rotation.set(...c.turn); Object.assign(n.userData, c.data); hang(n, c, near.map((q) => [q[0] - c.at[0], q[1] - c.at[1], q[2] - c.at[2], q[3], q[4], q[5]])); }
   }
   const BELLY = [0, 0, 0, 0.56, 0.5, 0.44], brow = r.head === 'cyclops' ? r.face : '';
-  hang(drive, make('drive', v.drive, level)[0], [[0, 1.3, 0, 0.56, 0.5, 0.44]]); hang(torso, make('body', v.body, level)[0], []);
-  if (!level && !guest) { const t = plateText(r), m = new THREE.Mesh(memo('pt', () => new THREE.PlaneGeometry(0.196, 0.0735)), t.m), [y, z] = PLATE[r.body]; m.position.set(0.055, y, z); m.rotation.y = Math.PI; m.name = 'label'; m.receiveShadow = true; torso.add(m); own.push(t); }
-  hang(head, make('head', v.head, level, brow)[0], [[0, -0.56, 0, 0.56, 0.5, 0.44]]);
-  if (SCREEN[v.head]) { const m = new THREE.Mesh(screenShape(r.head, level), S.m); m.name = 'screen'; m.position.set(0, SCREEN[r.head][2], SCREEN[r.head][3]); m.receiveShadow = true; head.add(m); }
-  if (r.addon !== 'none') { const [b, h] = make('addon', r.addon, level); hang(torso, b, []); hang(head, h, []); }
+  hang(drive, make('drive', r.drive, level)[0], [[0, 1.3, 0, 0.56, 0.5, 0.44]]); hang(torso, make('body', r.body, level)[0], []);
+  if (!level) { const t = plateText(r), m = new THREE.Mesh(memo('pt', () => new THREE.PlaneGeometry(0.196, 0.0735)), t.m), [y, z] = PLATE[r.body]; m.position.set(0.055, y, z); m.rotation.y = Math.PI; m.name = 'label'; m.receiveShadow = true; torso.add(m); own.push(t); }
+  hang(head, make('head', r.head, level, brow)[0], [[0, -0.56, 0, 0.56, 0.5, 0.44]]);
+  if (SCREEN[r.head]) { const m = new THREE.Mesh(screenShape(r.head, level), S.m); m.name = 'screen'; m.position.set(0, SCREEN[r.head][2], SCREEN[r.head][3]); m.receiveShadow = true; head.add(m); }
+  if (r.addon !== 'none') { const [b, h] = make('addon', r.addon, level); const at = r.head === 'frog' && ON_FROG[r.addon], hat = at ? node(head, 'hat', ...at) : head; hang(at && r.addon === 'dish' ? hat : torso, b, []); hang(hat, h, []); }
   root.traverse((o) => { if (o.name === 'flame') { const m = new THREE.Mesh(flameShape(), flame(GLOW[r.glow])); m.name = 'burn'; o.add(m); } });
-  const [L, R] = make('arms', v.arms, level).map((p, i) => { const s = i ? 1 : -1, a = node(torso, p.name, s * wide, 0.22, 0); hang(a, p, [[-s * wide, -0.22, 0, ...BELLY.slice(3)]]); return a; });
+  const [L, R] = make('arms', r.arms, level).map((p, i) => { const s = i ? 1 : -1, a = node(torso, p.name, s * wide, 0.22, 0); hang(a, p, [[-s * wide, -0.22, 0, ...BELLY.slice(3)]]); return a; });
   if (level && !loose) own.push(weld(root, list, joints, M, r.name));
   const [outL, outR] = (REACH[r.drive]?.[r.arms] || [0, 0]).map((v) => Math.max(0, v + 0.62 - wide) / 0.85);
   const find = (n) => { const a = []; root.traverse((o) => o.name === n && a.push(o)); return a; };

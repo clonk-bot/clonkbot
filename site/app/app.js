@@ -1,6 +1,6 @@
 /* The clonkbot workshop: describe a robot, swap its parts, fuse it with another, take it to the island or with you. */
 import * as THREE from 'three';
-import { PARTS, KEYS, PRESETS, DEFAULT, HEX, clean, encode, decode, parsePrompt, buildRobot } from '../js/robot.js';
+import { PARTS, BIN, KEYS, STARTERS, DEFAULT, HEX, clean, encode, decode, parsePrompt, buildRobot } from '../js/robot.js';
 import { createWorld, WORLDS } from '../js/world.js';
 import { calm } from '../js/site.js';
 import { speak, voiceKey, voiceFacts, voiceWav } from '../js/voice.js';
@@ -22,12 +22,12 @@ document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover, 
 /* ---------- words ---------- */
 const KEY_NAME = { starters: 'Starters', head: 'Head', body: 'Body', drive: 'Drive', arms: 'Arms', addon: 'Add-on', face: 'Face', paint: 'Paint', accent: 'Accent', glow: 'Glow' };
 const LABEL = {
-  tube: 'TV', dome: 'Dome', visor: 'Visor', bucket: 'Bucket', cyclops: 'One eye', barrel: 'Barrel', crate: 'Crate', capsule: 'Capsule', treads: 'Treads', legs: 'Legs', wheels: 'Wheels', hover: 'Hover',
+  tube: 'TV', dome: 'Dome', visor: 'Visor', bucket: 'Bucket', cyclops: 'One eye', frog: 'Frog', barrel: 'Barrel', crate: 'Crate', capsule: 'Capsule', treads: 'Treads', legs: 'Legs', wheels: 'Wheels', hover: 'Hover',
   claw: 'Claws', hand: 'Hands', hammer: 'Hammers', drill: 'Drills', none: 'None', wings: 'Wings', jetpack: 'Jetpack', lightbar: 'Light bar', horns: 'Horns', dish: 'Radar dish', crown: 'Crown',
 };
 const label = (v) => LABEL[v] || v[0].toUpperCase() + v.slice(1), low = (v) => (v === 'tube' ? 'TV' : v === 'cyclops' ? 'one-eyed' : label(v).toLowerCase());
 const CREW = { rivet: 'Rivet', dab: 'Dab', servo: 'Servo', chirp: 'Chirp' }, WHO = { head: 'rivet', body: 'rivet', addon: 'rivet', name: 'rivet', drive: 'servo', arms: 'servo', face: 'dab', paint: 'dab', accent: 'dab', glow: 'dab' };
-const MOVES = { treads: 'It rolls on treads now', legs: 'It walks on legs now', wheels: 'It rolls on wheels now', hover: 'It hovers over the ground now' };
+const MOVES = { treads: 'It rolls on treads now', legs: 'It walks on legs now', wheels: 'It rolls on wheels now', hover: 'It hovers over the ground now', frog: 'It rolls on the frog treads now' };
 const PLACES = { road: 'Road', meadow: 'Meadow', beach: 'Beach', garden: 'Garden', desert: 'Desert', park: 'Park' };
 const PLACE_WORDS = { road: 'road|street|highway', meadow: 'meadow|field', beach: 'beach|sea|seaside|ocean|shore', garden: 'garden', desert: 'desert', park: 'park' };
 const EXAMPLES = ['A red tank robot with horns and blue eyes', 'Make it fly with wings', 'A pink helper on wheels, winking', 'Take it to the beach', 'Fuse it with ember_fox'];
@@ -39,7 +39,7 @@ function sentence(who, keys, from, to) {
   if (who === 'rivet') {
     const fit = []; if (has('head')) fit.push(`the ${low(to.head)} head`); if (has('body')) fit.push(`the ${low(to.body)} body`); if (has('addon') && to.addon !== 'none') fit.push(`the ${low(to.addon)}`);
     if (fit.length) out.push(`Bolted on ${list(fit)}.`); if (has('addon') && from.addon !== 'none') out.push(`Took off the ${low(from.addon)}.`); if (has('name')) out.push(`The name plate reads ${to.name}.`);
-  } else if (who === 'servo') { if (has('drive')) out.push(MOVES[to.drive] + '.'); if (has('arms')) out.push(`The arms end in ${low(to.arms)}.`); }
+  } else if (who === 'servo') { if (has('drive')) out.push(MOVES[to.drive] + '.'); if (has('arms')) out.push(to.arms === 'frog' ? 'It has the frog arms now.' : `The arms end in ${low(to.arms)}.`); }
   else if (who === 'dab') { const c = []; if (has('paint')) c.push(`${to.paint} paint`); if (has('accent')) c.push(`${to.accent} accents`); if (has('glow')) c.push(`${to.glow} lights`); if (c.length) out.push(list(c).replace(/^./, (x) => x.toUpperCase()) + '.'); if (has('face')) out.push(`The face looks ${to.face === 'wink' ? 'cheeky, with a wink' : to.face === 'wide' ? 'wide awake' : to.face}.`); }
   return out.join(' ');
 }
@@ -81,7 +81,7 @@ function apply(next, { kind = 'pick', tag = '', keep = true } = {}) {
 function step(a, b) { const r = S[a].pop(); if (!r) return; S[b].push(S.recipe); apply(r, { kind: 'undo', keep: false }); }
 function sync() {
   if (document.activeElement !== $('name')) $('name').value = S.recipe.name; $('undo').disabled = !S.undo.length; $('redo').disabled = !S.redo.length; document.title = S.recipe.name + ' in the clonkbot workshop'; $('explore').href = '../world/index.html#' + encode(S.recipe); $('together').href = '../world/index.html?play#' + encode(S.recipe);
-  for (const b of $('opts').children) b.setAttribute('aria-pressed', S.tab === 'starters' ? KEYS.every((k) => PRESETS.find((p) => p.name === b.dataset.v)[k] === S.recipe[k]) : S.recipe[S.tab] === b.dataset.v);
+  for (const b of $('opts').children) b.setAttribute('aria-pressed', S.tab === 'starters' ? KEYS.every((k) => STARTERS.find((p) => p.name === b.dataset.v)[k] === S.recipe[k]) : S.recipe[S.tab] === b.dataset.v);
 }
 
 /* ---------- the view ---------- */
@@ -249,8 +249,8 @@ $('try').append(...EXAMPLES.map((t) => el('button', { type: 'button', textConten
 const thumbs = new Map();
 function options() {
   const box = $('opts'), k = S.tab; box.scrollLeft = 0; box.setAttribute('aria-labelledby', 'k-' + k);
-  box.replaceChildren(...(k === 'starters' ? PRESETS.map((p) => { const b = el('button', { type: 'button', className: 'ws-opt preset', onclick: () => apply(p, { tag: 'starter' }) }, el('img', { src: `../assets/render/${p.name}.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('span', { textContent: p.name })); b.dataset.v = p.name; return b; })
-    : PARTS[k].map((v) => { const colour = COLOURS.includes(k), b = el('button', { type: 'button', className: 'ws-opt' + (colour ? ' swatch' + (k === 'glow' ? ' glow' : '') : ''), onclick: () => apply({ ...S.recipe, [k]: v }, { tag: k }) }); b.dataset.v = v; if (colour) { const i = el('i'); i.style.setProperty('--c', (k === 'glow' ? HEX.GLOW : HEX.PAINT)[v]); b.append(i); } else { const u = thumbs.get(k + v); b.append(u ? el('img', { src: u, alt: '' }) : el('span', { className: 'ph' })); } b.append(el('span', { textContent: label(v) })); return b; }))); sync();
+  box.replaceChildren(...(k === 'starters' ? STARTERS.map((p) => { const b = el('button', { type: 'button', className: 'ws-opt preset', onclick: () => apply(p, { tag: 'starter' }) }, el('img', { src: `../assets/render/${p.name}.webp`, alt: '', loading: 'lazy', decoding: 'async' }), el('span', { textContent: p.name })); b.dataset.v = p.name; return b; })
+    : BIN[k].map((v) => { const colour = COLOURS.includes(k), b = el('button', { type: 'button', className: 'ws-opt' + (colour ? ' swatch' + (k === 'glow' ? ' glow' : '') : ''), onclick: () => apply({ ...S.recipe, [k]: v }, { tag: k }) }); b.dataset.v = v; if (colour) { const i = el('i'); i.style.setProperty('--c', (k === 'glow' ? HEX.GLOW : HEX.PAINT)[v]); b.append(i); } else { const u = thumbs.get(k + v); b.append(u ? el('img', { src: u, alt: '' }) : el('span', { className: 'ph' })); } b.append(el('span', { textContent: label(v) })); return b; }))); sync();
 }
 function openTab(k, focus) { S.tab = k; for (const b of $('keys').children) { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) { if (focus) b.focus(); const p = $('keys'); p.scrollLeft += b.getBoundingClientRect().left - p.getBoundingClientRect().left - p.clientWidth / 2 + b.offsetWidth / 2; } } options(); }
 $('keys').append(...Object.keys(KEY_NAME).map((k) => { const b = el('button', { type: 'button', id: 'k-' + k, textContent: KEY_NAME[k], onclick: () => openTab(k) }); b.dataset.k = k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'opts'); return b; }));
@@ -265,7 +265,7 @@ async function drawThumbs() {
   const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 272 / 208, 0.1, 40), sun = new THREE.DirectionalLight('#fff3df', 2.3); sun.position.set(3, 5, 5); s.add(sun); s.environment = S3.env; s.environmentIntensity = 0.75;
   try { const TURN = { head: -0.45, body: -0.4, drive: -0.6, arms: -0.7, addon: -0.35, face: 0 };
   const order = [...SHAPES].sort((a, b) => (b === S.tab) - (a === S.tab));
-  for (const k of order) for (const v of PARTS[k]) {
+  for (const k of order) for (const v of BIN[k]) {
     await rest(); while (trans || covered) await new Promise((q) => setTimeout(q, 300)); if (S3.lost) throw new Error('context lost');
     const b = buildRobot({ ...DEFAULT, [k]: v }, { detail: 'mid', loose: true }); b.animate(0, { wave: k === 'arms' ? 0.4 : 0, look: 0 }); const shown = k === 'face' ? pieces(b, 'head') : k === 'addon' ? [...pieces(b, 'head'), ...pieces(b, 'body'), ...pieces(b, 'addon')] : k === 'arms' ? [b.nodes.armR] : pieces(b, k), keep = new Set(); shown.forEach((o) => o.traverse((q) => keep.add(q))); b.root.traverse((o) => { if (o.isMesh && !keep.has(o)) o.visible = false; });
     b.root.rotation.y = k === 'addon' && v === 'jetpack' ? 2.55 : k === 'addon' && v === 'dish' ? 2.7 : TURN[k]; s.add(b.root); b.root.updateMatrixWorld(true); const bb = new THREE.Box3(); (k === 'face' ? shown.filter((o) => o.name !== 'antenna') : shown).forEach((o) => bb.expandByObject(o)); const c = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3()), d = Math.max(z.y, z.x / (272 / 208)) / 2 / Math.tan((12 * Math.PI) / 180) * 1.08 + z.z / 2; cam.position.set(c.x, c.y + d * 0.15, c.z + d * 0.94); cam.lookAt(c); g2.clearRect(0, 0, 272, 208); shoot(S3, s, cam, 272, 208, g2);
@@ -322,7 +322,7 @@ async function makeGlb(recipe) {
     return new THREE.AnimationClip(name, dur, tracks);
   }
   /* one round of the drive clip ends with every wheel, foot and cleat where another one began */
-  const round = { treads: 45 / 34 / 0.36, wheels: (4 * Math.PI) / 3.4, legs: (6 * Math.PI) / 5, hover: 4 }[recipe.drive], pace = 1.7, long = round / pace;
+  const round = { treads: 45 / 34 / 0.36, wheels: (4 * Math.PI) / 3.4, legs: (6 * Math.PI) / 5, hover: 4, frog: 45 / 34 / 0.36 }[recipe.drive], pace = 1.7, long = round / pace;
   const clips = [clip('Idle', 4, (t) => b.animate(t + 10, { wave: 0, look: Math.sin((t / 4) * 6.283) * 0.2 })), clip('Wave', 3, (t) => b.animate(t + 10, { wave: 1, look: 0 })), clip('Drive', long, (t) => b.animate(t + 10, { speed: pace, dist: t * pace + round, wave: 0, look: 0 }))];
   b.animate(0, { wave: 0, look: 0 }); place(); const names = {}; root.traverse((o) => { o.userData = {}; const n = o.name || (o.isMesh ? 'part' : 'group'); names[n] = (names[n] || 0) + 1; o.name = names[n] > 1 ? `${n}_${names[n]}` : n; });
   try { return new Blob([await new GLTFExporter().parseAsync(root, { binary: true, animations: clips, onlyVisible: true })], { type: 'model/gltf-binary' }); } finally { b.dispose(); }

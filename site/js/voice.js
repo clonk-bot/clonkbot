@@ -1,7 +1,7 @@
 /* A robot's voice, worked out from its parts: the same build always sounds the same. The colours and the name do not matter. */
 const VOICE_KEYS = ['head', 'body', 'drive', 'arms', 'addon', 'face'];
-const PITCH = { crate: 208, barrel: 311, capsule: 440 }, WAVE = { tube: 'square', dome: 'sine', visor: 'sawtooth', bucket: 'triangle', cyclops: 'sine' };
-const STEP = { treads: 0.13, legs: 0.15, wheels: 0.092, hover: 0.185 };
+const PITCH = { crate: 208, barrel: 311, capsule: 440, frog: 196 }, WAVE = { tube: 'square', dome: 'sine', visor: 'sawtooth', bucket: 'triangle', cyclops: 'sine', frog: 'sawtooth' };
+const STEP = { treads: 0.13, legs: 0.15, wheels: 0.092, hover: 0.185, frog: 0.13 };
 const TUNE = { happy: [0, 4, 7, 12, 9, 12], calm: [7, 5, 3, 0], angry: [0, 0, -2, -5, -7], wink: [0, 7, null, 12], wide: [0, 12, 10, 14, 19] };
 const RATE = 44100, cache = new Map();
 
@@ -36,7 +36,7 @@ export function voiceBuffer(r) {
   const make = async () => {
     const { seconds } = voiceFacts(r), C = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext, x = new C(1, Math.ceil(seconds * RATE), RATE);
     const out = x.createGain(), mouth = x.createBiquadFilter(), dry = x.createGain(); out.connect(x.destination);
-    mouth.type = 'peaking'; mouth.frequency.value = { tube: 1500, dome: 900, visor: 2100, bucket: 700, cyclops: 1200 }[r.head]; mouth.Q.value = 1.6; mouth.gain.value = 9; mouth.connect(out); dry.connect(mouth);
+    mouth.type = 'peaking'; mouth.frequency.value = { tube: 1500, dome: 900, visor: 2100, bucket: 700, cyclops: 1200, frog: 560 }[r.head]; mouth.Q.value = 1.6; mouth.gain.value = 9; mouth.connect(out); dry.connect(mouth);
     if (r.addon === 'dish') { const d = x.createDelay(1), g = x.createGain(); d.delayTime.value = 0.16; g.gain.value = 0.42; mouth.connect(d); d.connect(g); g.connect(d); g.connect(out); }
     for (const n of voiceNotes(r)) {
       const g = x.createGain(), e = n.t + n.dur; g.gain.setValueAtTime(0, n.t); g.gain.linearRampToValueAtTime(n.gain * (n.type === 'square' || n.type === 'sawtooth' ? 0.55 : 1), n.t + Math.min(0.012, n.dur / 3)); g.gain.setValueAtTime(n.gain * 0.5, n.t + n.dur * 0.65); g.gain.linearRampToValueAtTime(0, e); g.connect(dry);

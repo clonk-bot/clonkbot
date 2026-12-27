@@ -361,7 +361,7 @@ const ADDONS = {
   },
 };
 
-/* ---------- the frog: a guest with a head cut from thick plate, in steps like a drawing on squared paper ---------- */
+/* ---------- the frog: a head cut from thick plate, in steps like a drawing on squared paper ---------- */
 const U = 0.09, G = (x, y) => [(x - 8) * U, y * U + 0.05]; /* the squares it is drawn on: 16 across, 14 up */
 /* an outline whose corners are broken a little */
 const eased = (line, r) => { const n = at(3, 1, 0); return !n ? line : line.flatMap((p, i) => { const a = line[(i + line.length - 1) % line.length], b = line[(i + 1) % line.length], to = (o) => { const l = Math.hypot(o[0] - p[0], o[1] - p[1]); return [(o[0] - p[0]) / l * r, (o[1] - p[1]) / l * r]; }, u = to(a), v = to(b); return Array.from({ length: n + 1 }, (_, k) => { const t = k / n, e = (1 - t) ** 2, f = t * t; return [p[0] + u[0] * e + v[0] * f, p[1] + u[1] * e + v[1] * f]; }); }); };
@@ -448,4 +448,4 @@ export function make(key, variant, level, face) {
 /* the screen of each head: width, height, where it sits and how far its glass bulges */
 export const SCREEN = { tube: [0.86, 0.6, 0.48, 0.412, 0.05], dome: [0.78, 0.5, 0.5, 0.545, 0.045], visor: [0.86, 0.3, 0.54, 0.478, 0.035], bucket: [0.64, 0.4, 0.5, 0.55, 0.035] };
 /* where the maker's plate sits on the back of each body: height and depth */
-export const PLATE = { barrel: [0.012, -0.6465], crate: [0.092, -0.5015], capsule: [0.012, -0.4915] };
+export const PLATE = { barrel: [0.012, -0.6465], crate: [0.092, -0.5015], capsule: [0.012, -0.4915], frog: [0.012, -0.5915] };

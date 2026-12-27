@@ -1,9 +1,10 @@
 /* The sound of a drive: a motor, the ground under it and a few small signals, all made on the spot. */
 import { audio, speak, ping } from '../voice.js';
+import { wheels } from '../robot.js';
 const KIND = { wheels: { wave: 'triangle', low: 62, high: 190, gain: 0.05, hiss: 0.055 }, hover: { wave: 'sine', low: 105, high: 260, gain: 0.05, hiss: 0.075 }, treads: { wave: 'square', low: 36, high: 82, gain: 0.02, hiss: 0.06 }, legs: { wave: 'triangle', low: 70, high: 130, gain: 0.025, hiss: 0.02 } };
 const COLOUR = { asphalt: 900, paving: 800, dirt: 520, grass: 420, leaves: 620, sand: 340, rock: 480, water: 1300 };
 export function createSound(recipe) {
-  const K = KIND[recipe.drive]; let x = null, nodes = null, on = true, phase = 0;
+  const K = KIND[wheels(recipe.drive)]; let x = null, nodes = null, on = true, phase = 0;
   function start() { x = audio(); if (!x || nodes) return; const out = x.createGain(), o = x.createOscillator(), o2 = x.createOscillator(), g = x.createGain(), n = x.createBufferSource(), nf = x.createBiquadFilter(), ng = x.createGain(), lp = x.createBiquadFilter(); out.gain.value = on ? 1 : 0; out.connect(x.destination); o.type = K.wave; o2.type = 'sine'; lp.type = 'lowpass'; lp.frequency.value = 620; o.connect(lp); o2.connect(lp); lp.connect(g); g.gain.value = 0; g.connect(out);
     const b = x.createBuffer(1, x.sampleRate * 2, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b; n.loop = true; nf.type = 'bandpass'; nf.Q.value = 0.5; ng.gain.value = 0; n.connect(nf); nf.connect(ng); ng.connect(out); o.start(); o2.start(); n.start(); nodes = { out, o, o2, g, nf, ng }; }
   const to = (p, v, t = 0.08) => p.setTargetAtTime(v, x.currentTime, t);

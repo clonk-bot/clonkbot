@@ -1,7 +1,7 @@
 /* One spare 3D studio for the whole workshop: it draws the small pictures of builds, the parts bin and the fusion
    stage, so there is never more than one WebGL context beside the main view. It goes away when nobody needs it. */
 import * as THREE from 'three';
-import { KEYS, PRESETS, HEX, clean, encode, buildRobot, surfaceReady } from './robot.js';
+import { KEYS, STARTERS, HEX, clean, encode, buildRobot, surfaceReady } from './robot.js';
 
 /* ---------- which pieces of a robot belong to one key of its recipe ---------- */
 export const SHAPES = ['drive', 'body', 'arms', 'head', 'addon', 'face'];
@@ -40,7 +40,7 @@ export const rest = () => new Promise((r) => (globalThis.requestIdleCallback || 
 
 /* ---------- pictures of builds ---------- */
 const W = 320, H = 240, done = new Map(), wanted = new Map(); let running = false;
-const digits = (r) => encode(r).slice(-9), READY = new Map(PRESETS.map((p) => [digits(p), new URL(`../assets/render/${p.name}.webp`, import.meta.url).href]));
+const digits = (r) => encode(r).slice(-9), READY = new Map(STARTERS.map((p) => [digits(p), new URL(`../assets/render/${p.name}.webp`, import.meta.url).href]));
 const tint = (hex, k) => { const c = new THREE.Color(hex), w = new THREE.Color('#fffdf8'); return '#' + w.lerp(c, k).getHexString(); };
 function sky(g, r) { const d = g.createLinearGradient(0, 0, 0, H), c = HEX.PAINT[r.paint]; d.addColorStop(0, '#fffdf8'); d.addColorStop(0.62, tint(c, r.paint === 'black' ? 0.12 : 0.3)); d.addColorStop(1, '#fbf7ee'); g.fillStyle = d; g.fillRect(0, 0, W, H); }
 async function work() {
@@ -49,7 +49,7 @@ async function work() {
     S = await borrow(); await surfaceReady(); L = daylight(S); const cam = new THREE.PerspectiveCamera(24, W / H, 0.5, 40), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); cam.position.set(0, 2.1, 9.3); cam.lookAt(0, 1.42, 0);
     while (wanted.size) {
       await rest(); if (S.lost) throw new Error('context lost'); const [k, job] = wanted.entries().next().value; wanted.delete(k); const b = buildRobot(job.recipe, { detail: 'mid' }); b.animate(1.9, { wave: 1, look: 0.1 }); b.root.rotation.y = -0.3; L.scene.add(b.root);
-      sky(g, job.recipe); shoot(S, L.scene, cam, W, H, g); L.scene.remove(b.root); b.dispose(); const url = c.toDataURL('image/webp', 0.9); done.set(k, url); if (done.size > 240) done.delete(done.keys().next().value); job.tell.forEach((f) => f(url));
+      sky(g, job.recipe); const tall = job.recipe.head === 'frog' ? (['none', 'wings', 'jetpack'].includes(job.recipe.addon) ? 0.6 : 1.3) : 0; cam.position.set(0, 2.1 + tall * 0.15, 9.3 + tall * 1.4); cam.lookAt(0, 1.42 + tall * 0.15, 0); shoot(S, L.scene, cam, W, H, g); L.scene.remove(b.root); b.dispose(); const url = c.toDataURL('image/webp', 0.9); done.set(k, url); if (done.size > 240) done.delete(done.keys().next().value); job.tell.forEach((f) => f(url));
     }
   } catch { for (const j of wanted.values()) j.tell.forEach((f) => f(null)); wanted.clear(); } finally { L?.dispose(); if (S) giveBack(); running = false; if (wanted.size) work(); }
 }
