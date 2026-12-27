@@ -1,0 +1,4 @@
+# keeps packed libraries and built files out of the language statistics
+site/vendor/** linguist-vendored
+site/index.html linguist-generated
+site/*/index.html linguist-generated
