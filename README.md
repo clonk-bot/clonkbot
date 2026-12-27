@@ -492,7 +492,8 @@ You can use the site without an account. It has no analytics, advertising or tra
 ## Tests and known limits
 
 - The contract's ten tests pass on a local chain. The site was checked in Chromium at phone, tablet and desktop sizes.
-- Speed and heat have not been measured on real phones yet, and Safari and Firefox have not been tested.
+- Connecting by email and minting a robot have been tried on an iPhone, on the live site and on Base.
+- Speed and heat have not been measured on phones yet, and Firefox has not been tested.
 - Leaderboard times are reported by the player's browser. The contract refuses impossible ones, not made-up ones.
 - One person can use many addresses.
 - Whoever sees a build code can mint it first. Mint a robot you care about before you share it.
