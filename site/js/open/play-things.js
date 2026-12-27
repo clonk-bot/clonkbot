@@ -81,7 +81,7 @@ export function gateSet(course) {
     poles.instanceMatrix.needsUpdate = bunting.instanceMatrix.needsUpdate = true; const q = spots[i - 1]; balloon.visible = !!q; if (q) balloon.position.set(q.g.x, (q.ya + q.yb) / 2 + POLE - 0.6, q.g.z);
   }
   function update(t) { const k = still ? 0 : 1, sway = Math.sin(t * 0.9) * 0.05 * k, h = 6 + Math.sin(t * 1.3) * 0.12 * k; ball.position.set(Math.sin(sway) * h, Math.cos(sway) * h, 0); string.scale.y = h - 1.6; string.position.copy(ball.position).multiplyScalar((h - 1.6) / h); string.rotation.z = -sway; }
-  next(1); return { group, next, update, dispose() { poles.dispose(); bunting.geometry.dispose(); bunting.dispose(); poles.material.dispose(); bunting.material.dispose(); ball.material.dispose(); } };
+  next(1); return { group, next, update, dispose() { poles.dispose(); bunting.geometry.dispose(); bunting.dispose(); poles.material.dispose(); bunting.material.dispose(); ball.material.dispose(); string.geometry.dispose(); string.material.dispose(); } };
 }
 
 /* ---------- golden gears ---------- */

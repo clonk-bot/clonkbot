@@ -18,7 +18,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.25, 2600), chase = createChase(camera, { calm });
-  const G = { renderer, scene, camera, chase, mode: 'load', input: idle(), time: 0, race: null, boltsBack: BOLTS, zone: null, near: null, fps: 60, level: lock ?? 2, land: null, crew: null, talk: null, duel: null }, now = { x: 0, y: 0, z: 0 };
+  const G = { renderer, scene, camera, chase, mode: 'load', input: idle(), time: 0, race: null, boltsBack: BOLTS, zone: null, near: null, fps: 60, level: lock ?? 2, land: null, crew: null, talk: null, duel: null, room: null }, now = { x: 0, y: 0, z: 0 };
   let W = 1, H = 1, dpr = 1, acc = 0, ticks = 0, bot = null, prev = null, feet = [], bench = null, beacons = false, streak = 0, streakAt = 0;
 
   /* ---------- the robot ---------- */
@@ -48,12 +48,13 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   /* a spot with nothing standing on it */
   const indoors = (x, z) => G.land?.rooms?.some((q) => !q.door && Math.abs((x - q.x) * q.c + (z - q.z) * q.s) < q.w && Math.abs((z - q.z) * q.c - (x - q.x) * q.s) < q.d);
   function clear(x, z, r = 1.1) { for (let i = 0; i < 40; i++) { const a = i * 2.4, d = Math.sqrt(i) * 1.5, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if ((map.depthAt(X, Z) < -0.3 || deckAt(X, Z) > -90) && !indoors(X, Z) && !solid(X, Z, r + 1).some((s) => Math.hypot(s.x - X, s.z - Z) < s.r + r)) return [X, Z]; } return [x, z]; }
-  G.teleport = (x, z, ry = body.ry) => { [x, z] = clear(x, z); body.place(x, z, ry); prev = null; pose.drop = body.y; pose.rise = 0; G.warp = true; chase.snap(ry); acc = 0; dust.clear(); };
-  G.go = (id) => { const a = ARRIVE[id]; if (a) G.teleport(...a); return !!a; };
+  const seat = (x, z, ry) => { body.place(x, z, ry); prev = null; pose.drop = body.y; pose.rise = 0; G.warp = true; chase.snap(ry); acc = 0; dust.clear(); };
+  G.teleport = (x, z, ry = body.ry) => { [x, z] = clear(x, z); seat(x, z, ry); };
+  G.go = (id) => { const a = busy() ? null : ARRIVE[id]; if (a) G.teleport(...a); return !!a; };
 
   /* ---------- time trials ---------- */
   G.start = (id) => {
-    const c = COURSES.find((q) => q.id === id || q.key === id); if (!c) return false; G.leave(true); const g = c.gates[0];
+    const c = COURSES.find((q) => q.id === id || q.key === id); if (!c || busy()) return false; G.leave(true); const g = c.gates[0];
     G.teleport(g.x - Math.sin(g.ry) * 9, g.z - Math.cos(g.ry) * 9, g.ry); body.held = true; body.boost = 1; G.crew?.clear(c);
     const best = bestRun(c.id), set = gateSet(c), R = { course: c, set, i: 1, state: 'count', t: 0, wait: 3 * 60 + 20, splits: [], path: [], best, ghost: null, trail: null };
     scene.add(set.group); arches.forEach((a) => { a.g.visible = a.c === c; }); feet = archFeet(c);
@@ -61,8 +62,8 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
     G.race = R; say('race', R); return true;
   };
   G.leave = (quiet) => { const R = G.race; if (G.duel) G.quit(quiet); body.held = false; if (!R) return; scene.remove(R.set.group); R.set.dispose(); if (R.ghost) { scene.remove(R.ghost.holder); R.ghost.dispose(); } G.race = null; G.crew?.open(); arches.forEach((a) => { a.g.visible = true; }); feet = COURSES.flatMap(archFeet); if (!quiet) say('left'); };
-  G.lastGate = () => { const R = G.race; if (!R || R.state !== 'run') return; const g = R.course.gates[R.i - 1]; G.teleport(g.x, g.z, g.ry); };
-  G.toGate = () => { const R = G.race; if (!R && !G.duel) return null; const g = R ? R.course.gates[R.i] : G.duel.end; return g ? { d: Math.hypot(g.x - now.x, g.z - now.z), a: wrap(chase.yaw - Math.atan2(g.x - now.x, g.z - now.z)) } : null; };
+  G.lastGate = () => { if (busy()) return G.room.lastGate(); const R = G.race; if (!R || R.state !== 'run') return; const g = R.course.gates[R.i - 1]; G.teleport(g.x, g.z, g.ry); };
+  G.toGate = () => { if (busy()) return G.room.toGate(); const R = G.race; if (!R && !G.duel) return null; const g = R ? R.course.gates[R.i] : G.duel.end; return g ? { d: Math.hypot(g.x - now.x, g.z - now.z), a: wrap(chase.yaw - Math.atan2(g.x - now.x, g.z - now.z)) } : null; };
   function raceTick(px, pz) {
     const R = G.race; if (R.state === 'count') { if (R.wait % 60 === 0 && R.wait > 0) say('count', R.wait / 60); if (R.wait-- <= 0) { R.state = 'run'; body.held = false; say('count', 0); } return; }
     if (R.state !== 'run') return; if (R.t % RATE === 0) R.path.push(body.x, body.y, body.z, body.ry); R.t++;
@@ -113,11 +114,12 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
     const moved = Math.hypot(body.x - px, body.z - pz); if (moved < 0.6) save.metres += moved;
     if (body.air && !body.wet && body.airTime > save.air) save.air = Math.min(9, Math.round(body.airTime * 100) / 100);
     if (G.race) raceTick(px, pz); else if (G.duel) duelTick(px, pz);
-    for (const g of gears.list) { if (g.got || Math.abs(g.x - body.x) > 2.3 || Math.abs(g.z - body.z) > 2.3 || Math.abs(g.m.userData.y - 1.1 - body.y) > 2.6 || Math.hypot(g.x - body.x, g.z - body.z) > 2.2) continue; g.got = true; g.fly = 1; save.gears.push(g.id); say('gear', save.gears.length); }
+    if (G.room) G.room.tick(px, pz, G.room.live.now() - behind * 1000);
+    if (!away) for (const g of gears.list) { if (g.got || Math.abs(g.x - body.x) > 2.3 || Math.abs(g.z - body.z) > 2.3 || Math.abs(g.m.userData.y - 1.1 - body.y) > 2.6 || Math.hypot(g.x - body.x, g.z - body.z) > 2.2) continue; g.got = true; g.fly = 1; save.gears.push(g.id); say('gear', save.gears.length); }
     for (const b of BOLTS) { if (b.back > G.time || Math.abs(b.x - body.x) > 1.5 || Math.abs(b.z - body.z) > 1.5 || Math.abs(b.y - body.y) > 2.2) continue; b.back = G.time + BOLT_REST; save.bolts++; streak = G.time - streakAt < 2.5 ? streak + 1 : 0; streakAt = G.time; body.fill(0.12); say('bolt', streak); }
     if (ticks % 12 === 0) { const z = zoneAt(body.x, body.z); if (z !== G.zone) { G.zone = z; if (z && !body.wet) { const fresh = !save.places.includes(z.id); if (fresh) save.places.push(z.id); say('zone', { zone: z, fresh, n: save.places.length }); } }
       if (!save.top && body.y > TOP - 2.5 && Math.hypot(body.x - 215, body.z + 300) < 16) save.top = 1;
-      let n = null; if (!G.race && !G.duel) { for (const c of COURSES) { const g = c.gates[0]; if (Math.hypot(g.x - body.x, g.z - body.z) < 9.5) n = { kind: 'course', course: c }; } if (!n && beacons) for (const b of posts.list) if (Math.hypot(b.x - body.x, b.z - body.z) < 4.5) n = { kind: 'beacon', beacon: b }; if (!n && G.crew && !body.wet && Math.hypot(body.vx, body.vz) < 3.5) { const L = G.crew.near(5.2, G.near?.local); G.crew.notice(L); if (L) n = { kind: 'local', local: L }; } } if (G.talk) { if (n?.local === G.talk) G.crew.keep(G.talk); else { G.crew.bye(G.talk); G.talk = null; } }
+      let n = null; if (!G.race && !G.duel && !busy()) { for (const c of COURSES) { const g = c.gates[0]; if (Math.hypot(g.x - body.x, g.z - body.z) < 9.5) n = { kind: 'course', course: c }; } if (!n && beacons) for (const b of posts.list) if (Math.hypot(b.x - body.x, b.z - body.z) < 4.5) n = { kind: 'beacon', beacon: b }; if (!n && G.crew && !body.wet && Math.hypot(body.vx, body.vz) < 3.5) { const L = G.crew.near(5.2, G.near?.local); G.crew.notice(L); if (L) n = { kind: 'local', local: L }; } } if (G.talk) { if (n?.local === G.talk) G.crew.keep(G.talk); else { G.crew.bye(G.talk); G.talk = null; } }
       if (n?.course !== G.near?.course || n?.beacon !== G.near?.beacon || n?.local !== G.near?.local) { G.near = n; say('near', n); }
       for (const g of GOALS) if (!save.done.includes(g.id) && g.now(save) >= g.need) { save.done.push(g.id); say('goal', g); } }
     for (const [name, v] of heard) { if (name === 'land' && v.time > 0.25) { pose.squash = clamp(v.fall / 11, 0.1, 1); burst(Math.min(14, 4 + v.fall), 1.6); } if (name === 'splash') for (let k = 0; k < 26; k++) dust.puff(body.x, map.waterAt(body.x, body.z) + 0.1, body.z, 'water', { vy: 4 + Math.random() * 2, vx: body.vx * 0.3 + (Math.random() - 0.5) * 4, vz: body.vz * 0.3 + (Math.random() - 0.5) * 4, size: 0.42, life: 0.95, a: 0.85, spread: 0.9 }); if (name === 'ashore') { G.warp = true; prev = null; chase.snap(body.ry); } say(name, v); } heard.length = 0;
@@ -143,7 +145,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
     const h = bot.holder; h.position.set(now.x, pose.drop - low, now.z); q1.setFromUnitVectors(UP, pose.up); q2.setFromAxisAngle(UP, ry); h.quaternion.copy(q1).multiply(q2); bot.tilt.rotation.set(-pose.pitch, 0, -pose.roll); const lift = Math.max(0, now.y - (body.air ? body.floorAt(now.x, now.z) : now.y)); G.land?.foot(now.x, now.y - lift, now.z, ry, FOOT.indexOf(recipe.drive), body.wet || body.depth > 0.05 ? 0 : (recipe.drive === 'hover' ? 0.75 : 1) * Math.max(0, 1 - lift / 2.4), recipe.drive === 'hover' || lift > 0.12 ? 0 : recipe.drive === 'legs' ? clamp(1 - v, 0, 1) : 1); const s = pose.squash * (calm ? 0.05 : 0.16) * Math.cos((1 - pose.squash) * 5); bot.tilt.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.5);
     limbs(bot, G.time, body.held ? 0 : v, body.dist, pose.turn, pose.wave, { face: look.face || (body.wet || body.airTime > 0.7 && body.air ? 'wide' : null), look: look.look ? 0.001 : undefined }); return ry;
   }
-  G.look = look; G.honk = () => { pose.honk = 1.6; return G.crew && G.mode === 'drive' ? G.crew.horn() : null; };
+  G.look = look; G.honk = () => { pose.honk = 1.6; G.room?.honk(); return G.crew && G.mode === 'drive' ? G.crew.horn() : null; };
 
   /* ---------- drawing ---------- */
   function draw() { if (G.mode === 'load') { const a = W / H; benchCam.aspect = a; benchCam.fov = a < 0.9 ? 36 : 30; const d = a < 0.9 ? 6.2 : 6.4; benchCam.position.set(0, 1.35, d); benchCam.lookAt(0, a < 0.9 ? 0.72 : 0.55, 0); benchCam.updateProjectionMatrix(); renderer.render(bench, benchCam); } else renderer.render(scene, camera); }
@@ -151,7 +153,8 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   const spot = new THREE.Vector3(); let spin = 0;
   G.frame = (dt, sim = true) => {
     if (G.mode === 'load') { spin += dt; bot.holder.rotation.y = calm ? 0.35 : Math.sin(spin * 0.5) * 0.7; bot.animate(spin, { wave: 1 }); draw(); return; }
-    if (sim && G.mode === 'drive') { acc = Math.min(acc + dt, 0.25); while (acc >= TICK) { prev = { x: body.x, y: body.y, z: body.z, ry: body.ry }; tick(); acc -= TICK; } }
+    if (sim && G.mode === 'drive') { acc = Math.min(acc + dt, 0.25); while (acc >= TICK) { prev = { x: body.x, y: body.y, z: body.z, ry: body.ry }; behind = acc - TICK; tick(); acc -= TICK; } }
+    G.room?.send();
     G.show(dt, clamp(acc / TICK, 0, 1)); draw();
   };
   const stand = (dt) => limbs(bot, G.time += dt, 0, body.dist, 0, look.wave ?? 0, { face: look.face, look: look.look ? 0.001 : undefined });
@@ -162,7 +165,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
     if (G.mode !== 'photo') { show(Math.max(dt, 0.001), a); spot.set(now.x, now.y, now.z); if (G.mode === 'intro') intro(dt); else chase.update(dt, { x: now.x, y: pose.drop, z: now.z }, body, { aimed: G.input.aim != null, boost: body.boosting, solids: bump, rooms: G.land?.rooms }); raise(dt); }
     else { stand(dt); photoCam(); }
     if (G.crew) { if (G.mode !== 'photo') crewStep(dt); else if (dt > 0) G.crew.update(dt, true); G.crew.draw(dt); }
-    const t = G.time; gears.update(t, dt, now.x, now.z); bolts.update(t, G.time, now.x, now.z, camera.position); posts.update(t, now.x, now.z); if (G.mode !== 'photo') dust.update(dt); if (G.race) { G.race.set.update(t); ghostAt(G.race, G.race.t + a - 1); } if (G.duel) G.duel.set.update(t);
+    const t = G.time; gears.update(t, dt, now.x, now.z); bolts.update(t, G.time, now.x, now.z, camera.position); posts.update(t, now.x, now.z); if (G.mode !== 'photo') dust.update(dt); if (G.race) { G.race.set.update(t); ghostAt(G.race, G.race.t + a - 1); } if (G.duel) G.duel.set.update(t); G.room?.frame(dt, t);
     G.land?.update(dt, spot, camera);
   };
 
@@ -181,7 +184,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   const F = G.photo = { yaw: 0, pitch: 0.12, dist: 5, high: 1.05, px: 0, pz: 0, tall: true, big: false, frame: { x: 0, y: 0, w: 1, h: 1 } }, aim = new THREE.Vector3(), eye = new THREE.Vector3(), right = new THREE.Vector3();
   const LENS = () => (F.tall ? 46 : 34);
   G.enterPhoto = () => { gears.group.visible = bolts.mesh.visible = false; G.was = G.mode; G.mode = 'photo'; Object.assign(F, { yaw: wrap(body.ry + 0.5), pitch: 0.1, dist: F.tall ? 5.4 : 5.8, high: 1.05, px: 0, pz: 0 }); };
-  G.leavePhoto = () => { gears.group.visible = bolts.mesh.visible = true; G.mode = 'drive'; Object.assign(look, { wave: null, face: null, look: null }); camera.clearViewOffset(); chase.fov = 60; camera.fov = 61; G.resize(); chase.snap(body.ry); };
+  G.leavePhoto = () => { bolts.mesh.visible = true; gears.group.visible = !away; G.mode = 'drive'; Object.assign(look, { wave: null, face: null, look: null }); camera.clearViewOffset(); chase.fov = 60; camera.fov = 61; G.resize(); chase.snap(body.ry); };
   function photoCam(shot = false) {
     F.pitch = clamp(F.pitch, -0.5, 1.45); F.dist = clamp(F.dist, 1.6, 60); aim.set(now.x + F.px, now.y + F.high, now.z + F.pz); const c = Math.cos(F.pitch); eye.set(aim.x + Math.sin(F.yaw) * c * F.dist, aim.y + Math.sin(F.pitch) * F.dist, aim.z + Math.cos(F.yaw) * c * F.dist); eye.y = Math.max(eye.y, map.heightAt(eye.x, eye.z) + 0.25, map.waterAt(eye.x, eye.z) + 0.2, now.y > map.heightAt(now.x, now.z) + 0.1 ? deckAt(eye.x, eye.z) + 0.25 : -99);
     for (const s of bump(eye.x, eye.z, 0.8)) { const dx = eye.x - s.x, dz = eye.z - s.z, d = Math.hypot(dx, dz) || 0.01; if (eye.y < (s.top ?? 99) + 0.2 && d < s.r + 0.3) { eye.x = s.x + dx / d * (s.r + 0.3); eye.z = s.z + dz / d * (s.r + 0.3); } }
@@ -200,7 +203,18 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
 
   /* ---------- beacons ---------- */
   G.setBeacons = (list) => { beacons = !!list; posts.group.visible = beacons; posts.set(list || []); if (G.near?.beacon) { G.near = null; say('near', null); } };
-  G.marks = (full) => { const out = []; if (G.race) { const g = G.race.course.gates; for (let i = G.race.i; i < g.length; i++) out.push({ x: g[i].x, z: g[i].z, kind: i === G.race.i ? 'next' : 'gate' }); return out.reverse(); } if (G.duel) { out.push({ x: G.duel.L.x, z: G.duel.L.z, kind: 'local' }, { x: G.duel.end.x, z: G.duel.end.z, kind: 'next' }); return out; } G.crew?.marks(out); for (const c of COURSES) out.push({ x: c.gates[0].x, z: c.gates[0].z, kind: 'start' }); if (beacons) for (const b of posts.list) out.push({ x: b.x, z: b.z, kind: 'post' }); for (const g of gears.list) if (full ? g.got : !g.got && Math.hypot(g.x - now.x, g.z - now.z) < 45) out.push({ x: g.x, z: g.z, kind: 'gear' }); return out; };
+  G.marks = (full) => { const own = G.room?.marks(); if (own) return own; const out = []; if (G.race) { const g = G.race.course.gates; for (let i = G.race.i; i < g.length; i++) out.push({ x: g[i].x, z: g[i].z, kind: i === G.race.i ? 'next' : 'gate' }); return out.reverse(); } if (G.duel) { out.push({ x: G.duel.L.x, z: G.duel.L.z, kind: 'local' }, { x: G.duel.end.x, z: G.duel.end.z, kind: 'next' }); return out; } G.crew?.marks(out); for (const c of COURSES) out.push({ x: c.gates[0].x, z: c.gates[0].z, kind: 'start' }); if (beacons) for (const b of posts.list) out.push({ x: b.x, z: b.z, kind: 'post' }); for (const g of gears.list) if (full ? g.got : !g.got && Math.hypot(g.x - now.x, g.z - now.z) < 45) out.push({ x: g.x, z: g.z, kind: 'gear' }); G.room?.mates.marks(out); return out; };
+
+  /* ---------- driving together: play-live.js, only while this page is in a room ---------- */
+  let away = false, behind = 0, joining = 0; const busy = () => !!G.room?.busy(); /* away: the golden gears of this logbook are put away during a race or a hunt */
+  const free = (x, z) => !solid(x, z, 1.7).some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 0.8);
+  G.live = async (live) => {
+    G.unlive(); const n = joining, m = await import('./play-live.js'); if (n !== joining || !live.state.room) return null;
+    G.room = m.attach(G, live, { say, dust, limbs, seat, clear, free, small, calm, view: () => [W, H], setFeet: (c) => { arches.forEach((a) => { a.g.visible = !c || a.c === c; }); feet = c ? archFeet(c) : COURSES.flatMap(archFeet); }, out: (v) => { away = v; gears.group.visible = !v && G.mode !== 'photo'; } }); return G.room;
+  };
+  G.unlive = () => { joining++; const r = G.room; G.room = null; r?.dispose(); };
+  G.wave = () => { pose.honk = 2.6; G.room?.wave(); };
+  Object.defineProperties(G, { liveOn: { get: () => !!G.room }, liveBusy: { get: busy }, liveRace: { get: () => G.room?.race || null }, liveHunt: { get: () => G.room?.hunt || null }, liveInfo: { value: () => G.room?.info() || null } });
   G.now = now; G.gears = gears.list; G.robot = bot;
 
   /* ---------- auto quality: fewer pixels first, then a lighter island ---------- */
@@ -220,7 +234,7 @@ export function createGame({ canvas, recipe, code, save, small, calm, say, loadL
   G.setTime = async (t) => { save.time = t; dust.mat.uniforms.sun.value.set(t === 'golden' ? '#ffd9a8' : '#ffffff'); await G.land?.setTime(t); };
   dust.mat.uniforms.sun.value.set(save.time === 'golden' ? '#ffd9a8' : '#ffffff');
   /* for tests: steps by hand, without waiting for the screen */
-  G.step = (dt, input) => { if (input) Object.assign(G.input, idle(), input); const n = Math.round(dt / TICK); for (let i = 0; i < n; i++) { prev = { x: body.x, y: body.y, z: body.z, ry: body.ry }; tick(); } acc = 0; now.x = body.x; now.y = body.y; now.z = body.z; };
+  G.step = (dt, input) => { if (input) Object.assign(G.input, idle(), input); const n = Math.round(dt / TICK); for (let i = 0; i < n; i++) { prev = { x: body.x, y: body.y, z: body.z, ry: body.ry }; behind = 0; tick(); } acc = 0; G.room?.send(); now.x = body.x; now.y = body.y; now.z = body.z; };
   return G;
 }
 export { FASTEST };

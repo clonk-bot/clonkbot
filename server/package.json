@@ -1,0 +1,17 @@
+{
+  "name": "clonkbot-server",
+  "private": true,
+  "type": "module",
+  "description": "Names, rooms and races for clonkbot: a Cloudflare Worker, or one Node.js process",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node node.mjs",
+    "dev": "wrangler dev -c ../wrangler.jsonc --port 4181",
+    "deploy": "wrangler deploy -c ../wrangler.jsonc",
+    "bake": "node tools/bake.mjs",
+    "test": "node --test --test-force-exit \"test/*.test.mjs\"",
+    "test:worker": "node test/on-worker.mjs"
+  },
+  "dependencies": { "ws": "8.23.4" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

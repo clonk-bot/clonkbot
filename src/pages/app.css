@@ -180,3 +180,6 @@ html,body{height:100%;overscroll-behavior:none}
   .ws-stage canvas{height:calc(100% - 58px)} .ws-back{top:auto;bottom:58px;height:calc((100% - 58px)/(1 - var(--crop,.14)))}
   .ws-act{left:0;right:0;bottom:14px;padding:12px 12px 4px;background:var(--bg-1);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px -12px rgba(60,44,14,.35)} .ws-tabs{border-radius:0;box-shadow:none}
 }
+/* the way to the lobby: words where there is room, the two heads alone on a phone */
+#together .ico{width:17px;height:17px;stroke-width:1.7}
+@media (max-width:559px),(min-width:861px) and (max-width:1180px){#together{width:44px;padding:0} #together span{display:none}}

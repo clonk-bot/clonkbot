@@ -1,12 +1,18 @@
 {
-  // Cloudflare Workers serves the finished files in site/ at clonkbot.one.
+  // Cloudflare Workers: the finished site, and the server for names and rooms (server/README.md)
   "name": "clonkbot",
+  "main": "server/worker.mjs",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": "./site", "not_found_handling": "none" },
   "routes": [
     { "pattern": "clonkbot.one", "custom_domain": true },
     { "pattern": "www.clonkbot.one", "custom_domain": true }
-  ]
+  ],
+  // only /live/* runs the Worker first
+  "assets": { "directory": "site", "binding": "ASSETS", "run_worker_first": ["/live/*"] },
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }, { "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub", "Room"] }],
+  "observability": { "enabled": false }
 }

@@ -229,6 +229,33 @@
 .exp-crew b{color:var(--fg);font-size:17px;font-weight:600;letter-spacing:-.01em}
 @media (max-width:640px){.exp-crew ul{grid-template-columns:minmax(0,1fr)}}
 
+/* together: a room, a race and its result, as three screens on one table */
+.tog-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.62fr) minmax(0,1fr);align-items:center;gap:clamp(16px,2.6vw,36px);margin-top:var(--head-gap);padding:clamp(18px,3vw,40px);border:1px solid var(--line-2);border-radius:var(--r-stage);background:var(--bg-1)}
+.tog-stage figcaption{width:max-content;max-width:100%;margin:14px auto 0;padding:0 8px;color:var(--fg-2);font-size:14px;line-height:1.4;text-align:center;text-wrap:balance}
+.tog-stage img{width:100%;height:auto}
+.tog-wide>div{border-radius:12px;overflow:hidden;background:var(--bg-3);box-shadow:0 0 0 1px var(--line-2),var(--shadow)}
+.tog-phone>div{padding:2.6%;border-radius:clamp(20px,2.4vw,30px);background:var(--fg);box-shadow:0 0 0 1px #8f8c85,0 24px 44px -24px rgba(40,30,12,.6)}
+.tog-phone img{border-radius:clamp(16px,2vw,25px);background:var(--bg-3)}
+.tog-more{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:28px clamp(28px,4vw,56px);margin-top:28px}
+.tog-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin:0}
+.tog-modes dt{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.tog-modes dd{margin:3px 0 0;color:var(--fg-2);font-size:15px;line-height:1.5}
+.tog-go{display:grid;gap:10px}
+.tog-note{max-width:62em;margin-top:22px;font-size:13px;line-height:1.55;color:var(--caption)}
+@media (max-width:900px){
+  .tog-stage{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;justify-items:center}
+  .tog-wide{grid-column:1/-1;order:-1;width:100%}.tog-phone{width:100%;max-width:260px}
+  .tog-more{grid-template-columns:minmax(0,1fr)}
+  .tog-go{display:flex;flex-wrap:wrap}
+}
+@media (max-width:640px){
+  .tog-stage{gap:22px 14px;padding:14px 14px 18px}
+  .tog-wide img{aspect-ratio:5/4;object-fit:cover;object-position:0 50%}
+  .tog-stage figcaption{margin-top:10px;padding:0 4px;font-size:13px}
+  .tog-modes{grid-template-columns:minmax(0,1fr);gap:16px}
+  .tog-go .btn{flex:1 1 auto;height:48px}
+}
+
 /* features: a list beside real pictures of the site, one wide screen with a phone standing in front of it */
 .feat-app{scroll-margin-top:68px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(16px,2.4vw,32px);margin-top:var(--head-gap);align-items:stretch}
 .feat-list h3{display:flex;align-items:center;gap:9px;height:36px;padding-left:14px;font-size:14px;font-weight:500;color:var(--caption)}

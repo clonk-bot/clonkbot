@@ -4,12 +4,13 @@
 
 <p align="center">
 A robot studio in the browser, built on Base.<br>
-Describe a robot, watch it come together in 3D, drive it over an island, export it, mint it onchain.
+Describe a robot, watch it come together in 3D, drive it over an island, race your friends, export it, mint it onchain.
 </p>
 
 <p align="center">
 <a href="https://clonkbot.one">clonkbot.one</a> &nbsp;·&nbsp;
 <a href="https://x.com/clonk_bot">@clonk_bot on X</a> &nbsp;·&nbsp;
+<a href="#play-together">Play together</a> &nbsp;·&nbsp;
 <a href="#run-it">Run it</a> &nbsp;·&nbsp;
 <a href="#base-features">Base features</a> &nbsp;·&nbsp;
 <a href="#the-contract">The contract</a>
@@ -23,10 +24,11 @@ Describe a robot, watch it come together in 3D, drive it over an island, export 
 - [See it move](#see-it-move)
 - [The workshop](#the-workshop): [words](#say-what-you-want), [parts](#the-parts-bin), [starters](#starter-robots), [fusion](#fusion), [voice](#voice), [exports](#exports)
 - [The island](#the-island): [places](#nine-places), [drives](#how-each-drive-handles), [locals](#the-locals), [time trials](#time-trials), [logbook](#logbook), [photo mode](#photo-mode), [time of day](#time-of-day), [controls](#controls)
+- [Play together](#play-together): [usernames](#usernames), [lobby and rooms](#lobby-and-rooms), [game modes](#game-modes), [practice room](#practice-room)
 - [Base features](#base-features)
 - [How it works](#how-it-works)
 - [Run it](#run-it) and [change it](#change-it)
-- [Put the site online](#put-the-site-online)
+- [Put the site online](#put-the-site-online) and [the game server](#the-game-server)
 - [The contract](#the-contract)
 - [Formats](#formats): [build code](#build-code), [stamp](#stamp)
 - [Privacy](#privacy)
@@ -35,7 +37,7 @@ Describe a robot, watch it come together in 3D, drive it over an island, export 
 
 ## What it is
 
-You type a plain sentence such as `a red tank robot with horns and blue eyes`. clonkbot reads it, picks the parts and builds an animated 3D robot on the page. You can change any part by hand, mix two robots, hear the voice the parts give it, and take it for a drive on an open island about a kilometre across.
+You type a plain sentence such as `a red tank robot with horns and blue eyes`. clonkbot reads it, picks the parts and builds an animated 3D robot on the page. You can change any part by hand, mix two robots, hear the voice the parts give it, and take it for a drive on an open island about a kilometre across, alone or in a room with friends.
 
 The robot is yours to keep. It exports as a 3D model for a game engine, as a picture and as a sound. The whole build also fits in a link, and it can be minted on Base from your own wallet.
 
@@ -45,10 +47,11 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | Island | 9 places, 4.3 km of roads and tracks |
 | Locals | 21 on a computer, 14 on a phone |
 | Runs on | Phones, tablets and computers, in the browser |
-| Needs | No account and nothing to install |
+| Rooms | 2 to 8 players, with a code or a link |
+| Needs | Nothing to install. A username is enough to play with others |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.1.1. It is served at [clonkbot.one](https://clonkbot.one).
+This is version 2.2.0. It is served at [clonkbot.one](https://clonkbot.one).
 
 ## See it move
 
@@ -260,8 +263,55 @@ Stop anywhere, move the camera, choose one of five faces and a pose, and save a 
 | Horn | Horn button | `H` | X or B |
 | Say hello | The card beside a local | `E` | D-pad up |
 | Photo mode | Camera button | `P` | Y |
+| Players and phrases, in a room | Buttons at the top right | `G` `C` | D-pad down for phrases |
 | Map, logbook, time trials | Menu | `M` `L` `T` | View button for the map |
 | Back to the last gate | Button at the top | `R` | LB |
+
+## Play together
+
+<img src="media/play-race.webp" alt="Four robots race up a track above the sea. Name plates float over the players, and the standings are on the left." width="100%">
+
+Open **Play together** in the menu, or go straight to [the lobby](https://clonkbot.one/world/?play).
+
+### Usernames
+
+Pick a name of 3 to 16 letters, numbers or `_`. There is no email address and no password. Your browser holds a random key that proves the name is yours, and the server keeps only a hash of it. Copy the key to use the same name on another device. If you lose the key, nobody can give the name back.
+
+### Lobby and rooms
+
+<table>
+<tr>
+<td width="50%"><img src="media/play-lobby.webp" alt="The lobby, with a robot in the plaza and a list of open rooms"><br><b>Lobby.</b> Open rooms, a quick race with whoever is around, and rooms by code.</td>
+<td width="50%"><img src="media/play-room.webp" alt="A room with three players and one computer racer"><br><b>Room.</b> A four-letter code and a link for your friends. The host picks the mode, the course, 2 to 8 places and the computer racers.</td>
+</tr>
+</table>
+
+A room can be listed in the lobby or stay private. The host can remove a player, and anyone can mute someone. Players talk with the horn, a wave and twelve fixed phrases, so there is no open chat.
+
+### Game modes
+
+| Mode | What happens |
+| --- | --- |
+| Race | Ring road (2.2 km), Dune dash (0.6 km) or Summit climb (0.5 km). After the first finish the others have 60 seconds |
+| Gear hunt | Twelve golden gears are out at once, for three minutes. The most gears win |
+| Free drive | No clock. Others can join at any time |
+
+Points add up for as long as the room is open. Race times in a room do not count for your ghost, your best times or the leaderboard on Base, because the start is different.
+
+<table>
+<tr>
+<td><img src="media/play-lobby-phone.webp" alt="The lobby on a phone"></td>
+<td><img src="media/play-room-phone.webp" alt="A room on a phone"></td>
+<td><img src="media/play-race-phone.webp" alt="A race on a phone"></td>
+<td><img src="media/play-results-phone.webp" alt="The result on a phone"></td>
+</tr>
+</table>
+
+### Practice room
+
+The same modes and courses with up to seven computer racers. It runs inside the page and needs no name and no server. Computer racers are always labelled as such.
+
+The pictures in this part were taken with test players on a local server.
 
 ## Base features
 
@@ -286,7 +336,7 @@ The contract has been on Base since 27 December 2026: [see it on basescan.org](h
 
 ## How it works
 
-clonkbot is a static site and one contract. There is no backend.
+clonkbot is a static site, one contract and a small game server. Only names and rooms use the server.
 
 ```mermaid
 flowchart LR
@@ -298,7 +348,9 @@ flowchart LR
     W --> X[GLB, PNG, WAV]
     S[(Browser storage)] --- W
     S --- I
+    L[Lobby and rooms] --- I
   end
+  L -->|WebSocket, when you play with others| G[Game server: names, rooms, results]
   W -->|wallet, on request| C[clonkbot contract on Base]
   I -->|times and beacons, on request| C
 ```
@@ -307,6 +359,7 @@ flowchart LR
 - **Detail.** Each robot comes in three levels. The bench uses the full one, the robot you drive a middle one with about a third of the triangles, and the locals a light one with 6,000 to 8,000.
 - **Island.** One height field, instanced plants, atlased materials and baked light for three times of day. The page lowers its own resolution and detail when a device falls behind.
 - **Physics.** A fixed step of 1/60 second, so a course drives the same at any frame rate.
+- **Rooms.** Each browser drives its own robot and sends its position ten times a second. The server runs the clock, the gates, the gears and the computer racers, and refuses positions that are too fast. The practice room runs the same code in the page.
 - **Chain.** Reads go through a public Base endpoint, with a second one as fallback. Neither is contacted until you open a Base feature.
 
 What the island loads and draws in the heaviest view measured:
@@ -319,15 +372,16 @@ What the island loads and draws in the heaviest view measured:
 
 ## Run it
 
-The built site is in `site/`. Serve that folder with any static file server:
+The built site is in `site/`. With rooms, on Node.js 22.13 or newer, at http://localhost:4180:
 
 ```sh
 git clone https://github.com/clonk-bot/clonkbot.git
-cd clonkbot
-npx serve site
+cd clonkbot/server
+npm install
+npm start
 ```
 
-or, without Node.js:
+Without rooms any static file server will do, from the top folder:
 
 ```sh
 python3 -m http.server 4173 --directory site
@@ -345,7 +399,7 @@ node tools/single.mjs clonkbot.html
 
 ### Deployment
 
-Cloudflare Workers serves the `site/` folder. The settings are in `wrangler.jsonc`, and every push to `main` puts the new files online. Run `node build.mjs` with `SITE_URL=https://clonkbot.one` before you push, because Cloudflare publishes the files as they are in the repository.
+Cloudflare Workers serves the `site/` folder and runs the game server at `/live/` on the same address. The settings are in `wrangler.jsonc`, and every push to `main` puts the new version online. Run `node build.mjs` before you push, because Cloudflare publishes the files as they are in the repository.
 
 ## Change it
 
@@ -379,25 +433,41 @@ site/                 the finished site, ready to publish
   vendor/             three.js, the parts of viem the site uses, and the packed connect window (privy/)
 wallet/               source of the connect window; `npm install && npm run build` there packs it again
 contracts/            the contract, its build script and its tests
+server/               names, rooms and races: a Cloudflare Worker, or one Node.js process
 tools/                scripts that rendered the media, the dev server and the single-file packer
 media/                pictures and previews for this page
 ```
 
-The build writes `site/index.html`, `site/robots.txt`, `site/assets/home.css` and the page folders, and copies the section scripts into `site/js/`. Edit those in `src/`. The rest of `site/js/`, `site/assets/globals.css` and the media are edited in place. In `src/`, `{{road-km}}`, `{{contract}}` and `{{at:beach}}` are filled in from the code, so the text cannot drift away from it.
+The build writes `site/index.html`, `site/robots.txt`, `site/_headers`, `site/assets/home.css` and the page folders, and copies the section scripts into `site/js/`. Edit those in `src/`. The rest of `site/js/`, `site/assets/globals.css` and the media are edited in place. In `src/`, `{{road-km}}`, `{{contract}}` and `{{at:beach}}` are filled in from the code, so the text cannot drift away from it.
 
 ## Put the site online
 
 Publish the `site/` folder on any static host over HTTPS, which wallets expect. Every path is relative, so it works at the root of a domain or under a subpath.
 
-Build with the address first. Link previews then show the picture, and the pages get canonical links and a sitemap:
+Build with your address first. Link previews then show the picture, and the pages get canonical links and a sitemap. Without `SITE_URL` the build uses https://clonkbot.one.
 
 ```sh
-SITE_URL=https://clonkbot.one node build.mjs
+SITE_URL=https://your-domain.example node build.mjs
 ```
 
-If you add a Content Security Policy, allow `connect-src 'self' https://mainnet.base.org https://base-rpc.publicnode.com` and the hosts of the connect window, which [Privy lists](https://docs.privy.io/security/implementation-guide/content-security-policy). The pages also use an inline import map, inline styles, and `blob:` and `data:` pictures.
+The build also writes a Content Security Policy and three more headers to `site/_headers`, which Cloudflare and Netlify read. On another host, copy them into its settings. They include the hosts of the connect window, which [Privy lists](https://docs.privy.io/security/implementation-guide/content-security-policy).
 
 `contracts/`, `tools/` and `media/` are not needed on the host.
+
+### The game server
+
+The site works without the server. The lobby then says there is none and offers the practice room. To run your own on Cloudflare, put your domain in `routes` in `wrangler.jsonc`, or remove that part, and then:
+
+```sh
+cd server
+npm install
+npx wrangler login
+npm run deploy
+```
+
+`/live/status` at your address answers `{"ok":true,"v":1,"online":0}` when it works. There are no keys to set. If the site stays on another host, build it with `LIVE_URL=https://your-server.example node build.mjs`.
+
+By calculation, Cloudflare's free plan carries about seven hours a day of one full room of eight. Settings, limits, the protocol and the Node.js version are described in [server/README.md](server/README.md). After a change to the roads or the scenery, run `npm run bake` in `server/` so that the computer racers know about it.
 
 ## The contract
 
@@ -487,11 +557,13 @@ To read a stamp, call `eth_getTransactionByHash` and decode the `input` field.
 
 ## Privacy
 
-You can use the site without an account. It has no analytics, advertising or tracking cookies of its own. The connect window comes from [Privy](https://www.privy.io) and loads only when you choose to connect; Privy then receives your wallet address, and your email address if you connect by email. Your last build, your recent builds, best times and logbook stay in your browser. The part of a link after `#` is not sent to the web host, so the host does not see which robot you opened. When you open a Base feature, the page contacts a public Base endpoint, and what you write to Base is public and permanent.
+You can use the site without an account. If you play with others, the game server keeps your username, a hash of your key and four counts (races, wins, podiums and gears) until you delete the name in the lobby or do not use it for 180 days. It passes your moves to the room. The site has no analytics, advertising or tracking cookies of its own. The connect window comes from [Privy](https://www.privy.io) and loads only when you choose to connect; Privy then receives your wallet address, and your email address if you connect by email. Your last build, your recent builds, best times and logbook stay in your browser. The part of a link after `#` is not sent to the web host, so the host does not see which robot you opened. When you open a Base feature, the page contacts a public Base endpoint, and what you write to Base is public and permanent.
 
 ## Tests and known limits
 
 - The contract's ten tests pass on a local chain. The site was checked in Chromium at phone, tablet and desktop sizes.
+- The game server has 50 tests. A full session with names, rooms, a race and reconnecting also runs on Cloudflare's own runtime.
+- A changed page can cheat in a room, so races there are for fun.
 - Connecting by email and minting a robot have been tried on an iPhone, on the live site and on Base.
 - Speed and heat have not been measured on phones yet, and Firefox has not been tested.
 - Leaderboard times are reported by the player's browser. The contract refuses impossible ones, not made-up ones.
@@ -504,6 +576,7 @@ You can use the site without an account. It has no analytics, advertising or tra
 - Surfaces of the robots, crates and tools: [ambientCG](https://ambientcg.com), CC0
 - Connect window: [Privy](https://www.privy.io)
 - 3D engine: [three.js](https://threejs.org), MIT
+- Server on Node.js: [ws](https://github.com/websockets/ws), MIT
 - Base connection: [viem](https://viem.sh), MIT
 - Contract library: [OpenZeppelin Contracts](https://www.openzeppelin.com/solidity-contracts), MIT
 - Fonts: Hanken Grotesk, Geist Mono and Nunito, SIL Open Font License

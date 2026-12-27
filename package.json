@@ -1,6 +1,6 @@
 {
   "name": "clonkbot",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Robot studio in the browser, built on Base",
   "scripts": {
     "build": "node build.mjs",

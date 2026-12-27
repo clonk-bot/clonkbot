@@ -80,7 +80,7 @@ function apply(next, { kind = 'pick', tag = '', keep = true } = {}) {
 }
 function step(a, b) { const r = S[a].pop(); if (!r) return; S[b].push(S.recipe); apply(r, { kind: 'undo', keep: false }); }
 function sync() {
-  if (document.activeElement !== $('name')) $('name').value = S.recipe.name; $('undo').disabled = !S.undo.length; $('redo').disabled = !S.redo.length; document.title = S.recipe.name + ' in the clonkbot workshop'; $('explore').href = '../world/index.html#' + encode(S.recipe);
+  if (document.activeElement !== $('name')) $('name').value = S.recipe.name; $('undo').disabled = !S.undo.length; $('redo').disabled = !S.redo.length; document.title = S.recipe.name + ' in the clonkbot workshop'; $('explore').href = '../world/index.html#' + encode(S.recipe); $('together').href = '../world/index.html?play#' + encode(S.recipe);
   for (const b of $('opts').children) b.setAttribute('aria-pressed', S.tab === 'starters' ? KEYS.every((k) => PRESETS.find((p) => p.name === b.dataset.v)[k] === S.recipe[k]) : S.recipe[S.tab] === b.dataset.v);
 }
 
@@ -221,6 +221,7 @@ function openHub(tab, o = {}, e) { settle(); hub.open(tab, { ...o, from: from(e 
 $('explore').addEventListener('click', remember); $('fuse').onclick = (e) => openFusion({}, e.currentTarget); $('base').onclick = (e) => openHub(undefined, {}, e.currentTarget);
 function obey(c) {
   const g = group();
+  if (c.do === 'lobby') { line(g, 'servo', `Off to the lobby with ${S.recipe.name}.`); return setTimeout(() => $('together').click(), calm ? 0 : 500); }
   if (c.do === 'island') { line(g, 'servo', `Off to the island with ${S.recipe.name}.`); return setTimeout(TO_ISLAND, calm ? 0 : 500); }
   if (c.do === 'fuse') { if (c.unknown) return line(g, 'rivet', `We do not know a robot called ${c.unknown}. Pick the parents on the fusion bench.`, el('button', { type: 'button', textContent: 'Open fusion', onclick: (e) => openFusion({}, e.currentTarget) })); line(g, 'rivet', c.a ? `${c.a.name} and ${c.b.name} are on the fusion bench.` : c.b ? `${S.recipe.name} and ${c.b.name} are on the fusion bench.` : 'The fusion bench is open.'); return openFusion(c, $('prompt')); }
   if (c.do === 'stamp') { line(g, 'rivet', 'Here is the stamp. Your wallet asks you before anything is sent.'); return stamp.open(); }

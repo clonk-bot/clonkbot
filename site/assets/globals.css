@@ -80,3 +80,4 @@ footer{margin-top:clamp(56px,7vw,88px);padding-block:36px 44px;border-top:1px so
 .prose{max-width:720px}.prose h1{margin-bottom:20px}.prose h2{font-size:clamp(1.3rem,1.1rem + .8vw,1.7rem);margin:40px 0 12px;padding-top:36px;border-top:1px solid var(--line)}.prose p,.prose li{color:var(--fg-2);font-size:1.0625rem;line-height:1.65}.prose p+p{margin-top:14px}.prose ul{list-style:disc;padding-left:1.2em;display:grid;gap:8px;margin-top:12px}.prose b{color:var(--fg);font-weight:600}
 .page{padding-top:clamp(56px,8vw,104px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.foot-links .mark{display:inline-grid;place-items:center;width:44px;height:44px;margin:-10px -13px;color:var(--fg-2)} @media (max-width:640px){.foot-links .mark{margin-block:-4px}} .mark svg{width:18px;height:18px} .nav-menu .with-mark{gap:10px} .with-mark svg{width:16px;height:16px;color:var(--fg-2)}

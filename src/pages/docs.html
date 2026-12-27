@@ -27,6 +27,13 @@
 <li><a href="#photo-mode">Photo mode</a></li>
 <li><a href="#time-of-day">Time of day</a></li>
 </ul></details>
+<details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.400"/><path d="M1.600 13.200c0-2.800 1.800-4 4.400-4s4.400 1.200 4.400 4M10.400 2.900a2.400 2.400 0 0 1 0 4.300M12 9.600c1.600.5 2.400 1.700 2.400 3.600"/></svg>Play together</summary><ul>
+<li><a href="#usernames">Usernames</a></li>
+<li><a href="#rooms">Lobby and rooms</a></li>
+<li><a href="#modes">Modes</a></li>
+<li><a href="#practice">Practice room</a></li>
+<li><a href="#server">Run the server</a></li>
+</ul></details>
 <details open><summary><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M4 4V3a1 1 0 0 1 1-1h6M10.500 8.500h.01"/></svg>on Base</summary><ul>
 <li><a href="#base">Base features</a></li>
 <li><a href="#contract">The contract</a></li>
@@ -63,7 +70,8 @@
 <li><b>Say what you want.</b> Type <code>a red racer with horns</code> and the parts change to match. Every follow-up changes only what it names.</li>
 <li><b>Watch it come together.</b> The model is built live on the page, so you can turn it round at any moment.</li>
 <li><b>Take it outside.</b> Drive it over an island with {{road-km}} km of roads and tracks, woods, dunes, a lake and a beach. Other robots live and work there.</li>
-<li><b>Keep it.</b> Export a 3D model, a picture and a voice. They are free, and there is no account.</li>
+<li><b>Bring friends.</b> Open a room, send the link and race, hunt for gears or just drive around together. <a href="#rooms">Lobby and rooms</a></li>
+<li><b>Keep it.</b> Export a 3D model, a picture and a voice. They are free, and you do not sign up for anything.</li>
 <li><b>Put it on Base.</b> Mint a build so that it belongs to your address, post your times, check in every day or leave a signpost on the island. Or just stamp the build into a transaction to yourself.</li>
 </ul>
 <h2 id="introduction-crew">The crew</h2>
@@ -74,6 +82,8 @@
 <tr><td>Chirp</td><td>Makes the voice.</td></tr>
 </tbody></table></div>
 <p>The crew is clonkbot's own set of rules, running in your browser. It always reads the same words the same way.</p>
+<h2 id="introduction-links">Links</h2>
+<ul class="list"><li><b>Site:</b> <a href="https://clonkbot.one">clonkbot.one</a></li><li><b>X:</b> <a href="https://x.com/clonk_bot" target="_blank" rel="noopener">@clonk_bot</a></li><li><b>Source code:</b> <a href="https://github.com/clonk-bot/clonkbot" target="_blank" rel="noopener">github.com/clonk-bot/clonkbot</a></li></ul>
 <h2 id="introduction-next">Where to go next</h2>
 <div class="dx-cards two">
 <a class="dx-card" href="#quick-start"><img src="../assets/render/bolt.webp" width="960" height="720" loading="lazy" alt="bolt, a cream and amber robot, waving"><span><b>Quick start</b>From a sentence to a finished robot.</span></a>
@@ -301,7 +311,7 @@
 world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <p>Everything after <code>#</code> is the build: its name and nine digits, one for each part. <a href="#parts-code">The build code</a> shows how to read them.</p>
 <h2 id="share-private">What the link holds</h2>
-<ul class="list"><li>The name, the parts and the colours. The backdrop and your place on the island are not included.</li><li>Nothing is stored on a server, so a link does not expire.</li><li>Browsers do not send the part after <code>#</code> to the website, so the host does not see which robot you opened.</li></ul>
+<ul class="list"><li>The name, the parts and the colours. The backdrop and your place on the island are not included.</li><li>The build is in the link itself and not on a server, so it does not expire.</li><li>Browsers do not send the part after <code>#</code> to the website, so the host does not see which robot you opened.</li></ul>
 <h2 id="share-changes">Changing a shared robot</h2>
 <p>The address updates with every change you make. The link you sent before still opens the version you sent, and changes made by someone else never reach yours.</p>
 <h2 id="share-keep">Keeping several robots</h2>
@@ -339,7 +349,7 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <h1 tabindex="-1">Locals</h1>
 <p class="lead">You are not the only robot on the island. The others have work to do.</p>
 <figure><img class="dx-pic" src="../assets/render/local-harbour.webp" width="1920" height="1080" loading="lazy" alt="A green robot on treads carrying a crate along the quay"><figcaption>moss_hauler moves crates from the shed to the water, one at a time.</figcaption></figure>
-<p>21 robots live on the island. A phone shows 14 of them. The computer drives them all: they are not other visitors, and nothing you do with them leaves your browser.</p>
+<p>21 robots live on the island. A phone shows 14 of them. Your own computer drives them all: they are not other visitors, and nothing you do with them leaves your browser. In a race or a gear hunt with others they stay away.</p>
 <h2 id="locals-who">Who you can meet</h2>
 <div class="dx-tab"><table><thead><tr><th scope="col">Where</th><th scope="col">What goes on there</th></tr></thead><tbody>
 <tr><td>Workshop plaza</td><td>A mechanic at the bench, a DJ, and a king who keeps time</td></tr>
@@ -383,6 +393,8 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <tr><td>Jump</td><td>Tap the view, or press the arrow button</td></tr>
 <tr><td>Horn</td><td>Press the horn button</td></tr>
 <tr><td>Talk to a local</td><td>Stop beside it and press <b>Say hello</b></td></tr>
+<tr><td>Send a quick phrase in a room</td><td>Press the speech bubble</td></tr>
+<tr><td>See who is in the room</td><td>Press the button with the two heads</td></tr>
 </tbody></table></div>
 <h2 id="controls-keys">On a computer</h2>
 <div class="dx-tab"><table><thead><tr><th scope="col">To</th><th scope="col">Keyboard and mouse</th><th scope="col">Gamepad</th></tr></thead><tbody>
@@ -396,6 +408,8 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <tr><td>Photo mode</td><td><kbd>P</kbd></td><td>Y</td></tr>
 <tr><td>Map, logbook, time trials</td><td><kbd>M</kbd> <kbd>L</kbd> <kbd>T</kbd></td><td>View button for the map</td></tr>
 <tr><td>Back to the last gate</td><td><kbd>R</kbd></td><td>LB</td></tr>
+<tr><td>Lobby, or the players once you are in a room</td><td><kbd>G</kbd></td><td></td></tr>
+<tr><td>Quick phrases in a room</td><td><kbd>C</kbd>, then a number</td><td>D-pad down</td></tr>
 <tr><td>Menu</td><td><kbd>Esc</kbd></td><td>Menu button</td></tr>
 </tbody></table></div>
 <h2 id="controls-boost">Boost</h2>
@@ -450,7 +464,7 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 <h2 id="logbook-met">Robots met</h2>
 <p>Every <a href="#locals">local</a> you have said hello to, with its job. Those you have yet to meet are listed by the place where they work.</p>
 <h2 id="logbook-where">Where it is kept</h2>
-<p>In this browser, on this device. Nothing about your drives is sent anywhere, unless you post a time or leave a beacon yourself.</p>
+<p>In this browser, on this device. Nothing about your drives alone is sent anywhere, unless you post a time or leave a beacon yourself. In a <a href="#rooms">room</a>, the metres you drive, loose bolts, jumps and the places you reach count here as usual. Results and golden gears from a room do not.</p>
 </article>
 
 <article class="doc" id="photo-mode">
@@ -475,6 +489,104 @@ world/index.html#bolt-000100000    opens it on the island</code></pre></div>
 </div>
 <p>Open the menu on the island and choose one under <b>Time of day</b>. The sun, the sky, the shadows and the reflections change together. The time stands still until you change it, and the island remembers your choice for the next visit.</p>
 <p>It has nothing to do with your clock. A photo taken at golden hour counts for one of the goals in the <a href="#logbook">logbook</a>.</p>
+</article>
+
+<article class="doc" id="usernames">
+<h1 tabindex="-1">Usernames</h1>
+<p class="lead">What others see above your robot. You need one only to play with other people.</p>
+<p>The lobby asks for a name the first time you open or join a room. There is no email address and no password.</p>
+<h2 id="usernames-rules">What a name can be</h2>
+<ul class="list">
+<li>3 to 16 letters, numbers or <code>_</code>, starting with a letter.</li>
+<li>Nobody else can have it. Capitals make no difference, and neither do look-alikes: <code>Max_01</code> and <code>maxoi</code> count as the same name.</li>
+<li>Names of the site and of the robots on the island are kept back, and so are slurs.</li>
+</ul>
+<h2 id="usernames-key">The device key</h2>
+<p>Your browser makes a random key of its own and shows it to the server to prove that the name is yours. The server keeps only a fingerprint of it (SHA-256), from which the key cannot be read back.</p>
+<p>To use the name on a second phone or computer, open the lobby, press the pencil beside your name and choose <b>Use it on another device</b>. Copy the key, then choose <b>I have a device key</b> on the other device and paste it there. Whoever has the key can use, change and delete the name, so send it only to yourself.</p>
+<p>If you clear the site data without having copied the key, the name is lost to you. It becomes free again after 180 days.</p>
+<h2 id="usernames-change">Change or delete it</h2>
+<p>Both are behind the pencil. The first change is possible at once, and after that one change in 7 days. <b>Delete the name</b> removes the name and its counts from the server straight away, on all your devices. A name that has not been used for 180 days is removed by itself.</p>
+<h2 id="usernames-stored">What the server keeps</h2>
+<div class="dx-tab"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><td>The name</td><td>So that nobody else takes it</td></tr>
+<tr><td>The fingerprint of your key</td><td>To know that it is you</td></tr>
+<tr><td>The days it was made, last used and last changed</td><td>For the 180 days and the 7 days</td></tr>
+<tr><td>Races, wins, podiums and gears, as four numbers</td><td>Shown to you in the lobby. They count when two or more people took part</td></tr>
+</tbody></table></div>
+<p>The <a href="../privacy/index.html#together">Privacy Policy</a> has the full list, with what other players receive.</p>
+</article>
+
+<article class="doc" id="rooms">
+<h1 tabindex="-1">Lobby and rooms</h1>
+<p class="lead">Where you find other people, and where you wait for them.</p>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/room-w.webp" width="1280" height="800" loading="lazy" alt="A room with three players, a computer racer and the choice of course on the right"><figcaption>A room before the start. The host sees the settings, the others see what was picked.</figcaption></figure>
+<p>Open the lobby with <b>Play together</b> in the menu of the island, with <kbd>G</kbd>, or from the workshop. Your robot comes along as it is.</p>
+<h2 id="rooms-ways">Three ways in</h2>
+<ul class="list">
+<li><b>Quick race.</b> Puts you in a room that is about to race, or opens one. It starts by itself after 20 seconds, and computer racers fill it up to four.</li>
+<li><b>Create room.</b> Gives you a room with a code of four letters. Send the code or the link.</li>
+<li><b>Join.</b> Pick a room from the list, type a code under <b>Join with code</b>, or open the link that you were sent.</li>
+</ul>
+<div class="dx-code" data-lang="txt"><div><span>an invitation, with the robot you want to bring</span></div><pre><code>world/index.html?room=KTMB#ember_fox-221042270</code></pre></div>
+<p>Without the part after <code>#</code>, the robot you last had on your bench comes along.</p>
+<h2 id="rooms-host">The host</h2>
+<p>Whoever opens a room is its host. The host picks the mode and the course, sets 2 to 8 places, adds up to 7 computer racers, can hide the room from the list, can remove a player and presses start. During a game the host can take everybody back to the room, from the menu or the list of players. When the host leaves, the player who has been there longest takes over.</p>
+<h2 id="rooms-lost">If your connection drops</h2>
+<p>Your place is kept for 20 seconds and the page comes back to it by itself. Gates that you pass in the meantime are counted afterwards. If you are away for longer, the race goes on without you and you are in for the next one.</p>
+<h2 id="rooms-talk">Horn, wave and phrases</h2>
+<p>There is no free text chat. You can send twelve quick phrases, such as <b>Follow me.</b> or <b>Good race.</b>, and they appear above your robot. With <b>Hello.</b> and <b>See you later.</b> it waves as well. The horn is heard by those nearby. To stop hearing somebody, open the list of players and press <b>Mute</b>. The host finds it there under <b>More</b>. That works only on your side.</p>
+<h2 id="rooms-solid">Robots are not solid to each other</h2>
+<p>Players pass through one another, so nobody can block the road. A robot that stands between you and your camera turns nearly clear.</p>
+<h2 id="rooms-count">What it does not change</h2>
+<p>Results from a room do not touch your best times, your ghost or the board on Base, and gears from a gear hunt do not join the 24 in your logbook. The driving itself does count there: metres, loose bolts, jumps and places.</p>
+</article>
+
+<article class="doc" id="modes">
+<h1 tabindex="-1">Modes</h1>
+<p class="lead">Race, gear hunt or free drive.</p>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/race-w.webp" width="1280" height="800" loading="lazy" alt="A race up the track to the lookout, with names above two robots, the clock and the standings"><figcaption>On the way up to the lookout. Computer racers are always labelled in the list of players and in the result.</figcaption></figure>
+<h2 id="modes-race">Race</h2>
+<p>One of the three <a href="#time-trials">courses</a>, from a staggered grid behind the first gate. Pass every gate in order. After the first finish the others have 60 seconds. Whoever is still out then did not finish and gets no points.</p>
+<div class="dx-tab"><table><thead><tr><th scope="col">Place</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead><tbody><tr><td>Points</td><td>10</td><td>7</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>1</td></tr></tbody></table></div>
+<p>Points add up as long as the room is open. Any player can press <b>Again</b> to open the room for the next one. The others keep the result in front of them until they press <b>Back to the room</b>.</p>
+<h2 id="modes-gears">Gear hunt</h2>
+<p>Three minutes, all over the island. Twelve golden gears are out at once, and the arrow points to the nearest. Each goes to whoever reaches it first, and a new one appears somewhere else. Most gears wins.</p>
+<h2 id="modes-drive">Free drive</h2>
+<p>No clock and no result. Friends can join at any time, and the locals are at work as usual. If your robot does not move for ten minutes, you leave the room.</p>
+<h2 id="modes-fair">How fair it is</h2>
+<p>The server checks that gates come in order, that your robot was near each one and that no gate came sooner than its top speed allows. For gates passed while a line was down, up to 30 seconds in a race, it can only check the order, the time and where the robot shows up afterwards. It does not follow every bend, so a changed page can still cheat. Races are for fun, and there is nothing to win.</p>
+</article>
+
+<article class="doc" id="practice">
+<h1 tabindex="-1">Practice room</h1>
+<p class="lead">The same room with computer racers, for when nobody is around.</p>
+<p>Press <b>Practice</b> in the lobby. You need no name and no server: the room runs inside your page and nothing is sent. All three modes and all three courses are there. Up to seven computer racers take part in races and gear hunts. In a free drive you are alone with the locals.</p>
+<p>The computer racers are the starter robots. How fast they go depends on their drive, just as it does for you, and they do not catch up by magic when you are ahead.</p>
+<h2 id="practice-none">When the lobby says there is no game server</h2>
+<p>Playing with other people needs a small server beside the site. A copy without one, such as the files on a plain web host or the version in a single file, says <b>This copy has no game server</b>. If there should be one but it is unreachable, the lobby says <b>The game server does not answer</b> and you can try again. Driving, time trials and practice work either way.</p>
+</article>
+
+<article class="doc" id="server">
+<h1 tabindex="-1">Run the server</h1>
+<p class="lead">For whoever publishes the site: one folder, two ways to run it.</p>
+<p>The folder <code>server/</code> in the source holds everything. It serves the site as well, so one address does both. There are no keys or passwords to set up.</p>
+<h2 id="server-node">On your own computer or host</h2>
+<p>Needs Node.js 22.13 or newer. Open the address in two browsers to try it.</p>
+<div class="dx-code" data-lang="sh"><div><span>http://localhost:4180</span></div><pre><code>cd server
+npm install
+npm start</code></pre></div>
+<h2 id="server-cloudflare">On Cloudflare</h2>
+<p>It runs as a Worker with Durable Objects, and the free plan is enough to begin with. The first command opens a browser window in which you sign in.</p>
+<div class="dx-code" data-lang="sh"><div><span>deploy</span></div><pre><code>cd server
+npm install
+npx wrangler login
+npm run deploy</code></pre></div>
+<p>Then open <code>/live/status</code> at the address it prints. It should answer <code>{"ok":true,"v":1,"online":0}</code>.</p>
+<h2 id="server-apart">Site and server at two addresses</h2>
+<p>Build the site with the address of the server. The build adds that address to the Content Security Policy in <code>site/_headers</code>. If your host does not read that file, allow it in <code>connect-src</code>, with <code>https://</code> and with <code>wss://</code>.</p>
+<div class="dx-code" data-lang="sh"><div><span>build</span></div><pre><code>LIVE_URL=https://your-server.example node build.mjs</code></pre></div>
+<p>Limits, settings and the protocol are written down in <code>server/README.md</code>.</p>
 </article>
 
 <article class="doc" id="base">
@@ -813,11 +925,12 @@ renderer.setAnimationLoop(() => {
 <p class="lead">Short answers to common questions.</p>
 <h2 id="faq-general">General</h2>
 <details class="dx-q"><summary>Is it really free?</summary><p>Yes. Building, driving, sharing and every export are free. The only cost anywhere is network gas, if you choose to write something to Base.</p></details>
-<details class="dx-q"><summary>Do I need an account?</summary><p>No. There is nothing to sign up for. The build lives in the link, and your recent builds, logbook and best times stay in this browser.</p></details>
+<details class="dx-q"><summary>Do I need an account?</summary><p>No. The build lives in the link, and your recent builds, logbook and best times stay in this browser. Only for a room with other people do you pick a <a href="#usernames">username</a>, without an email address or a password.</p></details>
 <details class="dx-q"><summary>Is the crew an AI model?</summary><p>No. Rivet, Dab, Servo and Chirp are built-in rules that recognise a fixed set of words. They run on the page, and always read the same sentence the same way.</p></details>
 <details class="dx-q"><summary>Does it work on a phone?</summary><p>Yes. The workshop and the island both have a layout for phones and tablets, with touch controls for driving.</p></details>
 <details class="dx-q"><summary>How many robots are there?</summary><p>3,763,200 combinations of parts and colours, before you count names.</p></details>
-<details class="dx-q"><summary>Do other visitors appear on the island?</summary><p>No. The robots you meet there are <a href="#locals">locals</a>, driven by your own computer. What others leave behind are <a href="#base-beacons">beacons</a> and times on the board.</p></details>
+<details class="dx-q"><summary>Do other visitors appear on the island?</summary><p>Only the players in your <a href="#rooms">room</a>, each with a name above the robot. When you drive alone you meet <a href="#locals">locals</a>, driven by your own computer. What strangers can leave behind are <a href="#base-beacons">beacons</a> and times on the board.</p></details>
+<details class="dx-q"><summary>Can I type messages to other players?</summary><p>No. There are twelve quick phrases, the horn and a wave. Free text is left out on purpose, so nobody can send you anything unpleasant. You can mute a player in the list of players.</p></details>
 <h2 id="faq-files">Files</h2>
 <details class="dx-q"><summary>Can I sell a game that uses my robot?</summary><p>Yes. What you export is yours to use, in free or paid work.</p></details>
 <details class="dx-q"><summary>Is the model animated?</summary><p>Yes. The GLB holds three looping clips: Idle, Wave and Drive.</p></details>
@@ -851,6 +964,15 @@ renderer.setAnimationLoop(() => {
 <p>It fetches about 8 MB on a phone and 17 MB on a large screen before you can drive. Check your connection and press <b>Load it again</b>.</p>
 <h3>My logbook is empty</h3>
 <p>The logbook lives in one browser on one device. Private windows and clearing site data empty it, and it does not travel with the link.</p>
+<h2 id="issues-together">Playing together</h2>
+<h3>The lobby says there is no game server</h3>
+<p>This copy of the site runs without one, so you can only practise against the computer. <a href="#server">Run the server</a> explains how to add it.</p>
+<h3>That room is closed</h3>
+<p>A room ends when the last player has left. Check the four letters too: there is no I and no O in a code.</p>
+<h3>My name is gone</h3>
+<p>The name hangs on a key in this browser. Private windows and clearing site data remove it. If you copied the <a href="#usernames-key">device key</a> before, paste it again. Otherwise pick another name.</p>
+<h3>Other robots jump about</h3>
+<p>Their positions arrive ten times a second. On a weak connection some come late, and the robot catches up. Your own driving and your times are not affected.</p>
 <h2 id="issues-sound">Sound and files</h2>
 <h3>I cannot hear the voice</h3>
 <p>Check that the tab is not muted and, on an iPhone, that the silent switch is off. Then press <b>Voice</b> again.</p>
@@ -876,6 +998,13 @@ renderer.setAnimationLoop(() => {
 <article class="doc" id="changelog">
 <h1 tabindex="-1">Changelog</h1>
 <p class="lead">What is in each release.</p>
+<h2 id="changelog-2-2-0">2.2.0</h2>
+<p><time datetime="2026-12-27">27 December 2026 (UTC)</time>. Usernames, a lobby, and rooms to race friends in.</p>
+<figure><img class="dx-pic" style="aspect-ratio:16/10" src="../assets/shots/race-w.webp" width="1280" height="800" loading="lazy" alt="A race up the track to the lookout, with names above two robots, the clock and the standings"></figure>
+<h3>Play together</h3>
+<ul class="list"><li><b>Usernames:</b> without an email address or a password, and with a key to take the name to another device. <a href="#usernames">How names work</a></li><li><b>Lobby and rooms:</b> open rooms, quick race, and rooms of your own for 2 to 8 players with a code and a link. <a href="#rooms">Lobby and rooms</a></li><li><b>Race, gear hunt and free drive</b>, with a result and points that add up in the room. <a href="#modes">Modes</a></li><li>Name plates, names on the map, twelve quick phrases, horn and wave. You can mute a player.</li><li><b>Practice room:</b> the same modes against the computer, also in a copy of the site that has no server.</li></ul>
+<h3>For whoever runs the site</h3>
+<ul class="list"><li>A server for names and rooms, for Cloudflare Workers or for Node.js. The site works without it, and rooms with other people need it. <a href="#server">Run the server</a></li><li>The Privacy Policy and the Terms cover names and rooms.</li></ul>
 <h2 id="changelog-2-1-1">2.1.1</h2>
 <p><time datetime="2026-12-27">27 December 2026 (UTC)</time>. Phone wallets, email wallets and a fuller menu.</p>
 <ul class="list"><li>Connect a phone wallet or an email address, not only a browser extension. <a href="#wallets">Wallets</a></li><li>The menu leads to every part of the site, and is there on wide screens too.</li><li>The contract is on Base, so minting, times, check-ins and beacons are open to everyone. <a href="#contract">The contract</a></li><li>Copy your address from the Base panel.</li><li>clonkbot is online at clonkbot.one, and on X as @clonk_bot.</li></ul>

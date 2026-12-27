@@ -68,7 +68,7 @@ export function createCrew({ scene, land, camera, recipe, small, calm, me, solid
   /* crates: on their piles, in the claws, or on the way between the two */
   const held = new THREE.Vector3(), turnQ = new THREE.Quaternion();
   function boxes(L) {
-    const q = L.bot.box, on = L.d < 130 && !L.far; q.visible = on; if (!on) return; L.crates.forEach((c, i) => {
+    const q = L.bot.box, on = C.on && L.d < 130 && !L.far; q.visible = on; if (!on) return; L.crates.forEach((c, i) => {
       if (L.hold === i || L.act === 'lift' && L.next === i && L.actT > 0.75) { const T = L.bot.nodes.torso; held.set(0, -0.14, L.def.crates.log ? 0.72 : 0.92).applyMatrix4(T.matrixWorld); T.getWorldQuaternion(turnQ); let a = 1; const at = L.aim; if (L.act === 'lift') a = clamp((L.actT - 0.9) / 0.9, 0, 1); else if (L.act === 'lower') a = 1 - clamp(L.actT / 1.05, 0, 1); a = a * a * (3 - 2 * a); if (a < 1 && at) { _v.set(at.x, at.y, at.z).lerp(held, a); _v.y += Math.sin(a * Math.PI) * 0.12; _q.setFromAxisAngle(UP, at.ry || 0).slerp(turnQ, a); } else { _v.copy(held); _q.copy(turnQ); } }
       else { _v.set(c.x, c.y, c.z); _q.setFromAxisAngle(UP, c.ry || 0); } q.setMatrixAt(i, _m.compose(_v, _q, _s)); }); q.instanceMatrix.needsUpdate = true;
   }
@@ -88,11 +88,13 @@ export function createCrew({ scene, land, camera, recipe, small, calm, me, solid
       if (on && d < 150) { _u.set(L.kind === 'legs' ? 0.95 : 1.35, 1, L.kind === 'legs' ? 1.05 : 1.35); _v.set(L.x, L.y + 0.035, L.z); _q.setFromUnitVectors(UP, B.up); _q2.setFromAxisAngle(UP, L.ry); under.setMatrixAt(n++, _m.compose(_v, _q.multiply(_q2), _u)); } }
     under.count = n; under.visible = n > 0; under.instanceMatrix.needsUpdate = true;
   };
-  C.update = (dt, still = false) => { W.still = still; const s = Math.max(1, Math.ceil(dt / 0.05)); for (let i = 0; i < s; i++) W.update(dt / s); };
-  C.solids = W.solids;
+  C.update = (dt, still = false) => { if (!C.on) return; W.still = still; const s = Math.max(1, Math.ceil(dt / 0.05)); for (let i = 0; i < s; i++) W.update(dt / s); };
+  const NONE = []; C.solids = (x, z, r) => (C.on ? W.solids(x, z, r) : NONE);
+  /* out of the way, while people race or hunt together: not drawn, not solid, and every one stays where it was */
+  C.hide = (v) => { C.on = !v; if (!v) for (const L of list) L.warp = true; };
 
   /* ---------- meeting them ---------- */
-  C.near = (r = 5.2, now = null) => { let b = null, d = r; for (const L of list) { if (!L.bot || L.far || L.mode === 'race' || L.mode === 'park' || L.mode === 'lead') continue; const q = Math.hypot(L.x - me.x, L.z - me.z) + (L.v > 3 ? 1.5 : 0) - (L === now ? 1.4 : 0); if (q < d && Math.abs(L.y - me.y) < 2) { d = q; b = L; } } return b; };
+  C.near = (r = 5.2, now = null) => { if (!C.on) return null; let b = null, d = r; for (const L of list) { if (!L.bot || L.far || L.mode === 'race' || L.mode === 'park' || L.mode === 'lead') continue; const q = Math.hypot(L.x - me.x, L.z - me.z) + (L.v > 3 ? 1.5 : 0) - (L === now ? 1.4 : 0); if (q < d && Math.abs(L.y - me.y) < 2) { d = q; b = L; } } return b; };
   const zoneName = (L) => { const z = map.zoneAt(L.x, L.z) || map.ZONES.reduce((a, q) => (Math.hypot(q.x - L.x, q.z - L.z) < Math.hypot(a.x - L.x, a.z - L.z) ? q : a)); return z.name; }; C.place = (L) => (L.def.zone ? map.ZONES.find((z) => z.id === L.def.zone).name : L.def.ring[0] === 'ring' ? 'Ring road' : 'On the roads'); C.zoneName = zoneName;
   const WINDS = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'];
   /* the nearest golden gear that is still hidden, as a true hint */
@@ -100,7 +102,7 @@ export function createCrew({ scene, land, camera, recipe, small, calm, me, solid
   C.say = (L, gears = []) => { const T = L.def.tips; for (let i = 0; i < T.length; i++) { const t = T[L.tale++ % T.length]; if (t !== 'GEAR') return t; const h = gearHint(L, gears); if (h) return h; } return T[0]; };
   C.hello = (L, gears) => { W.hello(L); const first = !L.known; L.known = true; return (first ? HI[list.indexOf(L) % HI.length] + ' ' : '') + C.say(L, gears); }; C.bye = (L) => W.bye(L); /* it looks up from its work when somebody stops beside it, but not for long */
   C.notice = (L) => { if (L !== C.seen) { C.seen = L; if (L) L.noted = 0; } if (L && L.noted++ < 40 && L.act !== 'lift' && L.act !== 'lower' && Math.hypot(me.vx, me.vz) < 1.2) L.talk = Math.max(L.talk, 0.35); };
-  C.keep = (L) => { if (L.talk > 0 && L.talk < 1.5) L.talk = 1.5; }; C.ouch = (L) => OUCH[(L.said = (L.said + 1) % OUCH.length)]; C.horn = () => W.horn();
+  C.keep = (L) => { if (L.talk > 0 && L.talk < 1.5) L.talk = 1.5; }; C.ouch = (L) => OUCH[(L.said = (L.said + 1) % OUCH.length)]; C.horn = () => (C.on ? W.horn() : null);
 
   /* what a local offers besides words */
   C.offer = (L, gears) => { if (L.mode !== 'work' && L.mode !== 'road') return null; if (L.def.race) return { kind: 'race', text: SPRINTS[L.def.race].ask }; if (L.def.lead === 'gear') { const g = gears.filter((q) => !q.got && Math.hypot(q.x - L.x, q.z - L.z) < 170).sort((a, b) => Math.hypot(a.x - L.x, a.z - L.z) - Math.hypot(b.x - L.x, b.z - L.z))[0]; return g ? { kind: 'lead', text: 'Show me a golden gear', to: [g.x, g.z], aside: 2.2, end: 'It is right here.' } : null; } if (L.def.lead === 'jetty') return L.z > -300 /* not from the far shore */ && Math.hypot(L.x + 62, L.z + 203) > 20 ? { kind: 'lead', text: 'Show me the jetty', to: [-62, -203], end: 'This is the best view of the lake.' } : null; return null; };
@@ -116,7 +118,7 @@ export function createCrew({ scene, land, camera, recipe, small, calm, me, solid
   };
   C.go = (L) => W.off(L); C.rest = (L) => W.rest(L); C.stop = (L) => { L.over = true; }; C.fresh = (L) => { L.over = false; };
   C.clear = (course) => W.clear(course); C.open = () => W.open();
-  C.marks = (out, reach = 1e9) => { for (const L of list) if (Math.abs(L.x - me.x) < reach && Math.abs(L.z - me.z) < reach) out.push({ x: L.x, z: L.z, kind: 'local' }); };
+  C.marks = (out, reach = 1e9) => { if (C.on) for (const L of list) if (Math.abs(L.x - me.x) < reach && Math.abs(L.z - me.z) < reach) out.push({ x: L.x, z: L.z, kind: 'local' }); };
   C.dispose = () => { C.dead = true; scene.remove(group); for (const L of list) { if (!L.bot) continue; L.bot.box?.dispose(); L.bot.dispose(); } under.geometry.dispose(); under.material.dispose(); under.dispose(); freeKit(); };
   return C;
 }
