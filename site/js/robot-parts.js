@@ -433,7 +433,7 @@ ENDS.frog = (e) => {
   for (let i = 0; i < 3; i++) digit((i - 1) * 0.088, -0.2, (i - 1) * 0.26, 1); digit(0.125, -0.12, 1.05, 0.9);
 };
 function frogArm(s) {
-  const a = arm(s, 'frog'), X = s * 0.06; a.list.forEach((i) => { if (i.k === 1) i.k = 2; }); a.list = a.list.filter((i) => i.g !== kept.get(q + 'sh1'));
+  const a = arm(s, 'frog'), X = s * 0.06; a.list.forEach((i) => { if (i.k === 1) i.k = 2; }); a.list = a.list.filter((i) => i.g !== kept.get(q + 'sh1') && i.m[13] !== 0.196);
   /* a rounded cap over the shoulder and the upper arm */
   a.add('paint', memo('fs0', () => panel(0.27, 0.4, 0.13, round([[0.06, -0.15], [0.03, -0.145], [0, -0.11], [0, 0.11], [0.03, 0.145], [0.06, 0.15]], 0.02, at(3, 1, 1)), { cs: at(8, 4, 2), fill: at(3, 2, 1) })), X + s * 0.05, -0.06, 0); a.add('accent', Bl(0.15, 0.17, 0.03, 0.035, 0.01), X + s * 0.05, -0.05, 0.148); a.add('accent', Bl(0.17, 0.2, 0.03, 0.04, 0.01), X + s * 0.185, -0.05, 0, 0, HP, 0);
   if (q < 2) { for (const z of [-0.06, 0.06]) for (const y of [-0.125, 0.025]) bolt(a, X + s * 0.2, y, z, s, 0, 0, 0.0115, 'brass'); bolt(a, X + s * 0.05, -0.2, 0.15, 0, 0, 1, 0.0135, 'brass'); } return a;
@@ -457,7 +457,7 @@ HEADS.retro = (h) => {
     const px = s * 0.708, pz = 0.255; h.aim('brass', memo('rt4', () => panel(0.088, 0.3, 0.042, round([[0, -0.03], [0, 0.012], [0.01, 0.016]], 0.004, at(2, 1, 1)), { cs: at(6, 3, 1), back: false, shape: (a, b, c) => [a, c, -b] })), px, 0.62, pz, s, 0, 0, s * HP);
     if (q < 2) { h.aim('dark', Cy(0.026, 0.028, 0.022, 20, 0.004), px + s * 0.02, 0.69, pz, s, 0, 0); h.aim('metal', La('rt5', [[0, 0], [0.032, 0], [0.032, 0.022], [0.024, 0.032], [0.01, 0.034], [0, 0.03]], 22, 0.004), px + s * 0.012, 0.565, pz, s, 0, 0); }
     if (q < 2) for (let i = 0; i < 3; i++) h.add('dark', Bl(0.03, 0.09, 0.016, 0.007, 0.004), s * 0.704, 0.25, 0.1 + i * 0.045, -0.16, 0, 0);
-    if (q < 2) for (const [yy, zz] of [[0.9, 0.2], [0.9, -0.26], [0.2, -0.26]]) bolt(h, s * 0.69, yy, zz, s, 0, 0, 0.013, 'brass');
+    if (q < 2) for (const [xx, yy, zz, up, to] of [[0.674, 0.9, 0.2, 0.42, 0], [0.663, 0.9, -0.26, 0.42, -0.12], [0.673, 0.2, -0.26, -0.34, -0.12]]) bolt(h, s * xx, yy, zz, s, up, to, 0.013, 'brass');
   }
   const a = h.node('antenna', -0.4, 1.045, -0.1); a.add('brass', La('fa0', [[0, 0], [0.066, 0], [0.066, 0.035], [0.05, 0.045], [0.05, 0.08], [0.036, 0.09], [0, 0.09]], 24, 0.006)); a.add('metal', Cy(0.014, 0.02, 0.24, 12, 0.002), -0.025, 0.19, 0, 0, 0, 0.2); a.add('metal', Cy(0.032, 0.036, 0.03, 16, 0.004), -0.047, 0.295, 0, 0, 0, 0.2); a.add('accent', Ba(0.088, 28), -0.064, 0.38, 0);
   vent(h, 0, 0.6, -0.545, 0.6, 0.26, 6, Math.PI, 'accent'); if (q < 2) for (const x of [-0.42, 0.42]) for (const y of [0.24, 0.84]) bolt(h, x, y, -0.508, 0, 0, -1, 0.014, 'brass');
@@ -504,7 +504,7 @@ ENDS.retro = (e) => {
   for (let i = 0; i < 3; i++) digit((i - 1) * 0.09, -0.2, (i - 1) * 0.3, i === 1 ? 1.08 : 1); digit(0.125, -0.115, 1.05, 0.92);
 };
 function retroArm(s) {
-  const a = arm(s, 'retro'), X = s * 0.06, f = a.kids.find((k) => k.name === 'fore'); a.list.forEach((i) => { if (i.k === 1) i.k = 4; }); a.list = a.list.filter((i) => i.g !== kept.get(q + 'sh1'));
+  const a = arm(s, 'retro'), X = s * 0.06, f = a.kids.find((k) => k.name === 'fore'); a.list.forEach((i) => { if (i.k === 1) i.k = 4; }); a.list = a.list.filter((i) => i.g !== kept.get(q + 'sh1') && i.m[13] !== 0.196);
   const U = spline([[0.09, -0.19], [0.15, -0.13], [0.178, -0.02], [0.165, 0.09], [0.1, 0.165]]), F = spline([[0.1, -0.16], [0.128, -0.12], [0.146, 0], [0.13, 0.1], [0.095, 0.15]]), n = at(12, 7, 4), run = (S, h) => Array.from({ length: n + 1 }, (_, i) => { const y = -h + (2 * h * i) / n; return [S(y), y, 0]; });
   a.add('paint', memo('ra0', () => lathe([[0, -0.19], ...run(U, 0.175), [0, 0.175]], at(44, 22, 12), { e: 0.3 })), X + s * 0.05, -0.05, 0);
   for (const [t, k] of [[0, 0], [s * HP, 1]]) a.add('accent', slip('ra1', 0.17, 0.18, U, 0.006), X + s * 0.05, -0.05, 0, 0, t + s * 0.0 * k, 0); if (q < 2) for (const t of [s * 0.78, s * 2.35]) bolt(a, X + s * 0.05 + Math.sin(t) * 0.158, -0.155, Math.cos(t) * 0.158, Math.sin(t), -0.3, Math.cos(t), 0.0135, 'brass');

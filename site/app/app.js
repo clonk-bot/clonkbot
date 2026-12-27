@@ -131,7 +131,7 @@ function point(who, text, y, x = 0.6) {
 }
 function moveCursors(dt) {
   for (const c of Object.values(cursors)) { if (c.t <= 0) continue; if ((c.t -= dt) <= 0) { c.d.classList.remove('on'); continue; }
-    v3.set(holder.position.x + c.x * SIZE, (c.yNow ?? c.y) * SIZE, holder.position.z + 0.5).project(W.camera); const x = ((v3.x + 1) / 2) * canvas.clientWidth, y = ((1 - v3.y) / 2) * canvas.clientHeight; if (c.px == null) { c.px = x + 120; c.py = y + 70; } const k = 1 - Math.exp(-9 * dt); c.px += (x - c.px) * k; c.py += (y - c.py) * k;
+    v3.set(holder.position.x + c.x * SIZE, (c.yNow ?? c.y) * SIZE, holder.position.z + 0.5).project(W.camera); const x = ((v3.x + 1) / 2) * canvas.clientWidth, y = ((1 - v3.y) / 2) * canvas.clientHeight; if (c.px == null) { c.px = x + 120; c.py = y + 70; } const k = 1 - Math.exp(-9 * dt); c.px += (x - c.px) * k; c.py += (Math.min(y, ($('act').offsetTop || 9999) - c.d.offsetHeight - 8) - c.py) * k;
     c.d.style.transform = `translate(${Math.min(c.px, canvas.clientWidth - c.d.offsetWidth - 8).toFixed(1)}px,${c.py.toFixed(1)}px)`; }
 }
 function put(next) { bots.forEach((b) => b !== next && (holder.remove(b.root), b.dispose())); if (!next.root.parent) holder.add(next.root); bot = next; bots = [next]; }
