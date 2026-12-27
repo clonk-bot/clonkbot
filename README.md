@@ -48,7 +48,7 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | Needs | No account and nothing to install |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.1.0. The domain is registered, and the site goes live there with the first deployment.
+This is version 2.1.0. It is served at [clonkbot.one](https://clonkbot.one).
 
 ## See it move
 
@@ -342,6 +342,10 @@ The whole site also packs into a single HTML file that opens from disk. The seco
 ```sh
 node tools/single.mjs clonkbot.html
 ```
+
+### Deployment
+
+Cloudflare Workers serves the `site/` folder. The settings are in `wrangler.jsonc`, and every push to `main` puts the new files online. Run `node build.mjs` with `SITE_URL=https://clonkbot.one` before you push, because Cloudflare publishes the files as they are in the repository.
 
 ## Change it
 
