@@ -2,7 +2,7 @@
 <style>.prose ul+p{margin-top:18px}</style>
 <main class="wrap page"><div class="prose">
 <h1>Privacy Policy</h1>
-<p>clonkbot has no accounts, no server of its own that receives your builds, no analytics, no advertising and no tracking cookies. This page says exactly what is stored, what leaves your browser, and when.</p>
+<p>You can use clonkbot without an account. It has no server of its own that receives your builds, no analytics, no advertising and no tracking cookies. If you connect a wallet, a company called Privy takes part, and the section on wallets says what it receives. This page says exactly what is stored, what leaves your browser, and when.</p>
 <h2>What stays in your browser</h2>
 <p>clonkbot keeps these things in your browser's local storage, so that you can pick up where you left off. They stay on your device.</p>
 <ul>
@@ -28,7 +28,7 @@
 <li><b>Load a stamp.</b> The transaction hash you entered.</li>
 <li><b>Anything you send.</b> Your address and the prepared transaction, to estimate the fee, and its hash, to see whether it is confirmed.</li>
 </ul>
-<p>When you connect a wallet, the page asks it for your address, and for your approval before every transaction. The wallet sends the transaction through the network provider it is set up to use.</p>
+<p>Once a wallet is connected, the page asks it for your address, and for your approval before every transaction. The wallet sends the transaction through the network provider it is set up to use.</p>
 <p>The site also has links to basescan.org, a public explorer. Nothing goes there unless you follow one.</p>
 <h2>What becomes public</h2>
 <p>Whatever you send to Base can be read by anyone, permanently, together with your address and the time:</p>
@@ -39,10 +39,18 @@
 <li>a beacon shows where on the island it stands and what it says</li>
 </ul>
 <p>It cannot be deleted, by you or by clonkbot. If you would rather not link a build to an address, share the link or the exported file instead.</p>
+<h2>Connecting a wallet</h2>
+<p>The connect window is made by <a href="https://www.privy.io" target="_blank" rel="noopener">Privy</a>. It loads only when you choose to connect. From then on Privy receives:</p>
+<ul>
+<li>your IP address and browser type, as with any request</li>
+<li>the address of the wallet you connect, and how the window is used</li>
+<li>your email address, if you connect by email, so that it can send you a code and find your wallet again</li>
+</ul>
+<p>Privy keeps you signed in with its own entries in your browser's storage. Phone wallets connect through WalletConnect, which passes messages between this page and your wallet app. clonkbot can see in its Privy account which email addresses and wallets have signed in. It does not send email to them. The <a href="https://www.privy.io/privacy-policy" target="_blank" rel="noopener">Privy privacy policy</a> covers the rest.</p>
 <h2>Your wallet</h2>
-<p>Your keys and recovery phrase stay with your wallet software. clonkbot cannot see them and never asks for them. Your wallet's maker has its own privacy policy, which covers what that software does.</p>
+<p>If you bring your own wallet, your keys and recovery phrase stay with its software. If you connect by email, Privy keeps the wallet's key for you, and you can export it. clonkbot cannot see either and never asks for them. Your wallet's maker has its own privacy policy, which covers what that software does.</p>
 <h2>Hosting</h2>
-<p>Like any website, clonkbot's files are delivered by a web host. The host sees the ordinary details of a request, such as your IP address, browser type and the file requested, and may keep them in its server logs. clonkbot adds nothing to those logs. Fonts, models and pictures are served from the same place as the pages, not from third parties.</p>
+<p>Like any website, clonkbot's files are delivered by a web host. The host sees the ordinary details of a request, such as your IP address, browser type and the file requested, and may keep them in its server logs. clonkbot adds nothing to those logs. Fonts, models and pictures are served from the same place as the pages, not from third parties. The host is Cloudflare.</p>
 <h2>Changes</h2>
 <p>If clonkbot ever handles information differently, this page will change with it.</p>
 </div></main>

@@ -632,14 +632,16 @@ console.log(name, digits, 'stamped by', tx.from);</code></pre></div>
 
 <article class="doc" id="wallets">
 <h1 tabindex="-1">Wallets</h1>
-<p class="lead">Any browser wallet that announces itself will do.</p>
+<p class="lead">Bring the wallet you have, or get one with an email address.</p>
 <p>You need a wallet only to write to Base: to mint, check in, post a time, leave a beacon or stamp. Building, driving, exporting, sharing and reading from Base all work without one.</p>
 <h2 id="wallets-which">Which wallets work</h2>
-<p>clonkbot looks for wallets through EIP-6963, the standard that lets each wallet extension announce its own name and icon to a page. Any wallet that follows it shows up in the list, including these.</p>
+<p>Choose <b>Connect wallet</b> in the menu, or <b>Connect</b> in the Base panel. The connect window comes from <a href="https://www.privy.io" target="_blank" rel="noopener">Privy</a> and offers two ways in.</p>
+<ul class="list"><li><b>Wallet app or extension.</b> A wallet you already have. Extensions announce themselves to the page through EIP-6963. Phone wallets connect through WalletConnect.</li><li><b>Email.</b> Type your address and the code that Privy sends you. If it is your first time, Privy makes a wallet for you. It starts empty, so it needs a little ETH on Base before it can pay for gas. <b>Export key</b> in the Base panel lets you move it to another wallet app.</li></ul>
+<p>These are some of the wallets that work.</p>
 <ul class="list"><li>Base (Coinbase Wallet)</li><li>MetaMask</li><li>Rabby</li></ul>
-<p>If you have several installed, you choose which one to use. An older wallet that does not announce itself is listed as <b>Browser wallet</b>, when it is the only one.</p>
+<p>If the connect window cannot load, clonkbot lists the wallet extensions it finds in your browser instead. An older wallet that does not announce itself is listed there as <b>Browser wallet</b>, when it is the only one.</p>
 <h2 id="wallets-phone">On a phone</h2>
-<p>Phone browsers do not run wallet extensions. Open clonkbot in the browser inside your wallet app instead, where the wallet is already present. Everything else works in any phone browser.</p>
+<p>Phone browsers do not run wallet extensions. Choose your wallet app in the connect window and approve there, or open clonkbot in the browser inside your wallet app. Email works in any phone browser.</p>
 <h2 id="wallets-network">Network</h2>
 <div class="dx-tab"><table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody>
 <tr><td>Network</td><td>Base</td></tr>
@@ -855,7 +857,7 @@ renderer.setAnimationLoop(() => {
 <p>Use the link in the message that appears after an export. Some in-app browsers block downloads altogether. If so, open the same link in your normal browser.</p>
 <h2 id="issues-wallet">Wallets and Base</h2>
 <h3>No wallet found</h3>
-<p>On a computer, install or unlock your wallet extension and reload the page. On a phone, open clonkbot in the browser inside your wallet app. The page must also be served over HTTPS.</p>
+<p>You see this only when the connect window could not load. Check your connection and any content blocker, then try again. On a computer you can also unlock your wallet extension and reload the page. On a phone, open clonkbot in the browser inside your wallet app.</p>
 <h3>Not enough ETH for the fee</h3>
 <p>Gas is paid in ETH on Base. ETH that you hold on another network does not count, even at the same address.</p>
 <h3>It wants me to put the contract on Base</h3>
@@ -873,6 +875,9 @@ renderer.setAnimationLoop(() => {
 <article class="doc" id="changelog">
 <h1 tabindex="-1">Changelog</h1>
 <p class="lead">What is in each release.</p>
+<h2 id="changelog-2-1-1">2.1.1</h2>
+<p><time datetime="2026-12-27">27 December 2026 (UTC)</time>. Phone wallets, email wallets and a fuller menu.</p>
+<ul class="list"><li>Connect a phone wallet or an email address, not only a browser extension. <a href="#wallets">Wallets</a></li><li>The menu leads to every part of the site, and is there on wide screens too.</li><li>clonkbot is online at clonkbot.one, and on X as @clonk_bot.</li></ul>
 <h2 id="changelog-2-1-0">2.1.0</h2>
 <p><time datetime="2026-12-26">26 December 2026 (UTC)</time>. Robots built like machines, a busier island, and company on the road.</p>
 <figure><img class="dx-pic" src="../assets/render/local-desert.webp" width="1920" height="1080" loading="lazy" alt="A black and amber robot drilling at a dig in the desert"></figure>

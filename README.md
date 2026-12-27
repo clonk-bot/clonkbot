@@ -48,7 +48,7 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | Needs | No account and nothing to install |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.1.0. It is served at [clonkbot.one](https://clonkbot.one).
+This is version 2.1.1. It is served at [clonkbot.one](https://clonkbot.one).
 
 ## See it move
 
@@ -280,7 +280,7 @@ Stop anywhere, move the camera, choose one of five faces and a pose, and save a 
 </tr>
 </table>
 
-Every transaction has a value of 0 ETH. You approve each one in your own wallet and pay the network's gas; clonkbot adds nothing. It never asks for token approvals, a recovery phrase or a private key.
+Every transaction has a value of 0 ETH. Connect a wallet you have, or get one with an email address. You approve each transaction in your own wallet and pay the network's gas; clonkbot adds nothing. It never asks for token approvals, a recovery phrase or a private key.
 
 **The contract is not on Base yet.** Anyone can put it there with one transaction. Until then these features offer that step first, except stamps, which work without it.
 
@@ -373,9 +373,11 @@ site/                 the finished site, ready to publish
   js/portraits.js     small pictures of builds
   js/voice.js         works out a robot's voice from its parts
   js/stamp.js         writes a build to Base and reads one back
+  js/connect.js       loads Privy's connect window when somebody asks for it
   js/site.js          shared page behaviour
   assets/             styles, renders, screenshots, textures, panoramas and marks
-  vendor/             three.js and the parts of viem the site uses
+  vendor/             three.js, the parts of viem the site uses, and the packed connect window (privy/)
+wallet/               source of the connect window; `npm install && npm run build` there packs it again
 contracts/            the contract, its build script and its tests
 tools/                scripts that rendered the media, the dev server and the single-file packer
 media/                pictures and previews for this page
@@ -393,7 +395,7 @@ Build with the address first. Link previews then show the picture, and the pages
 SITE_URL=https://clonkbot.one node build.mjs
 ```
 
-If you add a Content Security Policy, allow `connect-src 'self' https://mainnet.base.org https://base-rpc.publicnode.com`. The pages also use an inline import map, inline styles, and `blob:` and `data:` pictures.
+If you add a Content Security Policy, allow `connect-src 'self' https://mainnet.base.org https://base-rpc.publicnode.com` and the hosts of the connect window, which [Privy lists](https://docs.privy.io/security/implementation-guide/content-security-policy). The pages also use an inline import map, inline styles, and `blob:` and `data:` pictures.
 
 `contracts/`, `tools/` and `media/` are not needed on the host.
 
@@ -483,7 +485,7 @@ To read a stamp, call `eth_getTransactionByHash` and decode the `input` field.
 
 ## Privacy
 
-There are no accounts, analytics, advertising or tracking cookies. Your last build, your recent builds, best times and logbook stay in your browser. The part of a link after `#` is not sent to the web host, so the host does not see which robot you opened. When you open a Base feature, the page contacts a public Base endpoint, and what you write to Base is public and permanent.
+You can use the site without an account. It has no analytics, advertising or tracking cookies of its own. The connect window comes from [Privy](https://www.privy.io) and loads only when you choose to connect; Privy then receives your wallet address, and your email address if you connect by email. Your last build, your recent builds, best times and logbook stay in your browser. The part of a link after `#` is not sent to the web host, so the host does not see which robot you opened. When you open a Base feature, the page contacts a public Base endpoint, and what you write to Base is public and permanent.
 
 ## Tests and known limits
 
@@ -497,6 +499,7 @@ There are no accounts, analytics, advertising or tracking cookies. Your last bui
 
 - Panoramas, plants, rocks and ground: [Poly Haven](https://polyhaven.com), CC0
 - Surfaces of the robots, crates and tools: [ambientCG](https://ambientcg.com), CC0
+- Connect window: [Privy](https://www.privy.io)
 - 3D engine: [three.js](https://threejs.org), MIT
 - Base connection: [viem](https://viem.sh), MIT
 - Contract library: [OpenZeppelin Contracts](https://www.openzeppelin.com/solidity-contracts), MIT

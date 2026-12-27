@@ -20,6 +20,8 @@ export function autoplay(v) {
   onScreen(v, (on) => { if (on && !calm && !thrifty) { if (v.dataset.src) { v.src = (Math.min(innerWidth, innerHeight) < 700 && v.dataset.small) || v.dataset.src; delete v.dataset.src; } v.play().catch(() => {}); } else v.pause(); }, '200px');
 }
 document.querySelectorAll('video[data-auto]').forEach(autoplay);
+/* a link to a place on this same page leaves the menu open, so close it */
+const menu = document.getElementById('nav-menu'); menu?.addEventListener('click', (e) => { if (e.target.closest('a')) menu.hidePopover?.(); });
 if (!calm) {
   const off = [...document.querySelectorAll('.sec-head, .rise')].filter((e) => e.getBoundingClientRect().top > innerHeight); off.forEach((e) => e.classList.add('is-off'));
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); requestAnimationFrame(() => e.target.classList.remove('is-off')); } }), { rootMargin: '0px 0px -12% 0px' }); off.forEach((e) => io.observe(e));

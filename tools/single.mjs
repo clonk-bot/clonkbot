@@ -4,7 +4,7 @@
 import fs from 'fs'; import path from 'path';
 const [out, film] = process.argv.slice(2), root = path.resolve(import.meta.dirname, '../site');
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', jpg: 'image/jpeg', mp4: 'video/mp4', woff2: 'font/woff2', json: 'application/json', bin: 'application/octet-stream' };
-const ext = (f) => f.split('.').pop(), files = fs.readdirSync(root, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => MIME[ext(f)] && f !== 'assets/og.jpg' && f !== 'assets/render/film-island-m.mp4' && fs.statSync(path.join(root, f)).isFile()).sort();
+const ext = (f) => f.split('.').pop(), files = fs.readdirSync(root, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => MIME[ext(f)] && f !== 'assets/og.jpg' && !f.startsWith('vendor/privy/') && f !== 'assets/render/film-island-m.mp4' && fs.statSync(path.join(root, f)).isFile()).sort();
 const at = (from, rel) => path.posix.join(path.posix.dirname(from), rel), read = (f) => fs.readFileSync(path.join(root, f)), HOME = 'https://clonkbot.invalid/';
 const spec = (f, s) => s === 'three' ? '@/vendor/three/three.module.min.js' : s.startsWith('three/addons/') ? '@/vendor/three/addons/' + s.slice(13) : s.startsWith('.') ? '@/' + at(f, s) : s;
 const dataURI = (f) => `data:${MIME[ext(f)]};base64,${read(f).toString('base64')}`;

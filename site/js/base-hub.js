@@ -60,7 +60,7 @@ export function createHub(dialog, { getRecipe, onOpen, say, stamp, write, load =
     catch { if (id === fuss) { net.textContent = navigator.onLine === false ? 'Offline' : 'Fee unknown'; } }
   }
   function paintWallet() {
-    purse.replaceChildren(...(me ? [icon('wallet'), person(me), el('button', { type: 'button', textContent: 'Disconnect', onclick: () => { api?.disconnectLocal?.(); wallet(null); tabs.querySelector('[aria-selected=true]')?.focus(); } })] : [icon('wallet'), el('span', { textContent: 'No wallet connected' }), el('button', { type: 'button', textContent: 'Connect', onclick: connect })]));
+    purse.replaceChildren(...(me ? [icon('wallet'), person(me), ...(api?.hosted ? [el('button', { type: 'button', textContent: 'Export key', onclick: () => api.saveKey().catch(() => say('That could not open', 'Check your connection and try again.')) })] : []), el('button', { type: 'button', textContent: 'Disconnect', onclick: () => { api?.disconnectLocal?.(); wallet(null); tabs.querySelector('[aria-selected=true]')?.focus(); } })] : [icon('wallet'), el('span', { textContent: 'No wallet connected' }), el('button', { type: 'button', textContent: 'Connect', onclick: connect })]));
   }
   async function connect() { try { await chain(); await api.connect(); wallet(api.address); } catch { say('The wallet step could not start', 'Check your connection and try again.'); } }
   /* every write: run it, and read the tab again when something was sent */
@@ -132,5 +132,5 @@ export function createHub(dialog, { getRecipe, onOpen, say, stamp, write, load =
     if (mint) { const id = run, b = body.querySelector('#hub-mint'), w = new MutationObserver(() => { if (id !== run || !dialog.open) return w.disconnect(); if (!b.disabled) { w.disconnect(); b.click(); } }); w.observe(b, { attributes: true }); }
   }
   addEventListener('online', () => { if (dialog.open) { paintNet(); go(tab); } });
-  return { open, hangar, wallet, get address() { return me; }, get tab() { return tab; } };
+  return { open, hangar, wallet, connect, get address() { return me; }, get tab() { return tab; } };
 }

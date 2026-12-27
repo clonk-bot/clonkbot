@@ -36,13 +36,16 @@ h1,h2{font-weight:560;font-size:var(--heading);line-height:1.05;letter-spacing:-
 .nav-links a:hover{color:var(--fg)}
 .on-base{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-2);font-size:13px;font-weight:500;color:var(--fg);white-space:nowrap}
 .on-base::before{content:"";width:12px;height:12px;border-radius:2.5px;background:var(--base)}
-.nav-burger{display:none;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}
+.nav-burger{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}
 .nav-burger svg{width:20px;height:20px}
-.nav-menu{position:fixed;inset:66px 20px auto auto;width:210px;margin:0;padding:6px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);color:var(--fg);box-shadow:var(--shadow);transition:opacity .15s,transform .15s}
+.nav-menu{position:fixed;inset:66px 20px auto auto;width:min(320px,calc(100vw - 40px));max-height:calc(100dvh - 86px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:10px;border:1px solid var(--line-2);border-radius:14px;background:var(--bg-2);color:var(--fg);box-shadow:var(--shadow);transition:opacity .15s,transform .15s}
+.nav-menu p{margin:12px 12px 2px;font-size:13px;color:var(--caption)}
+.nav-menu div{display:grid;grid-template-columns:1fr 1fr}
+.nav-menu .nav-wallet{display:flex;width:100%;justify-content:center;border-radius:var(--r-control)}
 @starting-style{.nav-menu:popover-open{opacity:0;transform:translateY(-4px)}}
-.nav-menu a{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:8px}
-.nav-menu a:hover{background:var(--bg-3)}
-@media (max-width:640px){.nav .nav-links,.nav .on-base{display:none}.nav-burger{display:grid}}
+.nav-menu div a{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:8px}
+.nav-menu div a:hover{background:var(--bg-3)}
+@media (max-width:760px){.nav .nav-links,.nav .on-base,.nav .nav-wide{display:none}}
 /* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--r-control);font:560 15px/1 var(--sans);border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
 .btn:active:not(:disabled){transform:scale(.98)} .btn:disabled{cursor:not-allowed;opacity:.5}

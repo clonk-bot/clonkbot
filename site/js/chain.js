@@ -2,7 +2,7 @@
    a Base feature. Importing it asks the network nothing; every read below does.
    Everything that comes back from the chain was written by strangers. It is checked here, and pages must still show it as text only. */
 import { decode, KEYS, PARTS } from './robot.js';
-import { rpc, wait, Plain, NodeError, wallet, forget, desk, onBase, feeFor, ethText, el, link, short, p, spin, btn, row, bad, facts, copyHash, explain, EXPLORER } from './stamp.js';
+import { rpc, wait, Plain, NodeError, wallet, signOut, saveKey, desk, onBase, feeFor, ethText, el, link, short, p, spin, btn, row, bad, facts, copyHash, explain, EXPLORER } from './stamp.js';
 
 export const CONTRACT = '0x156b278A776fb809Aac7ECa0A4bc17E2364D99af'; /* written by contracts/build.mjs, the same address whoever deploys it */
 export const COURSES_ON_CHAIN = 3;
@@ -163,7 +163,7 @@ export function createChain(dialog, { say = () => {}, onState } = {}) {
   const final = (t) => Object.assign(new Plain(t), { final: true });
   const build = (code) => { const m = decode(code) && /^([a-z0-9_]{1,24})-(\d{9})$/.exec(String(code).trim()); if (!m) throw final('That is not a clonkbot build.'); return { name: m[1], digits: m[2] }; };
   return {
-    get address() { return wallet()?.address ?? null; }, disconnectLocal: forget,
+    get address() { return wallet()?.address ?? null; }, disconnectLocal: signOut, saveKey, get hosted() { return !!wallet()?.hosted; },
     connect: () => new Promise((resolve) => { if (wallet()) return resolve(wallet().address); D.start(() => resolve(null)); D.pick(() => { D.sent(); resolve(wallet().address); D.close(); }); }),
     mint: (code) => run('Mint this robot', 'Not minted', async (me) => {
       const { name, digits } = build(code), [owner, svg] = await Promise.all([ownerOfBuild(digits), read('picture', BigInt(digits)).catch(() => null)]);

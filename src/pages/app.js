@@ -345,6 +345,9 @@ $('menu').addEventListener('click', async (e) => {
   try { start3d(); } catch (x) { console.error(x); W = null; $('back').src = `../assets/world/${S.place}.webp`; trouble('This browser cannot show 3D here. Turn on hardware graphics or try another browser. The chat, the parts and the link still work.'); }
   if (W) { go(S.place, true).then(() => { requestAnimationFrame(tick); drawThumbs().catch((e) => console.warn('part pictures', e)); }); }
   if (W && matchMedia('(pointer:coarse)').matches) $('tip').textContent = 'Drag to turn, pinch to move';
+  /* the menu on the other pages leads straight to a tool: ?wallet, ?mint, ?hangar, ?board, ?checkin, ?fuse */
+  const want = new URLSearchParams(location.search), to = { wallet: 'hangar', mint: 'robot', hangar: 'hangar', board: 'board', checkin: 'checkin' }, door = Object.keys(to).find((k) => want.has(k));
+  if (door || want.has('fuse')) { history.replaceState(null, '', location.pathname + location.hash); if (!door) openFusion({}, $('fuse')); else { openHub(to[door], {}, $('base')); if (door === 'wallet' && !hub.address) hub.connect(); } }
   setTimeout(seenTip, 9000); /* on a phone it lies over the robot's face */
 }
 globalThis.__clonkbot = Object.freeze({ state: () => ({ code: encode(S.recipe), place: S.place, recent: recent().map(encode), fusion: fusion.state, yaw, zoom, busy: !!trans, thumbs: thumbs.size }), glb: () => makeGlb(S.recipe), png: makePng, wav: () => voiceWav(S.recipe), ask });

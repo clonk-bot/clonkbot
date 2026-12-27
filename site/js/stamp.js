@@ -2,6 +2,7 @@
    A stamp needs no contract, and no key ever comes near this page: the wallet itself asks you and signs.
    This file also holds what every Base feature shares: the public nodes, the wallet connection and the dialog. chain.js builds on them. */
 import { decode } from './robot.js';
+import { possible, privy, doors } from './connect.js';
 export const EXPLORER = 'https://basescan.org';
 const CHAIN = '0x2105', NODES = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com'], PREFIX = 'clonkbot:1:';
 const NETWORK = { chainId: CHAIN, chainName: 'Base', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: [NODES[0]], blockExplorerUrls: [EXPLORER] };
@@ -113,10 +114,15 @@ const STYLE = `.ws-dialog{width:min(460px,calc(100vw - 28px));max-height:calc(10
 .ws-dialog .row{position:sticky;bottom:-24px;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 -24px;padding:10px 0 24px;background:var(--bg-2)}.ws-dialog .row .btn-primary{flex:1 1 180px}.ws-dialog .row .btn{min-height:44px}.ws-dialog input{width:100%;height:46px;margin-top:16px;padding:0 13px;border:1px solid var(--line-3);border-radius:10px;background:var(--bg-1);font:400 16px/1 var(--mono);letter-spacing:-.02em}.ws-dialog .bad{margin-top:14px;padding:11px 14px;border-radius:10px;background:#fbe9e4;color:#8a2410}
 .ws-dialog .ws-shot{display:block;width:min(190px,54%);aspect-ratio:1;margin:14px auto 0;border:1px solid var(--line);border-radius:14px}.ws-spin{display:flex;align-items:center;gap:12px;margin-top:18px;color:var(--fg-2)}.ws-spin::before{content:"";flex:none;width:18px;height:18px;border:2.5px solid var(--bg-4);border-top-color:var(--fg);border-radius:50%;animation:ws-spin .8s linear infinite}@keyframes ws-spin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.ws-spin::before{border-top-color:var(--bg-4)}}`;
 
+let left = false; /* after Disconnect the next connection asks again */
 let me = null, busy = false; /* the connected wallet { name, icon, provider, address }, and whether it has a request open */
 const watchers = new Set(), desks = new Map(), tellAll = (a) => { for (const f of watchers) f?.(a); };
 export const wallet = () => me;
 export function forget() { if (!me) return; me = null; tellAll(null); }
+/* somebody pressed Disconnect: an email wallet is signed out of Privy too */
+export function signOut() { const w = me; forget(); if (w?.leave) { w.leave(); left = true; if (w.hosted) privy().then((m) => m.signOut()).catch(() => {}); } }
+/* only a wallet that Privy made has a key to take along */
+export const saveKey = async () => { if (me?.hosted) await (await privy()).saveKey(me.address); };
 function hold(w, address) {
   me = { ...w, address }; tellAll(address);
   if (!heard.has(w.provider) && w.provider.on) { heard.add(w.provider); try { w.provider.on('accountsChanged', (a) => { if (me?.provider !== w.provider) return; if (!busy) for (const d of desks.keys()) if (d.open) d.close(); if (/^0x[0-9a-f]{40}$/i.test(a?.[0])) { me.address = a[0]; tellAll(a[0]); } else forget(); }); w.provider.on('disconnect', () => { if (me?.provider === w.provider) forget(); }); } catch { /* some wallets have no events */ } }
@@ -128,24 +134,36 @@ export function desk(dialog, onState) {
   if (onState) watchers.add(onState); if (desks.has(dialog)) return desks.get(dialog);
   if (!document.getElementById('ws-desk')) document.head.prepend(el('style', { id: 'ws-desk', textContent: STYLE }));
   dialog.classList.add('ws-dialog'); if (!dialog.hasAttribute('aria-labelledby')) dialog.setAttribute('aria-labelledby', 'dlg-h');
-  let run = 0, leave = null;
+  let run = 0, leave = null, aside = false; /* aside: the dialog makes room for Privy's window */
   const D = { next: () => ++run, live: (id) => id === run && dialog.open, start(f) { const old = leave; leave = f || null; old?.(); }, sent() { leave = null; }, close: () => dialog.close() };
-  dialog.addEventListener('close', () => { if (dialog.open) return; run++; D.start(null); });
+  dialog.addEventListener('close', () => { if (dialog.open || aside) return; run++; D.start(null); });
   dialog.addEventListener('click', (e) => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
   D.view = function view(title, ...kids) {
     const x = el('button', { type: 'button', className: 'x' }); x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.500l-9 9"/></svg>'; x.onclick = () => dialog.close();
     dialog.replaceChildren(el('header', {}, el('h2', { id: 'dlg-h', textContent: title }), x), ...kids.filter(Boolean)); if (!dialog.open) dialog.showModal();
   };
-  /* choose a wallet, then go on with then() */
+  /* choose a wallet, then go on with then(). Privy's window does it; the list below is for places where that window cannot open */
   D.pick = async function pick(then) {
-    const id = D.next(), again = () => pick(then); D.view('Connect a wallet', spin('Looking for wallets')); const all = await findWallets(); if (!D.live(id)) return;
+    if (!possible()) return listed(then);
+    const id = D.next(), swap = !!me; D.view('Connect a wallet', spin('Opening the connect window')); let m; try { m = await privy(); } catch { if (D.live(id)) listed(then); return; } if (!D.live(id)) return;
+    if (!swap && !left) { const w = await m.known().catch(() => null); if (!D.live(id)) return; if (w) { hold(w, w.address); return then(); } }
+    const d = doors(); if (d.email && !d.apps) return D.view('Connect a wallet', p('Use a wallet you already have, or an email address. With an email address you get a new wallet that is yours.'), row(btn('Wallet app or extension', () => through(m, 'wallet', then), true), btn('Email', () => through(m, 'email', then))));
+    through(m, 'any', then);
+  };
+  async function through(m, how, then) {
+    const id = D.next(); aside = true; dialog.close(); await wait(0); let w = null, wrong = null; try { w = await m.connect(how); } catch (e) { wrong = e; } aside = false; if (id !== run) return;
+    if (w && /^0x[0-9a-f]{40}$/i.test(w.address) && okProvider(w.provider)) { left = false; hold(w, w.address); return then(); }
+    if (wrong) return D.view('Not connected', bad(explain(wrong)), row(btn('Try again', () => D.pick(then), true), btn('Close', D.close))); run++; D.start(null);
+  }
+  async function listed(then) {
+    const id = D.next(), again = () => listed(then); D.view('Connect a wallet', spin('Looking for wallets')); const all = await findWallets(); if (!D.live(id)) return;
     if (!all.length) {
       const phone = matchMedia('(pointer:coarse)').matches, a = el('p', {}, 'Wallets are apps or browser extensions that hold your address. You can read about them at ', link('https://base.org', 'base.org'), '. Everything else here works without one.');
       return D.view('No wallet found', p(phone ? 'This browser has no wallet in it. Open this page in the browser inside your wallet app, then try again.' : 'This browser has no wallet extension that this page can see. Install or unlock one, reload the page, then try again.'), a, row(btn('Look again', again, true), btn('Close', D.close)));
     }
     const list = el('div', { className: 'ws-wallets' }, ...all.map((w) => { const b = el('button', { type: 'button', onclick: () => connect(w, then, again) }); if (w.icon) b.append(el('img', { src: w.icon, alt: '' })); else b.insertAdjacentHTML('beforeend', '<svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>'); b.append(el('span', { textContent: w.name })); return b; }));
-    D.view('Connect a wallet', p('The page only sees your address. It cannot move anything, and it never asks for a key or a recovery phrase.'), list);
-  };
+    D.view('Connect a wallet', p('The page only sees your address. It never asks for a key or a recovery phrase.'), list);
+  }
   async function connect(w, then, again) {
     const id = D.next(); D.view('Connect ' + w.name, spin('Answer the request in your wallet'));
     try { const a = await w.provider.request({ method: 'eth_requestAccounts' }); if (!D.live(id)) return; if (!/^0x[0-9a-f]{40}$/i.test(a?.[0])) throw new Plain('Your wallet did not share an address. Unlock it and try again.'); hold(w, a[0]); then(); }
@@ -154,7 +172,7 @@ export function desk(dialog, onState) {
   /* asks the wallet to send tx. Gives { hash, id }, or null when it was refused, after saying why */
   D.send = async function send({ tx, w, heading, failed, again, what }) {
     if (busy) { D.next(); D.view(failed, bad('Your wallet already has a request open. Open the wallet, answer it, then try again.'), row(btn('Try again', again, true), btn('Close', D.close))); return null; }
-    busy = true; const id = D.next(); let hash; D.view(heading, spin('Confirm the transaction in your wallet'));
+    busy = true; const id = D.next(); let hash; D.view(heading, spin(w.hosted ? 'Sending it from your email wallet' : 'Confirm the transaction in your wallet'));
     try {
       await onBase(w.provider, what); const now = await w.provider.request({ method: 'eth_accounts' }); if (now?.[0]?.toLowerCase() !== tx.from.toLowerCase()) { if (me === w) forget(); throw new Plain('The account in your wallet changed. Nothing was sent. Connect again to use the new one.'); }
       if (!D.live(id)) return null; const old = leave; D.sent(); try { hash = await w.provider.request({ method: 'eth_sendTransaction', params: [{ ...tx, chainId: CHAIN }] /* a wallet that moved to another network in the last instant refuses this */ }); } catch (e) { if (D.live(id)) leave = old; else old?.(); throw e; }
