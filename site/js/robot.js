@@ -57,6 +57,10 @@ export const PRESETS = [
   P('pit_miner', 'bucket', 'barrel', 'legs', 'drill', 'lightbar', 'angry', 'red', 'cream', 'mint', 'Diggers'),
 ];
 
+/* Guests: robots with a head and a body of their own. They live on the island and are not in the parts bin, so they have no
+   build number and cannot be minted. Everything else (drive, arms, voice) goes by the recipe they come with. */
+const GUESTS = { frog: { head: 'frog', body: 'frog', drive: 'frog', arms: 'frog', paint: '#e9dabb', accent: '#37a03c' } };
+
 /* ---------- recipes as text ---------- */
 const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); /* "José" is "jose" on a name plate */
 export function clean(r) {
@@ -193,9 +197,9 @@ const REACH = {
 /* ---------- the robot ----------
    Stands on y = 0, faces +z, about 2.6 units tall. animate(t, { speed, turn, wave, look }) poses it for time t (seconds). */
 export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
-  const r = clean(recipe), level = LEVEL[detail] ?? 0, S = faceScreen(r, level === 2), root = new THREE.Group(), own = [S]; root.name = r.name;
+  const r = clean(recipe), guest = GUESTS[recipe?.guest], v = guest || r, dye = (k) => guest?.[k] || PAINT[r[k]], level = LEVEL[detail] ?? 0, S = faceScreen(r, level === 2), root = new THREE.Group(), own = [S]; root.name = r.name;
   const lift = node(root, 'lift'), drive = node(lift, 'drive'), torso = node(lift, 'torso', 0, 1.3, 0), head = node(torso, 'head', 0, 0.56, 0), wide = r.body === 'crate' ? 0.66 : r.body === 'capsule' ? 0.56 : 0.62;
-  const M = level ? allCoats(PAINT[r.paint], PAINT[r.accent], GLOW[r.glow], level === 2) : coats(PAINT[r.paint], PAINT[r.accent], GLOW[r.glow]), joints = [], list = [];
+  const M = level ? allCoats(dye('paint'), dye('accent'), GLOW[r.glow], level === 2, !!guest) : coats(dye('paint'), dye('accent'), GLOW[r.glow], !!guest), joints = [], list = [];
   /* hangs a part and everything that turns on it under a node */
   function hang(to, p, near) {
     if (!level) for (const { k, g } of split(p, near)) { const m = new THREE.Mesh(g, M[k]); m.name = ''; m.castShadow = m.receiveShadow = true; to.add(m); }
@@ -204,18 +208,18 @@ export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
     for (const c of p.kids) { const n = node(to, c.name, ...c.at); n.rotation.set(...c.turn); Object.assign(n.userData, c.data); hang(n, c, near.map((q) => [q[0] - c.at[0], q[1] - c.at[1], q[2] - c.at[2], q[3], q[4], q[5]])); }
   }
   const BELLY = [0, 0, 0, 0.56, 0.5, 0.44], brow = r.head === 'cyclops' ? r.face : '';
-  hang(drive, make('drive', r.drive, level)[0], [[0, 1.3, 0, 0.56, 0.5, 0.44]]); hang(torso, make('body', r.body, level)[0], []);
-  if (!level) { const t = plateText(r), m = new THREE.Mesh(memo('pt', () => new THREE.PlaneGeometry(0.196, 0.0735)), t.m), [y, z] = PLATE[r.body]; m.position.set(0.055, y, z); m.rotation.y = Math.PI; m.name = 'label'; m.receiveShadow = true; torso.add(m); own.push(t); }
-  hang(head, make('head', r.head, level, brow)[0], [[0, -0.56, 0, 0.56, 0.5, 0.44]]);
-  if (SCREEN[r.head]) { const m = new THREE.Mesh(screenShape(r.head, level), S.m); m.name = 'screen'; m.position.set(0, SCREEN[r.head][2], SCREEN[r.head][3]); m.receiveShadow = true; head.add(m); }
+  hang(drive, make('drive', v.drive, level)[0], [[0, 1.3, 0, 0.56, 0.5, 0.44]]); hang(torso, make('body', v.body, level)[0], []);
+  if (!level && !guest) { const t = plateText(r), m = new THREE.Mesh(memo('pt', () => new THREE.PlaneGeometry(0.196, 0.0735)), t.m), [y, z] = PLATE[r.body]; m.position.set(0.055, y, z); m.rotation.y = Math.PI; m.name = 'label'; m.receiveShadow = true; torso.add(m); own.push(t); }
+  hang(head, make('head', v.head, level, brow)[0], [[0, -0.56, 0, 0.56, 0.5, 0.44]]);
+  if (SCREEN[v.head]) { const m = new THREE.Mesh(screenShape(r.head, level), S.m); m.name = 'screen'; m.position.set(0, SCREEN[r.head][2], SCREEN[r.head][3]); m.receiveShadow = true; head.add(m); }
   if (r.addon !== 'none') { const [b, h] = make('addon', r.addon, level); hang(torso, b, []); hang(head, h, []); }
   root.traverse((o) => { if (o.name === 'flame') { const m = new THREE.Mesh(flameShape(), flame(GLOW[r.glow])); m.name = 'burn'; o.add(m); } });
-  const [L, R] = make('arms', r.arms, level).map((p, i) => { const s = i ? 1 : -1, a = node(torso, p.name, s * wide, 0.22, 0); hang(a, p, [[-s * wide, -0.22, 0, ...BELLY.slice(3)]]); return a; });
+  const [L, R] = make('arms', v.arms, level).map((p, i) => { const s = i ? 1 : -1, a = node(torso, p.name, s * wide, 0.22, 0); hang(a, p, [[-s * wide, -0.22, 0, ...BELLY.slice(3)]]); return a; });
   if (level && !loose) own.push(weld(root, list, joints, M, r.name));
   const [outL, outR] = (REACH[r.drive]?.[r.arms] || [0, 0]).map((v) => Math.max(0, v + 0.62 - wide) / 0.85);
   const find = (n) => { const a = []; root.traverse((o) => o.name === n && a.push(o)); return a; };
   const legs = [find('legL')[0], find('legR')[0]].filter(Boolean).map((l) => { const k = l.children.find((c) => c.name === 'shin'); return [l, k, k.children.find((c) => c.name === 'foot')]; }), foreL = L.children.find((c) => c.name === 'fore'), foreR = R.children.find((c) => c.name === 'fore');
-  const N = { wheel: find('wheel'), cleats: find('cleats'), wing: find('wing'), flame: find('flame'), thrust: find('thrust'), drill: find('drill'), jaw: find('jaw'), plate: find('dish'), antenna: find('antenna'), eye: find('eye')[0] };
+  const N = { wheel: find('wheel'), cleats: find('cleats'), wing: find('wing'), flame: find('flame'), thrust: find('thrust'), drill: find('drill'), jaw: find('jaw'), plate: find('dish'), antenna: find('antenna'), eye: find('eye')[0], pupil: find('pupil'), lid: find('lid') };
   let dist = 0, last = 0;
   function animate(t, o = {}) {
     const sp = o.speed || 0, dt = Math.min(0.1, Math.max(0, t - last)); last = t; dist += sp * dt;
@@ -234,6 +238,7 @@ export function buildRobot(recipe, { detail = 'high', loose = false } = {}) {
     N.wing.forEach((q) => { q.rotation.y = q.userData.s * (0.25 + Math.sin(t * 3) * 0.16); }); N.flame.forEach((q, i) => { q.scale.y = 0.8 + 0.35 * Math.abs(Math.sin(t * 23 + i * 2)); }); N.thrust.forEach((q) => { q.scale.setScalar(1 + Math.sin(t * 9) * 0.06); });
     N.drill.forEach((q) => { q.rotation.y = t * 7; }); N.jaw.forEach((q) => { q.rotation.z = q.userData.s * (0.12 + 0.16 * Math.sin(t * 2)); }); N.plate.forEach((q) => { q.rotation.y = t * 0.8; }); N.antenna.forEach((q) => { q.rotation.z = Math.sin(t * 3.1) * 0.06; });
     const blink = t % 4.2 > 4.05 || t % 9.7 > 9.6; S.set(o.face || r.face, blink, o.look ? o.look * 1.4 : Math.sin(t * 0.55) * 0.6); if (N.eye) { N.eye.scale.y = blink ? 0.12 : 1; N.eye.position.x = (o.look ?? Math.sin(t * 0.55) * 0.3) * 0.12; }
+    N.pupil.forEach((q) => { q.position.x = q.userData.x * (o.look < -0.25 ? -1 : 1); }); N.lid.forEach((q) => { q.scale.y = blink ? 1 : 0.001; q.position.z = blink ? 0.022 : -0.02; });
   }
   animate(0);
   let tris = 0; root.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.count || 1); });

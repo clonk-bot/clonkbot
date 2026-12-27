@@ -4,7 +4,7 @@ import { decode, PARTS, PRESETS, KEYS } from '../robot.js';
 
 const preset = (n) => { const { kind, ...r } = PRESETS.find((p) => p.name === n); return r; };
 const own = (name, head, body, drive, arms, addon, face, paint, accent, glow) => ({ name, head, body, drive, arms, addon, face, paint, accent, glow });
-export const PHONE = 14;
+export const PHONE = 15;
 
 /* steps: go to a point, then do something for t seconds, looking at a point. ring: the lap a road robot drives.
    tips are true sentences about the place; GEAR in one of them is worked out on the spot */
@@ -13,6 +13,9 @@ export const LOCALS = [
     tips: ['This is the plaza. The four roads that start here reach every place on the island.', 'Bolts on the road fill your boost. Drive over a row of four before a climb.', 'GEAR'] },
   { id: 'wrench', recipe: own('tin_wrench', 'bucket', 'crate', 'wheels', 'hand', 'none', 'calm', 'blue', 'amber', 'white'), zone: 'plaza', job: 'mechanic at the workshop', pace: 1.3, at: 'bench', tool: 'spanner', steps: [{ spot: 'bench', do: 'wrench', t: 16 }, { do: 'look', t: 4 }, { spot: 'charge', do: 'wrench', t: 10 }],
     tips: ['Something always needs a new bearing. Today it is this one.', 'Wheels are the fastest on asphalt. Treads hardly slow down in the sand.', 'The workshop is right here. You can change any part of your robot in there.'] },
+  /* a guest: its head and body are its own and not in the parts bin (GUESTS in robot.js). The recipe gives its voice and its drive */
+  { id: 'frog', recipe: { ...own('pixel_frog', 'tube', 'barrel', 'treads', 'hand', 'none', 'happy', 'mint', 'cream', 'white'), guest: 'frog' }, zone: 'plaza', job: 'welcomes visitors in the plaza', pace: 1.3, at: [-3.6, 3.4], steps: [{ go: [-3.6, 3.4], do: 'hail', t: 14, face: [-0.5, 12] }, { go: [-6.4, -2.4], do: 'look', t: 7, face: [-9.4, -12.2] }, { go: [-3.6, 3.4], do: 'hail', t: 16, face: [-0.5, 12] }, { go: [1.2, -1.2], do: 'look', t: 6, face: [5, -3.4] }],
+    tips: ['Yes, the glasses are real. No, they do not come off.', 'I came to the island as a guest and stayed. My parts are not in the workshop.', 'The ring road is 2.2 kilometres long. The south road runs from the plaza towards the beach.', 'GEAR'] },
   { id: 'hauler', recipe: preset('moss_hauler'), zone: 'harbour', job: 'dock hauler in Tin harbour', pace: 1.7, at: [316, 353], crates: { a: [313.6, 356.4, 2.2], b: [331.5, 361.5, -0.9] }, steps: null, race: 'light',
     tips: ['Every crate goes from the shed to the water, one at a time.', 'The pier is 58 metres long and has a rail, so you will not fall off.', 'GEAR'] },
   { id: 'digger', recipe: preset('night_drill'), zone: 'desert', job: 'digger in Copper desert', pace: 1.5, at: 'trench', steps: [{ spot: 'trench', do: 'drill', t: 17 }, { do: 'look', t: 4 }, { spot: 'survey', do: 'look', t: 8 }, { spot: 'trench', do: 'drill', t: 14 }, { spot: 'sieve', do: 'wrench', t: 11 }],

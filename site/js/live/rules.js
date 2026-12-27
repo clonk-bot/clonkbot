@@ -13,7 +13,7 @@ export const fold = (s) => String(s).toLowerCase().replace(/0/g, 'o').replace(/[
 const loose = (s) => fold(s).replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
 /* the starter robots and the locals of the island, as in robot.js and open/crew-data.js */
 export const ROBOTS = ['bolt', 'ember_fox', 'moss_hauler', 'sky_medic', 'night_drill', 'scout_bot', 'rose_guard', 'blue_courier', 'violet_dj', 'siren_unit', 'gold_king', 'pit_miner'];
-export const LOCALS = ['tin_wrench', 'fern_pot', 'pine_ranger', 'sandy_broom', 'old_lens', 'still_pond', 'salt_line', 'box_hedge', 'log_bear', 'shell_seeker', 'rivet', 'dab', 'servo', 'chirp'];
+export const LOCALS = ['tin_wrench', 'fern_pot', 'pine_ranger', 'sandy_broom', 'old_lens', 'still_pond', 'salt_line', 'box_hedge', 'log_bear', 'shell_seeker', 'rivet', 'dab', 'servo', 'chirp', 'pixel_frog'];
 const WITHIN = ['clonkbot', 'admin', 'moderator', 'official', 'coinbase'].map(loose);
 const WHOLE = new Set(['mod', 'mods', 'support', 'help', 'base', 'system', 'server', 'staff', 'team', 'owner', 'root', 'host', 'guest', 'player', 'computer', 'bot', 'robot', 'everyone', 'nobody', 'anonymous', 'null', 'undefined', 'deleted', 'removed', 'you', ...ROBOTS, ...LOCALS].map(loose));
 /* Slurs and sexual words, kept as numbers so that the words themselves stand nowhere. To add one, put mark('word') here:

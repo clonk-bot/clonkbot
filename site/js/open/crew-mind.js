@@ -204,7 +204,7 @@ export function createMinds({ defs, solids: land, spots = [], me, keep = [], cal
       if (L.mode !== 'park') { shove(L, dt); if (L.mode !== 'race') apart(L, dt); } settle(L, dt); }
   };
   function settle(L, dt) {
-    L.actT += dt; L.shock = Math.max(0, (L.shock || 0) - dt); const y = G.ground(L.x, L.z); L.y = L.warp ? y : L.y + (y - L.y) * (1 - Math.exp(-14 * dt)); L.warp = false; if (L.delay > 0) L.delay -= dt; else if (L.greet > 0) L.greet -= dt; const hail = L.greet > 0 && !(L.delay > 0) ? 1 : 0; L.wave += (hail - L.wave) * (1 - Math.exp(-6 * dt)); L.lean *= Math.exp(-3.2 * dt);
+    L.actT += dt; L.shock = Math.max(0, (L.shock || 0) - dt); const y = G.ground(L.x, L.z); L.y = L.warp ? y : L.y + (y - L.y) * (1 - Math.exp(-14 * dt)); L.warp = false; if (L.delay > 0) L.delay -= dt; else if (L.greet > 0) L.greet -= dt; const hail = L.greet > 0 && !(L.delay > 0) || L.act === 'hail' && !calm && L.actT % 7 < 3 ? 1 : 0; L.wave += (hail - L.wave) * (1 - Math.exp(-6 * dt)); L.lean *= Math.exp(-3.2 * dt);
     /* the head follows the driver when he is close, as far as a neck turns */
     const a = wrap(Math.atan2(me.x - L.x, me.z - L.z) - L.ry), near = L.d < 9 || hail && L.d < 40 || L.talk > 0 || L.mode === 'park', h = near && Math.abs(a) < 1.9 && L.act !== 'scope' ? 1 : 0; L.heed += (h - L.heed) * (1 - Math.exp(-3.5 * dt)); L.gaze += (clamp(a, -1.15, 1.15) - L.gaze) * (1 - Math.exp(-5 * dt));
   }

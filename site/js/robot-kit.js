@@ -90,11 +90,15 @@ export function box(w, h, d, b = 0.006, e = 0.12) {
 export function cube(w, h, d, e = 0.1) { const P = [], N = [], I = [], s = [w / 2, h / 2, d / 2]; for (let a = 0; a < 3; a++) for (const i of [-1, 1]) { const o = P.length / 3; for (const [j, k] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0], n = [0, 0, 0]; n[a] = i; p[a] = i * s[a]; p[(a + 1) % 3] = j * s[(a + 1) % 3]; p[(a + 2) % 3] = k * s[(a + 2) % 3]; P.push(...p); N.push(...n); } i > 0 ? I.push(o, o + 1, o + 2, o, o + 2, o + 3) : I.push(o, o + 2, o + 1, o, o + 3, o + 2); } return { P: new Float32Array(P), I: new Uint32Array(I), N: new Float32Array(N), E: new Float32Array(P.length / 3).fill(e) }; }
 /* every face on its own, for nuts and other things with flat sides */
 export function facet(g, e) { const n = g.I.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), E = new Float32Array(n); for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) P[i * 3 + j] = g.P[g.I[i] * 3 + j]; E[i] = e ?? g.E[g.I[i]]; } for (let t = 0; t < n; t += 3) { const a = t * 3, u = [P[a + 3] - P[a], P[a + 4] - P[a + 1], P[a + 5] - P[a + 2]], v = [P[a + 6] - P[a], P[a + 7] - P[a + 1], P[a + 8] - P[a + 2]], x = u[1] * v[2] - u[2] * v[1], y = u[2] * v[0] - u[0] * v[2], z = u[0] * v[1] - u[1] * v[0], l = Math.hypot(x, y, z) || 1; for (let j = 0; j < 3; j++) { N[a + j * 3] = x / l; N[a + j * 3 + 1] = y / l; N[a + j * 3 + 2] = z / l; } } return { P, N, E, I: Uint32Array.from({ length: n }, (_, i) => i) }; }
-/* cut from sheet: any outline (counter-clockwise [x, y]) with a profile [inset, z] like a panel's */
-export function sheet(line, prof, { e } = {}) {
-  const n = line.length, P = [], I = [], nx = [], rows = []; for (let i = 0; i < n; i++) { const a = line[(i + n - 1) % n], p = line[i], b = line[(i + 1) % n]; let x = b[1] - p[1], y = p[0] - b[0], u = p[1] - a[1], v = a[0] - p[0]; const l = Math.hypot(x, y) || 1, m = Math.hypot(u, v) || 1; x = x / l + u / m; y = y / l + v / m; const q = (x * x + y * y) / 2 || 1; nx.push([x / Math.max(q, 0.35), y / Math.max(q, 0.35)]); }
-  for (const [ins, z] of prof) rows.push(line.map((p, i) => { P.push(p[0] - nx[i][0] * ins, p[1] - nx[i][1] * ins, z); return P.length / 3 - 1; })); skin(rows, n, true, I);
-  const T = THREE.ShapeUtils.triangulateShape(line.map((p) => new THREE.Vector2(p[0], p[1])), []), a = rows[0], b = rows.at(-1); for (const [i, j, k] of T) { I.push(b[i], b[j], b[k], a[i], a[k], a[j]); } return finish(new Float32Array(P), I, e);
+/* cut from sheet: any outline (counter-clockwise [x, y]) with a profile [inset, z] like a panel's. holes: outlines that run clockwise. flat: the faces keep their own corners, so a bevel does not shade them */
+export function sheet(line, prof, { e, holes = [], flat = false } = {}) {
+  const P = [], I = [], loops = [line, ...holes].map((l) => edge(l, prof, P, I)), a = loops.flatMap((r) => r[0]), b = loops.flatMap((r) => r.at(-1)); const still = P.length / 3; if (flat) for (const l of [a, b]) l.forEach((v, i) => { P.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); l[i] = P.length / 3 - 1; }); const cut = (at) => THREE.ShapeUtils.triangulateShape(...((q) => [q[0], q.slice(1)])(loops.map((r, n) => (holes.length ? r.at(at).map((v) => P.slice(v * 3, v * 3 + 2)) : [line, ...holes][n]).map(V2))));
+  const front = cut(-1); for (const [i, j, k] of front) I.push(b[i], b[j], b[k]); for (const [i, j, k] of holes.length ? cut(0) : front) I.push(a[i], a[k], a[j]); const g = finish(new Float32Array(P), I, e); if (flat) { g.still = still; g.E.fill(0, still); } return g;
+}
+const V2 = (p) => new THREE.Vector2(p[0], p[1]);
+function edge(line, prof, P, I) {
+  const n = line.length, nx = [], rows = []; for (let i = 0; i < n; i++) { const a = line[(i + n - 1) % n], p = line[i], b = line[(i + 1) % n]; let x = b[1] - p[1], y = p[0] - b[0], u = p[1] - a[1], v = a[0] - p[0]; const l = Math.hypot(x, y) || 1, m = Math.hypot(u, v) || 1; x = x / l + u / m; y = y / l + v / m; const q = (x * x + y * y) / 2 || 1; nx.push([x / Math.max(q, 0.35), y / Math.max(q, 0.35)]); }
+  for (const [ins, z] of prof) rows.push(line.map((p, i) => { P.push(p[0] - nx[i][0] * ins, p[1] - nx[i][1] * ins, z); return P.length / 3 - 1; })); skin(rows, n, true, I); return rows;
 }
 /* bent tube, cable or hose through the points; thick(u) scales its radius along the way */
 export function pipe(pts, r, seg = 20, m = 8, thick, e) {
@@ -105,7 +109,9 @@ export function pipe(pts, r, seg = 20, m = 8, thick, e) {
 }
 
 /* ---------- a part being put together ---------- */
-export const KIND = { paint: 0, accent: 1, metal: 2, brass: 3, dark: 4, rubber: 5, glow: 6, track: 7, alu: 8, lens: 9, red: 10, blue: 11 };
+export const KIND = { paint: 0, accent: 1, metal: 2, brass: 3, dark: 4, rubber: 5, glow: 6, track: 7, alu: 8, lens: 9, red: 10, blue: 11,
+  /* only for robots that are not made from the parts bin */
+  leaf: 12, moss: 13, plum: 14, coral: 15, ivory: 16, lime: 17, sky: 18, orange: 19, slate: 20, ink: 21 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 export class Part {
   constructor(name, x = 0, y = 0, z = 0, up = 0) { this.name = name; this.at = [x, y, z]; this.up = up + y; this.list = []; this.kids = []; this.data = {}; this.turn = [0, 0, 0]; }
@@ -119,8 +125,9 @@ export class Part {
 const DIRS = (() => { const d = []; for (let i = 0; i < 18; i++) { const y = 1 - (i + 0.5) / 9, r = Math.sqrt(1 - y * y), a = i * 2.39996; d.push([Math.cos(a) * r, y, Math.sin(a) * r]); } return d; })(), STEPS = [1.7, 2.9, 4.6, 7, 10.5];
 export function join(part, { ground = -1e9, near = [], fine = true } = {}) {
   const list = [...part.list].sort((a, b) => a.k - b.k); let nv = 0, ni = 0; for (const { g } of list) { nv += g.P.length / 3; ni += g.I.length; } if (!nv) return null;
-  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), W = new Uint8Array(nv * 4), I = new Uint32Array(ni), groups = []; let v = 0, t = 0;
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), W = new Uint8Array(nv * 4), I = new Uint32Array(ni), groups = [], even = new Uint8Array(nv); let v = 0, t = 0;
   for (const { g, m, k } of list) {
+    if (g.still) even.fill(1, v + g.still, v + g.P.length / 3); /* a flat face is lit evenly, whatever stands at its corners */
     const n = g.P.length / 3, flip = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]) < 0, sx = 1 / (m[0] * m[0] + m[1] * m[1] + m[2] * m[2]), sy = 1 / (m[4] * m[4] + m[5] * m[5] + m[6] * m[6]), sz = 1 / (m[8] * m[8] + m[9] * m[9] + m[10] * m[10]);
     for (let i = 0; i < n; i++) { const a = i * 3, o = (v + i) * 3, x = g.P[a], y = g.P[a + 1], z = g.P[a + 2], q = g.N[a] * sx, r = g.N[a + 1] * sy, s = g.N[a + 2] * sz; P[o] = m[0] * x + m[4] * y + m[8] * z + m[12]; P[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[o + 2] = m[2] * x + m[6] * y + m[10] * z + m[14]; const nx = m[0] * q + m[4] * r + m[8] * s, ny = m[1] * q + m[5] * r + m[9] * s, nz = m[2] * q + m[6] * r + m[10] * s, l = Math.hypot(nx, ny, nz) || 1; N[o] = nx / l; N[o + 1] = ny / l; N[o + 2] = nz / l; W[(v + i) * 4] = Math.max(0, g.E[i]) * 255; W[(v + i) * 4 + 1] = Math.max(0, -g.E[i]) * 255; W[(v + i) * 4 + 3] = k; }
     for (let i = 0; i < g.I.length; i += 3) { I[t + i] = g.I[i] + v; I[t + i + 1] = g.I[i + (flip ? 2 : 1)] + v; I[t + i + 2] = g.I[i + (flip ? 1 : 2)] + v; }
@@ -133,7 +140,7 @@ export function join(part, { ground = -1e9, near = [], fine = true } = {}) {
   for (let i = 0; i < nv; i++) {
     const o = i * 3, x = P[o], y = P[o + 1], z = P[o + 2], nx = N[o], ny = N[o + 1], nz = N[o + 2]; let hit = 0, all = 0;
     for (const [dx, dy, dz] of DIRS) { const f = dx * nx + dy * ny + dz * nz; if (f < 0.24) continue; all += f; for (let s = 0; s < 5; s++) { const l = STEPS[s] * c, px = x + nx * c * 0.75 + dx * l, py = y + ny * c * 0.75 + dy * l, pz = z + nz * c * 0.75 + dz * l; let solid = py < ground; if (!solid) { const ix = (px - x0) / c | 0, iy = (py - y0) / c | 0, iz = (pz - z0) / c | 0; solid = px > x0 && py > y0 && pz > z0 && ix < gx && iy < gy && iz < gz && S[ix + gx * (iy + gy * iz)] === 1; } if (!solid) for (const q of near) if ((px - q[0]) ** 2 / q[3] ** 2 + (py - q[1]) ** 2 / q[4] ** 2 + (pz - q[2]) ** 2 / q[5] ** 2 < 1) { solid = true; break; } if (solid) { hit += f * (1 - s * 0.16); break; } } }
-    const w = i * 4, open = Math.max(0, 1 - (hit / (all || 1)) * 1.05 - W[w + 1] / 255 * 0.35), h = y + part.up, low = Math.max(0, 1 - h / 0.95); W[w + 1] = open * 255; W[w + 2] = Math.min(1, low * low * 0.75 + Math.max(0, ny) * 0.2 + (1 - open) * 0.3) * 255;
+    const w = i * 4, open = even[i] ? 0.94 : Math.max(0, 1 - (hit / (all || 1)) * 1.05 - W[w + 1] / 255 * 0.35), h = y + part.up, low = Math.max(0, 1 - h / 0.95); W[w + 1] = open * 255; W[w + 2] = Math.min(1, low * low * 0.75 + Math.max(0, ny) * 0.2 + (1 - open) * 0.3) * 255;
   }
   return { P, N, W, I, groups };
 }

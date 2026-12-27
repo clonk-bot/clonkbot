@@ -17,7 +17,7 @@ export const surfaceReady = () => { tiles(); return loaded; };
 
 const VERT_HEAD = `attribute vec4 aW; varying highp vec3 vP; varying vec3 vN0; varying vec4 vW;
 #ifdef PALETTE
-uniform vec3 uPal[12]; uniform vec4 uSurfs[12]; varying vec3 vBase; varying vec4 vSurf; varying float vLit;
+uniform vec3 uPal[KINDS]; uniform vec4 uSurfs[KINDS]; varying vec3 vBase; varying vec4 vSurf; varying float vLit;
 #endif
 `;
 const VERT = `vP = position; vN0 = normal; vW = aW;
@@ -25,7 +25,7 @@ const VERT = `vP = position; vN0 = normal; vW = aW;
 vP += vec3(0.0, 0.0, float(gl_InstanceID) * 0.37);
 #endif
 #ifdef PALETTE
-{ int k = int(aW.w * 255.0 + 0.5); vBase = uPal[k]; vSurf = uSurfs[k]; vLit = k == 6 || k > 9 ? 1.0 : 0.0; }
+{ int k = int(aW.w * 255.0 + 0.5); vBase = uPal[k]; vSurf = uSurfs[k]; vLit = k == 6 || k == 10 || k == 11 ? 1.0 : 0.0; }
 #endif
 `;
 const FRAG_HEAD = `uniform sampler2D uWear, uRelief; varying highp vec3 vP; varying vec3 vN0; varying vec4 vW; float wRough, wMetal, wAo; vec3 wBump;
@@ -79,10 +79,10 @@ const FRAG = `{
 export class Worn extends THREE.MeshStandardMaterial {
   constructor(look = {}) { super(); this.look = look; }
   copy(o) { super.copy(o); this.look = o.look; return this; }
-  customProgramCacheKey() { return 'worn' + (this.look.pal ? 'P' : '') + (this.look.lite ? 'L' : ''); }
+  customProgramCacheKey() { return 'worn' + (this.look.pal ? 'P' + this.look.pal.length : '') + (this.look.lite ? 'L' : ''); }
   onBeforeCompile(s) {
     const l = this.look, t = tiles(); s.uniforms.uWear = { value: t.wear }; s.uniforms.uRelief = { value: t.relief }; if (l.pal) { s.uniforms.uPal = { value: l.pal }; s.uniforms.uSurfs = { value: l.surfs }; } else s.uniforms.uSurf = { value: l.surf };
-    const def = (l.pal ? '#define PALETTE\n' : '') + (l.lite ? '#define LITE\n' : '');
+    const def = (l.pal ? '#define PALETTE\n#define KINDS ' + l.pal.length + '\n' : '') + (l.lite ? '#define LITE\n' : '');
     s.vertexShader = def + VERT_HEAD + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT);
     if (l.pal) s.vertexShader = s.vertexShader.replace('#include <skinning_pars_vertex>', BONE).replace('#include <skinbase_vertex>', '#ifdef USE_SKINNING\nmat4 one = bindMatrixInverse * getBoneMatrix(skinIndex.x) * bindMatrix;\n#endif').replace('#include <skinnormal_vertex>', '#ifdef USE_SKINNING\nobjectNormal = (one * vec4(objectNormal, 0.0)).xyz;\n#endif').replace('#include <skinning_vertex>', '#ifdef USE_SKINNING\ntransformed = (one * vec4(transformed, 1.0)).xyz;\n#endif');
     s.fragmentShader = def + FRAG_HEAD + s.fragmentShader.replace('#include <map_fragment>', FRAG).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = wRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = wMetal;')
@@ -115,14 +115,18 @@ const SURF = [V(0.52, 0, 1, 1), V(0.5, 0, 1, 1), V(0.46, 1, 0, 0.9), V(0.44, 1, 
 const enamel = (hex) => { const c = C(hex), g = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(L(g, g, g), 0.08).multiplyScalar(0.8).addScalar(0.004); };
 const colours = (paint, accent, glow) => [enamel(paint), enamel(accent), L(0.36, 0.35, 0.335), L(0.56, 0.37, 0.15), L(0.034, 0.033, 0.032), L(0.022, 0.021, 0.02), C(glow).multiplyScalar(0.26), L(0.2, 0.185, 0.17), L(0.6, 0.595, 0.575), L(0.006, 0.006, 0.008), L(0.26, 0.018, 0.01), L(0.012, 0.05, 0.26)];
 const kept = new Map(), memo = (k, f) => { if (!kept.has(k)) kept.set(k, f()); return kept.get(k); };
+/* paints that no robot from the parts bin has: guests bring their own (the order is that of KIND) */
+const OWN = { leaf: '#63d255', moss: '#0f4a24', plum: '#382f52', coral: '#e2543c', ivory: '#f3e8d2', lime: '#b4d233', sky: '#3f86d6', orange: '#ec8128', slate: '#7d7c7a', ink: '#0b0b0c' };
+const OWN_SURF = Object.keys(OWN).map((n) => (n === 'leaf' || n === 'plum' || n === 'coral' ? V(0.5, 0, 1, 0.9) : V(0.42, 0, 0, 0.55)));
 /* one material per kind, plain PBR values and the scratches included, so that a GLB file looks right in any engine */
-export function coats(paint, accent, glow) {
+export function coats(paint, accent, glow, guest = false) {
   const c = colours(paint, accent, glow), t = tiles();
-  return NAMES.map((n, i) => memo(n + (i === 0 ? paint : i === 1 ? accent : i === 6 ? glow : ''), () => {
+  const list = NAMES.map((n, i) => memo(n + (i === 0 ? paint : i === 1 ? accent : i === 6 ? glow : ''), () => {
     const m = new Worn({ surf: SURF[i] }), s = SURF[i]; m.name = n; m.color.copy(c[i]); m.metalness = s.y; m.roughness = Math.min(1, s.x * 1.15); m.normalMap = t.relief; m.normalScale.set(0.6, 0.6); if (i === 6 || i > 9) m.emissive.copy(c[i]).multiplyScalar(2.6); return m;
   }));
+  return guest ? [...list, ...Object.entries(OWN).map(([n, hex], i) => memo(n, () => { const m = new Worn({ surf: OWN_SURF[i] }); m.name = n; m.color.copy(enamel(hex)); m.metalness = 0; m.roughness = OWN_SURF[i].x * 1.15; m.normalMap = t.relief; m.normalScale.set(0.6, 0.6); return m; }))] : list;
 }
 /* all kinds in one material, for robots drawn in one go */
-export function allCoats(paint, accent, glow, lite) { return memo('all' + paint + accent + glow + lite, () => { const m = new Worn({ pal: colours(paint, accent, glow), surfs: SURF, lite }); m.metalness = 1; m.roughness = 1; m.name = 'robot'; return m; }); }
+export function allCoats(paint, accent, glow, lite, guest = false) { return memo('all' + paint + accent + glow + lite + guest, () => { const m = new Worn({ pal: [...colours(paint, accent, glow), ...(guest ? Object.values(OWN).map(enamel) : [])], surfs: [...SURF, ...(guest ? OWN_SURF : [])], lite }); m.metalness = 1; m.roughness = 1; m.name = 'robot'; return m; }); }
 /* what a file without these shaders should show of the same wear: shade in the gaps, dust, bare edges */
 export function tint(W, n, painted) { const c = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const e = (W[i * 4] / 255) ** 2 * (painted ? 0.4 : -0.2), o = W[i * 4 + 1] / 255, d = Math.max(0, W[i * 4 + 2] / 255 - 0.15) * 0.6, k = (0.35 + 0.65 * o) * (1 - e); c[i * 4] = Math.min(255, k * (1 - d * 0.35) * 255); c[i * 4 + 1] = Math.min(255, k * (1 - d * 0.5) * 255); c[i * 4 + 2] = Math.min(255, k * (1 - d * 0.65) * 255); c[i * 4 + 3] = 255; } return c; }

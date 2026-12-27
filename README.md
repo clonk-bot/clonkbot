@@ -45,13 +45,13 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | --- | --- |
 | Different robots | 3,763,200, from nine choices |
 | Island | 9 places, 4.3 km of roads and tracks |
-| Locals | 21 on a computer, 14 on a phone |
+| Locals | 22 on a computer, 15 on a phone |
 | Runs on | Phones, tablets and computers, in the browser |
 | Rooms | 2 to 8 players, with a code or a link |
 | Needs | Nothing to install. A username is enough to play with others |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.2.0. It is served at [clonkbot.one](https://clonkbot.one).
+This is version 2.2.1. It is served at [clonkbot.one](https://clonkbot.one).
 
 ## See it move
 
@@ -198,15 +198,18 @@ A link can open the island at a place of your choice: `world/index.html?at=beach
 
 <table>
 <tr>
-<td width="33%"><img src="site/assets/render/local-harbour-m.webp" alt="A robot carrying a crate in the harbour"></td>
-<td width="33%"><img src="site/assets/render/local-desert-m.webp" alt="A robot digging in the desert"></td>
-<td width="33%"><img src="site/assets/render/local-garden-m.webp" alt="A robot watering plants in the garden"></td>
+<td width="50%"><img src="site/assets/render/local-plaza-m.webp" alt="pixel_frog, a robot with a square green head and red glasses, waving in the plaza"></td>
+<td width="50%"><img src="site/assets/render/local-harbour-m.webp" alt="A robot carrying a crate in the harbour"></td>
+</tr>
+<tr>
+<td width="50%"><img src="site/assets/render/local-desert-m.webp" alt="A robot digging in the desert"></td>
+<td width="50%"><img src="site/assets/render/local-garden-m.webp" alt="A robot watering plants in the garden"></td>
 </tr>
 </table>
 
-21 robots live and work on the island, 14 on a phone. They carry crates, dig, water the beds, sweep, fish, patrol and chat. The computer drives them. They are not other visitors.
+22 robots live and work on the island, 15 on a phone. They welcome visitors, carry crates, dig, water the beds, sweep, fish, patrol and chat. The computer drives them. They are not other visitors.
 
-Stop beside one to say hello. It puts its work down, turns to you and answers in its own voice. Two of them can lead you somewhere, one to a hidden golden gear and one to the jetty. Three of them will race you. Any of them can be taken to the workshop as a starting point.
+Stop beside one to say hello. It puts its work down, turns to you and answers in its own voice. Two of them can lead you somewhere, one to a hidden golden gear and one to the jetty. Three of them will race you. You can take their builds to the workshop as a starting point, except that of pixel_frog in the plaza. Its head and body are its own and are not in the parts bin, so it cannot be built or minted.
 
 ### Time trials
 
@@ -356,7 +359,7 @@ flowchart LR
 ```
 
 - **Rendering.** three.js, with robots built in code and two shared sheets for wear and relief. The bench is lit by the same panorama that stands behind it.
-- **Detail.** Each robot comes in three levels. The bench uses the full one, the robot you drive a middle one with about a third of the triangles, and the locals a light one with 6,000 to 8,000.
+- **Detail.** Each robot comes in three levels. The bench uses the full one, the robot you drive a middle one with about a third of the triangles, and the locals a light one with 6,000 to 10,000.
 - **Island.** One height field, instanced plants, atlased materials and baked light for three times of day. The page lowers its own resolution and detail when a device falls behind.
 - **Physics.** A fixed step of 1/60 second, so a course drives the same at any frame rate.
 - **Rooms.** Each browser drives its own robot and sends its position ten times a second. The server runs the clock, the gates, the gears and the computer racers, and refuses positions that are too fast. The practice room runs the same code in the page.

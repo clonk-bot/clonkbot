@@ -361,13 +361,88 @@ const ADDONS = {
   },
 };
 
+/* ---------- the frog: a guest with a head cut from thick plate, in steps like a drawing on squared paper ---------- */
+const U = 0.09, G = (x, y) => [(x - 8) * U, y * U + 0.05]; /* the squares it is drawn on: 16 across, 14 up */
+/* an outline whose corners are broken a little */
+const eased = (line, r) => { const n = at(3, 1, 0); return !n ? line : line.flatMap((p, i) => { const a = line[(i + line.length - 1) % line.length], b = line[(i + 1) % line.length], to = (o) => { const l = Math.hypot(o[0] - p[0], o[1] - p[1]); return [(o[0] - p[0]) / l * r, (o[1] - p[1]) / l * r]; }, u = to(a), v = to(b); return Array.from({ length: n + 1 }, (_, k) => { const t = k / n, e = (1 - t) ** 2, f = t * t; return [p[0] + u[0] * e + v[0] * f, p[1] + u[1] * e + v[1] * f]; }); }); };
+const FROG = [[1, 0], [15, 0], [15, 1], [16, 1], [16, 4], [15, 4], [15, 12], [14, 12], [14, 13.1], [13, 13.1], [13, 14.2], [9.4, 14.2], [9.4, 13.1], [8.6, 13.1], [8.6, 12], [7.4, 12], [7.4, 13.1], [6.6, 13.1], [6.6, 14.2], [3, 14.2], [3, 13.1], [2, 13.1], [2, 12], [1, 12], [1, 4], [0, 4], [0, 1], [1, 1]];
+const tile = (p, kind, x0, y0, x1, y1, z, d = 0.012) => { const [a, b] = G((x0 + x1) / 2, (y0 + y1) / 2); p.add(kind, Bx((x1 - x0) * U, (y1 - y0) * U, d, 0.003), a, b, z); };
+HEADS.frog = (h) => {
+  const Z = 0.4, out = (k, f = 0.024) => { const c = [0, 0.05 + 7 * U]; return eased(FROG.map((p) => { const q = G(...p); return [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]; }), f); }, mouth = [[1.9, 1.35], [1.9, 2.3], [14.1, 2.3], [14.1, 1.35]].map((p) => G(...p));
+  /* two pressed shells, a dark gap between them, and a slot for a mouth */
+  h.add('leaf', memo('fg0', () => sheet(out(1), round([[0.05, 0.02], [0, 0.02], [0, Z], [0.034, Z]], 0.022, at(3, 1, 1)), { holes: [eased(mouth, 0.012)], flat: true, e: at(undefined, undefined, 0.2) })), 0, 0, 0);
+  h.add('dark', memo('fg1', () => sheet(out(0.965), [[0, -0.03], [0, 0.03]])), 0, 0, 0); h.add('leaf', memo('fg2', () => sheet(out(0.985), round([[0.07, -0.38], [0.02, -0.36], [0, -0.3], [0, -0.006], [0.04, -0.006]], 0.018, at(3, 1, 1)), { flat: true, e: at(undefined, undefined, 0.2) })), 0, 0, 0);
+  tile(h, 'moss', 1.6, 1.1, 14.4, 2.6, Z - 0.03); if (q < 2) tile(h, 'moss', 0.5, 3.97, 15.5, 4.07, Z - 0.0035, 0.012);
+  tile(h, 'moss', 4.4, 10.2, 6.4, 12.1, Z); tile(h, 'moss', 12.6, 8.6, 14.6, 10.3, Z); tile(h, 'moss', 1.25, 4.5, 3, 6.5, Z);
+  for (const [x, y] of [[3.4, 13.8], [6.2, 13.8], [9.8, 13.8], [12.6, 13.8], [1.5, 11.5], [14.5, 11.5], [0.7, 1.7], [15.3, 1.7]]) bolt(h, ...G(x, y), Z, 0, 0, 1, 0.0165, 'brass');
+  for (const s of [-1, 1]) for (const [y, z] of [[10.9, 0.3], [10.9, -0.24], [7.9, -0.3], [7.9, 0.32]]) bolt(h, s * 7 * U * (z < 0 ? 0.985 : 1), G(0, y)[1], z, s, 0, 0, 0.0145, 'brass');
+  /* the glasses: two square frames, the bar between them and one arm that steps down to the ear */
+  for (const [x, w] of [[5.45, 5.7], [11.95, 5.7]]) {
+    const [cx, cy] = G(x, 6.5), W = w * U, H = 6 * U; if (q === 2) for (const d of [-1, 1]) { h.add('coral', Bx(W, U, 0.075, 0.01), cx, cy + d * (H - U) / 2, Z + 0.0375); h.add('coral', Bx(U, H - 2 * U, 0.075, 0.01), cx + d * (W - U) / 2, cy, Z + 0.0375); } else h.add('coral', memo('gl0', () => panel(W, H, 0.028, round([[0, -0.01], [0, 0.075], [0.028, 0.075, 0], [0.066, 0.075, 0], [1.02 * U, 0.075], [1.02 * U, 0.01]], 0.013, at(3, 1, 1)), { cs: at(4, 2, 1), back: false, front: false })), cx, cy, Z);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) bolt(h, cx + sx * (W / 2 - 0.048), cy + sy * (H / 2 - 0.048), Z + 0.075, 0, 0, 1, 0.0145, 'brass');
+    const iw = W - 1.96 * U, ih = H - 1.96 * U, e = h.node('eyes', cx, cy, Z + 0.024); e.add('ivory', Bx(iw, ih, 0.02, 0.003)); const p = e.node('pupil', iw / 4, 0, 0.0105, { x: iw / 4 }); p.add('ink', Bx(iw / 2, ih, 0.012, 0.002)); const l = e.node('lid', 0, 0, 0.022); l.add('leaf', Bx(iw, ih, 0.012, 0.003));
+  }
+  const bar = (x0, y0, x1, y1) => { const [a, b] = G((x0 + x1) / 2, (y0 + y1) / 2); h.add('coral', Bl((x1 - x0) * U, (y1 - y0) * U, 0.062, 0.012, 0.01), a, b, Z + 0.024); };
+  bar(8.2, 6.4, 9.2, 7.5); h.add('coral', memo('gl1', () => sheet(eased([[2.75, 6.5], [2.75, 7.6], [-0.35, 7.6], [-0.35, 4.3], [0.95, 4.3], [0.95, 6.5]].map((p) => G(...p)), 0.018), round([[0.02, -0.01], [0, -0.01], [0, 0.055], [0.026, 0.055]], 0.012, at(3, 1, 1)), { flat: true })), 0, 0, Z); bolt(h, ...G(0.35, 7.05), Z + 0.055, 0, 0, 1, 0.0145, 'brass'); bolt(h, ...G(8.7, 6.95), Z + 0.055, 0, 0, 1, 0.01, 'brass');
+  h.add('coral', Bl(0.05, 1.1 * U, 0.36, 0.012, 0.01), G(-0.35, 0)[0] + 0.012, G(0, 7.05)[1], Z - 0.14);
+  /* ears: a cream cup and a turned brass knob */
+  for (const s of [-1, 1]) {
+    const y = G(0, 5.4)[1]; h.aim('dark', Cy(0.2, 0.2, 0.14, 30), s * 0.64, y, -0.02, s, 0, 0); h.aim('paint', La('fe0', [[0, 0], [0.25, 0], [0.262, 0.03], [0.25, 0.075], [0.2, 0.11], [0, 0.11]], 48, 0.014), s * 0.665, y, -0.02, s, 0, 0);
+    h.aim('brass', La('fe1', [[0, 0.1], [0.175, 0.1], [0.182, 0.13], [0.175, 0.15], [0.155, 0.155], [0.15, 0.185], [0.14, 0.195], [0.1, 0.195], [0.095, 0.18], [0.075, 0.18], [0.07, 0.2], [0.03, 0.205], [0.025, 0.195], [0, 0.195]], 48, 0.005), s * 0.665, y, -0.02, s, 0, 0);
+    if (q === 0) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; h.aim('dark', Cy(0.011, 0.011, 0.02, 10, 0.003), s * 0.755, y + Math.sin(a) * 0.222, -0.02 + Math.cos(a) * 0.222, s, Math.sin(a) * 0.8, Math.cos(a) * 0.8); }
+  }
+  const [ax, ay] = G(1.6, 12), a = h.node('antenna', ax, ay - 0.02, -0.12); a.add('brass', La('fa0', [[0, 0], [0.066, 0], [0.066, 0.035], [0.05, 0.045], [0.05, 0.08], [0.036, 0.09], [0, 0.09]], 24, 0.006)); a.add('brass', Cy(0.013, 0.018, 0.26, 12, 0.002), -0.025, 0.2, 0, 0, 0, 0.2); a.add('brass', Cy(0.03, 0.03, 0.02, 16, 0.004), -0.047, 0.31, 0, 0, 0, 0.2); a.add('accent', Ba(0.084, 28), -0.064, 0.39, 0);
+  vent(h, 0, 0.55, -0.378, 0.62, 0.3, 7, Math.PI, 'leaf'); if (q < 2) for (const x of [-0.5, 0.5]) for (const y of [0.2, 0.95]) bolt(h, x, y, -0.375, 0, 0, -1, 0.014, 'brass');
+};
+/* its body: a rounded box, with the emblem set into the front plate square by square */
+const EMBLEM = ['..O....', '..OO...', '.WKLWK.', '.LLLLL.', '.LLSLL.', 'BBBBBBB', '.S...S.'], SQUARE = { O: 'orange', W: 'ivory', K: 'ink', L: 'lime', S: 'slate', B: 'sky' };
+BODIES.frog = (b) => {
+  const R = spline([[0.3, -0.52], [0.43, -0.44], [0.5, -0.24], [0.52, 0.04], [0.5, 0.26], [0.42, 0.42], [0.3, 0.48]]), E = 3.6, sq = (a) => 1 / (Math.abs(Math.cos(a)) ** E + Math.abs(Math.sin(a)) ** E) ** (1 / E), skin = [], m = at(20, 11, 7); for (let i = 0; i <= m; i++) { const y = -0.52 + i / m; skin.push([R(y), y, 0]); }
+  const F = (x, y) => Math.max(0, R(y) ** E - Math.abs(x) ** E) ** (1 / E), on = (dy, lift = 0) => (x, y, z) => [x, y + dy, F(x, y + dy) + z + lift], out = (a, y) => { const k = R(y) * sq(a); return [Math.sin(a) * k, y, Math.cos(a) * k]; };
+  b.add('plum', memo('fb0', () => lathe([[0, -0.52], ...skin, [0, 0.48]], at(80, 44, 20), { wobble: (r, y, a) => r * sq(a) })));
+  b.add('plum', memo('fb1', () => panel(0.74, 0.56, 0.05, round([[0.004, -0.02], [0, -0.02], [0, 0.016], [0.03, 0.016]], 0.007, at(2, 1, 1)), { cs: at(4, 2, 1), sx: at(12, 7, 4), sy: at(8, 5, 3), fill: at(4, 2, 1), back: false, shape: on(0.06), e: at(undefined, undefined, 0.2) }))); for (const x of [-0.32, 0.32]) for (const y of [-0.17, 0.29]) bolt(b, x, y, F(x, y) + 0.016, x, 0.1, 0.7, 0.0165, 'brass');
+  const s = 0.062; EMBLEM.forEach((row, j) => { for (let i = 0; i < 7; i++) { const k = SQUARE[row[i]]; if (!k) continue; let n = 1; while (row[i + n] === row[i]) n++; const x = (i + n / 2 - 3.5) * s, y = 0.28 - (j + 0.5) * s, z = Math.min(F(x - n * s / 2, y), F(x + n * s / 2, y)); b.add(k, Bx(n * s, s, 0.034, 0.0012), x, y, z + 0.021); i += n - 1; } });
+  /* the cream plate below, with a slot in it */
+  b.add('paint', memo('fb2', () => panel(0.44, 0.2, 0.05, round([[0, -0.03], [0, 0.026], [0.034, 0.032]], 0.012, at(3, 1, 1)), { cs: at(5, 2, 1), sx: at(8, 5, 3), sy: at(5, 3, 2), fill: at(3, 2, 1), back: false, shape: (x, y, z) => on(-0.345)(x * (0.94 - y * 1.5), y, z) }))); b.add('dark', memo('fb3', () => panel(0.17, 0.046, 0.022, [[0, 0], [0, 0.036]], { cs: at(5, 2, 1), sx: 3, back: false, shape: on(-0.33) })));
+  if (q === 0) b.add('brass', memo('fb4', () => panel(0.196, 0.07, 0.034, round([[0, 0.02], [0, 0.04], [0.012, 0.04], [0.012, 0.02]], 0.003, 1), { cs: 6, sx: 3, back: false, front: false, shape: on(-0.33) }))); for (const x of [-0.165, 0.165]) bolt(b, x, -0.31, F(x, -0.31) + 0.03, x * 0.4, -0.2, 1, 0.013, 'brass');
+  if (q < 2) for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { const a = d * (0.86 + i * 0.115), [x, y, z] = out(a, -0.22); b.add('dark', Bl(0.024, 0.13, 0.03, 0.01, 0.004), x, y, z, 0, a, 0); }
+  if (q < 2) for (const d of [-1, 1]) for (const [a, y] of [[0.84, 0.32], [0.84, -0.09], [2.3, 0.3], [2.3, -0.32]]) { const [x, , z] = out(a, y); bolt(b, d * x, y, z, d * x, 0, z, 0.0145, 'brass'); }
+  b.add('metal', La('fb5', [[0, -0.55], [0.3, -0.55], [0.36, -0.52], [0.36, -0.49], [0, -0.49]], 40, 0.01)); mount(b, 0.62, 0.22, 0.42); pack(b, 0.12, -0.53, 'plum'); neck(b); b.list.forEach((i) => { if (i.g === kept.get(q + 'lnk1')) i.k = 2; });
+};
+/* the usual treads and arms, in its colours and with covers of its own */
+const dye = (p, to) => { for (const i of p.list) if (to[i.k] !== undefined) i.k = to[i.k]; for (const c of p.kids) dye(c, to); };
+DRIVES.frog = (d) => {
+  DRIVES.treads(d); dye(d, { 1: 3 }); d.list.forEach((i) => { if (i.k === 3) i.k = 14; });
+  /* the cover follows the track from behind the top wheel down to the front one */
+  const N = TRACK.length - 1, way = []; for (let i = 0; i <= N; i++) way.push([-TRACK[i].x, TRACK[i].y]); let top = 0; way.forEach((p, i) => { if (p[1] > way[top][1]) top = i; }); const dir = way[(top + 3) % N][0] > way[top][0] ? 1 : -1, len = [0]; const path = [way[top]]; for (let i = 1; len.at(-1) < 0.62; i++) { const p = way[(top + dir * i + N * 4) % N], o = path.at(-1); path.push(p); len.push(len.at(-1) + Math.hypot(p[0] - o[0], p[1] - o[1])); }
+  const spot = (s) => { if (s <= 0) { const m = spot(-s + 1e-6); return s === 0 ? [path[0], [0, 1]] : [[2 * path[0][0] - m[0][0], m[0][1]], [-m[1][0], m[1][1]]]; } let i = 1; while (i < len.length - 1 && len[i] < s) i++; const f = Math.min(1, (s - len[i - 1]) / (len[i] - len[i - 1] || 1)), a = path[i - 1], c = path[i], g = [c[0] - a[0], c[1] - a[1]], l = Math.hypot(...g) || 1; return [[a[0] + g[0] * f, a[1] + g[1] * f], [-g[1] / l, g[0] / l].map((v) => v * (g[0] < 0 ? -1 : 1))]; };
+  const bend = (mid) => (x, y, z) => { const [p, n] = spot(mid + y), a = spot(mid + y - 0.03)[1], c = spot(mid + y + 0.03)[1], m = [a[0] + c[0] + n[0], a[1] + c[1] + n[1]], l = Math.hypot(...m) || 1, u = 0.05 + z; return [-x, p[1] + m[1] / l * u, p[0] + m[0] / l * u]; };
+  for (const t of d.kids) { if (t.name !== 'tread') continue; t.list = t.list.filter((i) => i.m[13] < 0.36); for (const i of t.list) if (i.k === 3) i.k = 0;
+    t.add('paint', memo('fc0', () => panel(0.47, 0.86, 0.07, round([[0.05, -0.005], [0.012, -0.03], [0, -0.03], [0, 0.028, 0.02], [0.03, 0.05, 0.02], [0.05, 0.05]], 0.01, at(3, 1, 1)), { cs: at(5, 2, 1), sy: at(20, 12, 7), sx: 2, fill: at(3, 2, 1), shape: bend(0.09) })));
+    t.add('accent', memo('fc1', () => panel(0.27, 0.25, 0.05, round([[0, 0.03], [0, 0.062], [0.02, 0.068]], 0.008, at(3, 1, 1)), { cs: at(5, 2, 1), sy: at(8, 5, 3), fill: at(3, 2, 1), back: false, shape: bend(0.3) }))); for (const x of [-0.105, 0.105]) for (const y of [-0.095, 0.095]) { const p = bend(0.3)(x, y, 0.066), o = bend(0.3)(x, y, 0.166); bolt(t, ...p, o[0] - p[0], o[1] - p[1], o[2] - p[2], 0.0125, 'brass'); }
+    for (const x of [-0.19, 0.19]) for (const y of [-0.3, 0.38]) { const p = bend(0.09)(x, y, 0.049), o = bend(0.09)(x, y, 0.149); bolt(t, ...p, o[0] - p[0], o[1] - p[1], o[2] - p[2], 0.0135, 'brass'); }
+  }
+};
+ENDS.frog = (e) => {
+  e.add('dark', Cy(0.075, 0.08, 0.04, 20), 0, -0.012, 0); e.add('paint', Bl(0.25, 0.19, 0.15, 0.055, 0.03), 0, -0.115, 0); for (const z of [-1, 1]) if (q < 2 || z > 0) e.add('accent', Bl(0.15, 0.1, 0.02, 0.026, 0.008), 0, -0.11, z * 0.076); if (q === 0) for (const x of [-0.053, 0.053]) for (const y of [-0.08, -0.14]) bolt(e, x, y, 0.086, 0, 0, 1, 0.008, 'brass');
+  const digit = (x, y, turn, k) => { const f = e.node('finger', x, y, 0, {}, [0, 0, turn]); if (q < 2) f.add('dark', Cy(0.03, 0.03, 0.07, 14, 0.006), 0, -0.02, 0); f.add(q === 2 ? 'ivory' : 'paint', La('fd0', [[0, -0.105], [0.04, -0.105], [0.044, -0.095], [0.044, -0.045], [0.04, -0.035], [0, -0.035]], 20, 0.006), 0, 0, 0, 0, 0, 0, [1, k, 1]); if (q < 2) f.add('dark', Cy(0.032, 0.032, 0.014, 14, 0.002), 0, -0.108 * k, 0);
+    f.add('accent', memo('fd1', () => { const n = at(8, 5, 2), P = [[0, -0.185]]; for (let i = 1; i <= n; i++) { const t = (i / n) * HP; P.push([Math.sin(t) * 0.043, -0.142 - Math.cos(t) * 0.043]); } P.push([0.04, -0.112], [0, -0.112]); return lathe(P, at(20, 12, 7)); }), 0, 0.105 * (1 - k), 0); };
+  for (let i = 0; i < 3; i++) digit((i - 1) * 0.088, -0.2, (i - 1) * 0.26, 1); digit(0.125, -0.12, 1.05, 0.9);
+};
+function frogArm(s) {
+  const a = arm(s, 'frog'), X = s * 0.06; a.list.forEach((i) => { if (i.k === 1) i.k = 2; }); a.list = a.list.filter((i) => i.g !== kept.get(q + 'sh1'));
+  /* a rounded cap over the shoulder and the upper arm */
+  a.add('paint', memo('fs0', () => panel(0.27, 0.4, 0.13, round([[0.06, -0.15], [0.03, -0.145], [0, -0.11], [0, 0.11], [0.03, 0.145], [0.06, 0.15]], 0.02, at(3, 1, 1)), { cs: at(8, 4, 2), fill: at(3, 2, 1) })), X + s * 0.05, -0.06, 0); a.add('accent', Bl(0.15, 0.17, 0.03, 0.035, 0.01), X + s * 0.05, -0.05, 0.148); a.add('accent', Bl(0.17, 0.2, 0.03, 0.04, 0.01), X + s * 0.185, -0.05, 0, 0, HP, 0);
+  if (q < 2) { for (const z of [-0.06, 0.06]) for (const y of [-0.125, 0.025]) bolt(a, X + s * 0.2, y, z, s, 0, 0, 0.0115, 'brass'); bolt(a, X + s * 0.05, -0.2, 0.15, 0, 0, 1, 0.0135, 'brass'); } return a;
+}
+
 /* ---------- finished, and kept: colours never change a shape ---------- */
 const parts = new Map();
 /* level 0, 1 or 2; key is part and variant. Gives a list of Parts, in the order they are bolted on. */
 export function make(key, variant, level, face) {
   const id = [key, variant, level, face].join(); if (parts.has(id)) return parts.get(id); q = level; care(level); const p = new Part(''); let out;
   if (key === 'head') { p.up = 1.86; HEADS[variant](p, face); out = [p]; } else if (key === 'body') { p.up = 1.3; BODIES[variant](p); out = [p]; } else if (key === 'drive') { DRIVES[variant](p); out = [p]; }
-  else if (key === 'arms') out = [arm(-1, variant), arm(1, variant)]; else { const h = new Part('', 0, 0, 0, 1.86); p.up = 1.3; ADDONS[variant](p, h); out = [p, h]; }
+  else if (key === 'arms') out = [-1, 1].map((s) => (variant === 'frog' ? frogArm(s) : arm(s, variant))); else { const h = new Part('', 0, 0, 0, 1.86); p.up = 1.3; ADDONS[variant](p, h); out = [p, h]; }
   parts.set(id, out); return out;
 }
 /* the screen of each head: width, height, where it sits and how far its glass bulges */
