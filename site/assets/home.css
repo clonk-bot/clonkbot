@@ -26,6 +26,7 @@
   .hero-haze{--e:46vw}.hero-copy{max-width:min(420px,48vw)}
   .hero h1{font-size:clamp(1.6rem,3.7vw,2.1rem)}.hero-copy .sec-p{margin-top:12px;font-size:1rem;line-height:1.5}
   .hero-act{gap:10px;margin-top:18px}.hero-act .btn{padding:0 15px}
+  .hero-copy .coin{display:none} /* the foot of the page has it too */
 }
 @media (max-width:900px) and (orientation:portrait),(max-width:560px){
   .hero{--pic:min(112vw,500px);height:auto}

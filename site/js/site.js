@@ -26,3 +26,9 @@ if (!calm) {
   const off = [...document.querySelectorAll('.sec-head, .rise')].filter((e) => e.getBoundingClientRect().top > innerHeight); off.forEach((e) => e.classList.add('is-off'));
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); requestAnimationFrame(() => e.target.classList.remove('is-off')); } }), { rootMargin: '0px 0px -12% 0px' }); off.forEach((e) => io.observe(e));
 }
+/* a button with data-copy copies that text and says so for a moment */
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-copy]'); if (!b) return; const text = b.dataset.copy; let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch { const t = Object.assign(document.createElement('textarea'), { value: text, readOnly: true }); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
+  const say = b.dataset.say ||= b.textContent; b.textContent = ok ? 'Copied' : 'Not copied'; b.setAttribute('aria-live', 'polite'); clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = say; }, 1600);
+});

@@ -81,3 +81,9 @@ footer{margin-top:clamp(56px,7vw,88px);padding-block:36px 44px;border-top:1px so
 .page{padding-top:clamp(56px,8vw,104px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 .foot-links .mark{display:inline-grid;place-items:center;width:44px;height:44px;margin:-10px -13px;color:var(--fg-2)} @media (max-width:640px){.foot-links .mark{margin-block:-4px}} .mark svg{width:18px;height:18px} .nav-menu .with-mark{gap:10px} .with-mark svg{width:16px;height:16px;color:var(--fg-2)}
+/* the address of $Clonk, with a button that copies it */
+.coin{display:inline-flex;align-items:center;gap:12px;max-width:100%;padding:6px 6px 6px 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--bg-2);color:var(--fg);font-size:14px}
+.coin b{font-weight:650}.coin a{min-width:0}.coin a code{display:block;padding:0;background:none;font-size:12.5px;line-height:1.45;color:var(--fg-2);overflow-wrap:anywhere}.coin a:hover code{color:var(--fg)}
+.coin button{flex:none;min-width:66px;height:36px;padding:0 12px;border:0;border-radius:9px;background:var(--fg);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+.coin-in{overflow-wrap:anywhere}.hero-copy .coin{margin-top:18px}.foot-coin{margin-top:22px}
+@media (pointer:coarse){.coin button{height:44px}}

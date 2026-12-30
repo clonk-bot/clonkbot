@@ -51,7 +51,9 @@ The robot is yours to keep. It exports as a 3D model for a game engine, as a pic
 | Needs | Nothing to install. A username is enough to play with others |
 | Network | Base, chain 8453, only when you open a Base feature |
 
-This is version 2.4.0. It is served at [clonkbot.one](https://clonkbot.one).
+This is version 2.4.1. It is served at [clonkbot.one](https://clonkbot.one).
+
+**$Clonk** is the clonkbot coin on Base: [`0x97a236dfaca2a33263c16b14e27787983333cccc`](https://basescan.org/token/0x97a236dfaca2a33263c16b14e27787983333cccc)
 
 ## See it move
 
@@ -342,6 +344,17 @@ The pictures in this part were taken with test players on a local server.
 Every transaction has a value of 0 ETH. Connect a wallet you have, or get one with an email address. You approve each transaction in your own wallet and pay the network's gas; clonkbot adds nothing. It never asks for token approvals, a recovery phrase or a private key.
 
 The contract has been on Base since 27 December 2026: [see it on basescan.org](https://basescan.org/address/0x156b278A776fb809Aac7ECa0A4bc17E2364D99af). Stamps work without it.
+
+### $Clonk
+
+| | |
+| --- | --- |
+| Address | [`0x97a236dfaca2a33263c16b14e27787983333cccc`](https://basescan.org/token/0x97a236dfaca2a33263c16b14e27787983333cccc) |
+| Network | Base, chain 8453 |
+| Name and symbol | CLONK |
+| Supply | 1,000,000,000, with 18 decimals |
+
+The minted robots are NFTs in [a contract of their own](#the-contract), which also uses the symbol CLONK.
 
 ## How it works
 
